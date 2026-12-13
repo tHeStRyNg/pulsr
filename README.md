@@ -6,6 +6,15 @@
 
 Sign in to GitHub, open a successful EPOCH Health run, download **EPOCH-Health-debug**, extract the ZIP and install **EPOCH-Health.apk**. You can keep Pulsr Lab installed. Disconnect it first. In EPOCH Health open **Device → Scan nearby**, select your strap and return to **Home**.
 
+<details>
+<summary>Preview the Android dashboard with synthetic data</summary>
+
+<img src="docs/android/epoch-health-demo.png" width="330" alt="EPOCH Health demo with sleep, recovery and session strain rings and a simulated five-minute heart rate chart">
+
+Rendered on a simulated Android 15 screen. The demo leaves live BPM blank and uses example data for the chart and scores.
+
+</details>
+
 | Screen | What works in this preview |
 |---|---|
 | Home | Five-minute heart-rate chart, sleep, recovery and session strain rings, calibration guidance and a separate synthetic demo |
