@@ -13,7 +13,7 @@ data class Hour(val start: Long, val seconds: Int, val low: Int, val high: Int,
                 val mean: Int, val withRR: Int, val last: Long)
 
 // SQLite is confined to one worker. A stable session survives transient GATT drops.
-internal class CaptureDb(context: Context) : SQLiteOpenHelper(context, "capture.db", null, 1) {
+internal class CaptureDb(context: Context, name: String = "capture.db") : SQLiteOpenHelper(context, name, null, 1) {
     init { setWriteAheadLoggingEnabled(true) }
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("""CREATE TABLE samples (

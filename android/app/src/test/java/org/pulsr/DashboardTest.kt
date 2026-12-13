@@ -39,4 +39,18 @@ class DashboardTest {
         ui.onNodeWithText("Delete entry").performScrollTo().performClick()
         ui.waitUntil(10000) { ui.onAllNodesWithText("Deleted").fetchSemanticsNodes().isNotEmpty() }
     }
+
+    @Test fun simulatedHealthspanAndTrend() {
+        ui.onNodeWithText("Explore synthetic demo").performScrollTo().performClick()
+        ui.onNodeWithText("Health").performClick()
+        ui.onNodeWithText("Healthspan",substring=true).performScrollTo().performClick()
+        ui.onNodeWithText("EPOCH AGE").assertExists()
+        ui.onNodeWithText("Lean body mass",substring=true).performScrollTo().performClick()
+        ui.onNodeWithText("6 months").performClick()
+        ui.onNodeWithText("WEEKLY HISTORY",substring=true).assertExists()
+        ui.onNodeWithText("Device").performClick()
+        ui.onNodeWithText("Health").performClick()
+        ui.onNodeWithText("Healthspan",substring=true).performScrollTo().performClick()
+        ui.onNodeWithText("Save adult profile").assertIsNotEnabled()
+    }
 }

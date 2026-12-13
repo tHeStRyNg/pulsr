@@ -12,7 +12,13 @@ class EpochApp : Application() {
         super.onCreate()
         history.maintain()
     }
-    val radio by lazy { Radio(this, history::record) }
+    val reminders by lazy { Reminders(this) }
+    val radio by lazy {
+        Radio(this) { observation ->
+            history.record(observation)
+            reminders.check(observation)
+        }
+    }
     var pending by mutableStateOf<Candidate?>(null)
         private set
 
@@ -30,7 +36,7 @@ class EpochApp : Application() {
     fun acquire(stop: () -> Unit) {
         val choice = pending ?: return
         pending = null
-        radio.connect(choice, stop)
+        radio.connect(choice) { reminders.configure(null); stop() }
     }
 
     fun finish(reason: String = "Recording stopped") {

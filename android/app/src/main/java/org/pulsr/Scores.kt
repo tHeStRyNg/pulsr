@@ -4,10 +4,12 @@ import java.time.LocalDate
 import kotlin.math.*
 
 data class Night(val asleepMinutes: Int?, val sdnn: Int?, val resting: Int?,
-                 val oxygen: Int? = null, val systolic: Int? = null, val diastolic: Int? = null) {
+                 val oxygen: Int? = null, val systolic: Int? = null, val diastolic: Int? = null,
+                 val extra: Map<Contributor,Int> = emptyMap()) {
     init {
         require(asleepMinutes == null || asleepMinutes in 120..1200)
         require(sdnn == null || sdnn in 1..500)
+        require(extra.all { (k,v) -> k in journalExtras && v in k.range })
         require(oxygen == null || oxygen in 1..100)
         require((systolic == null && diastolic == null) ||
             (systolic != null && diastolic != null && diastolic in 1..299 && systolic in (diastolic + 1)..300))

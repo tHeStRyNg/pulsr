@@ -40,7 +40,7 @@ private fun Double?.one() = this?.let { "%.1f".format(it) } ?: "—"
 private fun Int?.time() = this?.let { "${it/60}h ${it%60}m" } ?: "—"
 
 @Composable
-private fun Panel(content: @Composable ColumnScope.() -> Unit) {
+internal fun Panel(content: @Composable ColumnScope.() -> Unit) {
     Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
@@ -48,14 +48,14 @@ private fun Panel(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-private fun Caption(title: String) {
+internal fun Caption(title: String) {
     Text(title.uppercase(), style = MaterialTheme.typography.labelMedium,
         fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp,
         color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable
-private fun Line(label: String, value: String) {
+internal fun Line(label: String, value: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
         Text(value, fontWeight = FontWeight.Bold)
@@ -135,9 +135,14 @@ internal fun Epoch(radio: Radio, scan: () -> Unit) {
     }
     var tab by remember { mutableIntStateOf(0) }
     var demo by remember { mutableStateOf(false) }
+    var spanOpen by remember(tab, demo) { mutableStateOf(false) }
     val sampleLog = remember(today) {
-        (0L..7L).associate { today.minusDays(it) to Night(445, 56, 54) } +
-            (today to Night(477, 65, 51))
+        (0L..380L).associate { offset ->
+            val wave = (4 * sin(offset / 19.0)).roundToInt()
+            today.minusDays(offset) to Night(440 + wave*6, 57 + wave, 55 + wave,
+                extra = journalExtras.zip(listOf(84 + wave,42 + wave,12 + wave,22 + wave,
+                    8200 + wave*340,46 + wave,78 + wave)).toMap())
+        }
     }
     val log = if (demo) sampleLog else journal.entries
     val score = morning(today, log)
@@ -154,13 +159,14 @@ internal fun Epoch(radio: Radio, scan: () -> Unit) {
         else -> coral
     }
     BackHandler(tab != 0 || demo) {
-        if (tab != 0) tab = 0 else demo = false
+        if (spanOpen) spanOpen = false else if (tab != 0) tab = 0 else demo = false
     }
     Scaffold(modifier = Modifier.imePadding(), bottomBar = {
         NavigationBar {
             tabs.forEachIndexed { i, label ->
                 NavigationBarItem(selected = tab == i, onClick = {
                     if (i == 3) demo = false
+                    spanOpen = false
                     tab = i
                 }, label = { Text(label) }, icon = { NavIcon(i) })
             }
@@ -169,6 +175,8 @@ internal fun Epoch(radio: Radio, scan: () -> Unit) {
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
             if (tab == 3) {
                 Diagnostics(radio, scan)
+            } else if (spanOpen) {
+                SpanScreen(log, today, demo, { spanOpen = false }, { tab = 2 })
             } else key(tab, demo) {
                 Column(Modifier.widthIn(max = 620.dp).fillMaxWidth().verticalScroll(rememberScrollState())
                     .padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -205,7 +213,7 @@ internal fun Epoch(radio: Radio, scan: () -> Unit) {
                             Pulse(if (demo) example else radio.trace, if (demo) null else live?.reading?.bpm,
                                 if (demo) "Simulated trace · 5 minutes" else radio.status)
                             if (!demo) Panel {
-                                Caption("Recorder   /   0.3")
+                                Caption("Recorder   /   0.4")
                                 Line("Background", if (radio.selected == null) "Stopped" else "Active")
                                 Line("Reconnect attempts", radio.retries.toString())
                                 TextButton(onClick = { tab = 1 }) { Text("View saved hours & nights  →") }
@@ -217,12 +225,24 @@ internal fun Epoch(radio: Radio, scan: () -> Unit) {
                                     score.nights < 7 -> "Calibrating · ${score.nights} of 7 prior nights. Use the same overnight measurement method."
                                     else -> "Recovery uses ${score.nights} prior nights. Open Journal to compare recent mornings."
                                 })
+                                entry?.asleepMinutes?.let {
+                                    val shortfall = (score.need.roundToInt() - it).coerceAtLeast(0)
+                                    Text(if (shortfall == 0) "You met the estimated sleep goal." else
+                                        "Your logged sleep was ${shortfall.time()} below estimated need.")
+                                }
+                                score.recovery?.takeIf { score.nights >= 7 }?.let {
+                                    val band = if (it >= 67) "14–18" else if (it >= 34) "10–14" else "4–10"
+                                    Text("Pulsr daily strain reference $band. Recorded strain covers this session only.")
+                                }
                                 TextButton(onClick = { tab = 2 }) { Text("Open journal  →") }
                             }
                             if (radio.selected == null && !demo && !radio.scanning)
                                 TextButton(onClick = { demo = true }) { Text("Explore synthetic demo") }
                         }
                         1 -> {
+                            Button(onClick = { spanOpen = true }, modifier = Modifier.fillMaxWidth()) {
+                                Text("Healthspan  ·  Age & pace  →")
+                            }
                             Panel {
                                 Caption("Health monitor")
                                 Line("Heart rate", if (demo) "Example only" else live?.let { "${it.reading.bpm} bpm" } ?: "—")
@@ -234,7 +254,11 @@ internal fun Epoch(radio: Radio, scan: () -> Unit) {
                                 Line("BP · manual", entry?.systolic?.let { "$it/${entry.diastolic} mmHg" } ?: "—")
                                 Text("Enter cuff and oximeter readings in Journal. No automatic BP or SpO₂.", style = MaterialTheme.typography.bodySmall)
                             }
-                            if (!demo) HistoryPanel(app, today)
+                            if (!demo) {
+                                HistoryPanel(app, today)
+                                Monitor(app,radio,entry?.resting,maxHr.toIntOrNull(),live != null)
+                                CyclePanel(today)
+                            }
                             Panel {
                                 Caption("Session strain   /   0–21")
                                 Line("Strain", strain?.strain.one())
@@ -288,9 +312,9 @@ private fun NavIcon(index: Int) {
 }
 
 @Composable
-private fun NumberField(label: String, value: String, update: (String) -> Unit) {
+internal fun NumberField(label: String, value: String, update: (String) -> Unit) {
     OutlinedTextField(value, { input ->
-        if (input.length <= 4 && input.all { it in '0'..'9' }) update(input)
+        if (input.length <= 6 && input.all { it in '0'..'9' }) update(input)
     }, label = { Text(label) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
 }
@@ -326,12 +350,25 @@ private fun JournalScreen(journal: Journal, log: Map<LocalDate, Night>, today: L
             var oxygen by remember { mutableStateOf(old?.oxygen?.toString().orEmpty()) }
             var sys by remember { mutableStateOf(old?.systolic?.toString().orEmpty()) }
             var dia by remember { mutableStateOf(old?.diastolic?.toString().orEmpty()) }
+            var more by remember { mutableStateOf(false) }
+            val extra = remember { mutableStateMapOf<Contributor,String>().also { fields ->
+                old?.extra?.forEach { (k,v) -> fields[k] = v.toString() }
+            } }
             NumberField("Time asleep · minutes",sleep) { sleep = it; message = "" }
             NumberField("Overnight SDNN · ms",sdnn) { sdnn = it; message = "" }
             NumberField("Resting HR · bpm",rest) { rest = it; message = "" }
             NumberField("Oximeter SpO₂ · %",oxygen) { oxygen = it; message = "" }
             NumberField("Cuff systolic · mmHg",sys) { sys = it; message = "" }
             NumberField("Cuff diastolic · mmHg",dia) { dia = it; message = "" }
+            TextButton(onClick = { more = !more }) {
+                Text(if (more) "Hide Healthspan inputs" else "Healthspan inputs  +")
+            }
+            if (more) {
+                Text("Daily totals or measurements. Leave unknown values blank. Whole numbers only.")
+                journalExtras.forEach { k ->
+                    NumberField("${k.label} · ${k.unit}", extra[k].orEmpty()) { extra[k] = it; message = "" }
+                }
+            }
             Text("Optional fields. Use SDNN only. Save keeps this entry locally until you delete it.", style = MaterialTheme.typography.bodySmall)
             fun write(entry: Night?) {
                 busy = true
@@ -345,7 +382,7 @@ private fun JournalScreen(journal: Journal, log: Map<LocalDate, Night>, today: L
             Row {
                 Button(enabled = !busy, onClick = {
                     when {
-                        listOf(sleep,rest,sdnn,oxygen,sys,dia).all { it.isEmpty() } -> message = "Enter at least one value."
+                        (listOf(sleep,rest,sdnn,oxygen,sys,dia) + extra.values).all { it.isEmpty() } -> message = "Enter at least one value."
                         sleep.isNotEmpty() && sleep.toInt() !in 120..1200 -> message = "Use 120–1200 minutes."
                         sdnn.isNotEmpty() && sdnn.toInt() !in 1..500 -> message = "Use 1–500 ms."
                         rest.isNotEmpty() && rest.toInt() !in 20..180 -> message = "Use 20–180 bpm."
@@ -353,8 +390,13 @@ private fun JournalScreen(journal: Journal, log: Map<LocalDate, Night>, today: L
                         sys.isEmpty() != dia.isEmpty() -> message = "Enter both cuff values."
                         sys.isNotEmpty() && (dia.toInt() !in 1..299 || sys.toInt() !in (dia.toInt()+1)..300) ->
                             message = "Check systolic and diastolic values."
+                        extra.any { (k,v) -> v.isNotEmpty() && v.toInt() !in k.range } ->
+                            message = "Check Healthspan values and units."
+                        (extra[Contributor.EASY]?.toIntOrNull() ?: 0) + (extra[Contributor.HARD]?.toIntOrNull() ?: 0) > 1440 ->
+                            message = "Zone time exceeds one day."
                         else -> write(Night(sleep.toIntOrNull(),sdnn.toIntOrNull(),rest.toIntOrNull(),
-                            oxygen.toIntOrNull(),sys.toIntOrNull(),dia.toIntOrNull()))
+                            oxygen.toIntOrNull(),sys.toIntOrNull(),dia.toIntOrNull(),
+                            extra.filterValues { it.isNotEmpty() }.mapValues { it.value.toInt() }))
                     }
                 }) { Text("Save entry") }
                 if (old != null) TextButton(enabled = !busy, onClick = { write(null) }) { Text("Delete entry") }

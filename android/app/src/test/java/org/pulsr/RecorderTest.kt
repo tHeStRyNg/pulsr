@@ -26,14 +26,14 @@ class RecorderTest {
         val start = 3600000L
         fun sample(offset: Long, bpm: Int, rr: List<Double> = emptyList()) =
             Observation("test",null,null, Instant.ofEpochMilli(start + offset), Heart(bpm, rr))
-        CaptureDb(app).use { db ->
+        CaptureDb(app,"fixture.db").use { db ->
             db.insert(sample(0,70))
             db.insert(sample(0,70))
             db.insert(sample(500,90,listOf(700.0)))
             db.insert(sample(5000,100))
             db.insert(sample(start,110))
         }
-        CaptureDb(app).use { db ->
+        CaptureDb(app,"fixture.db").use { db ->
             val row = db.hours(start, start * 2).single()
             assertEquals(2, row.seconds)
             assertEquals(90, row.mean)
@@ -73,7 +73,7 @@ class RecorderTest {
     @Test fun manualReadingsRemainSeparateFromRecovery() = runBlocking {
         val journal = Journal(app)
         val day = LocalDate.of(2026,1,1)
-        val entry = Night(null,null,null,98,120,80)
+        val entry = Night(null,null,null,98,120,80,mapOf(Contributor.STEPS to 12345, Contributor.LEAN to 75))
         assertTrue(journal.save(day,entry))
         val copy = Journal(app)
         copy.read()
