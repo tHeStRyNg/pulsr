@@ -46,6 +46,19 @@ class RecorderTest {
         }
     }
 
+    @Test fun gapsUseMissingSecondsAndIgnoreWindowEdges() {
+        CaptureDb(app,"gaps.db").use { db ->
+            fun add(second: Long) = db.insert(Observation("sensor",null,null,
+                Instant.ofEpochSecond(second),Heart(70,emptyList())))
+            assertTrue(db.coverage(0,9000000).gaps.isEmpty())
+            listOf(100L,160L,221L,3500L,3601L).forEach(::add)
+            val report = db.coverage(0,9000000)
+            assertEquals(listOf(ReceptionGap(222,3500),ReceptionGap(3501,3601),ReceptionGap(161,221)),report.gaps)
+            assertEquals(2,report.hours.size)
+            assertTrue(db.coverage(221000,3500000).gaps.isEmpty())
+        }
+    }
+
     @Test fun activityStopDoesNotCancelRecorderAndExplicitStopDoes() {
         val screen = Robolectric.buildActivity(MainActivity::class.java).setup()
         val adapter = app.getSystemService(BluetoothManager::class.java).adapter

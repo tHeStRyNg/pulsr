@@ -2,7 +2,7 @@
 
 **Android 12+ testing preview · 0.4.0-dev**. EPOCH Health connects directly over Bluetooth without a login, subscription check or internet permission. This is an independent wellness app. It has no affiliation with WHOOP.
 
-[Download from GitHub Actions](https://github.com/tHeStRyNg/pulsr/actions/workflows/android-ci.yml?query=branch%3Aandroid%2Fdiagnostics) · [Phone test guide](docs/TESTING.md) · [Hardware evidence](docs/HARDWARE_COMPATIBILITY.md) · [Roadmap](ROADMAP.md)
+[Download from GitHub Actions](https://github.com/tHeStRyNg/pulsr/actions/workflows/android-ci.yml?query=branch%3Amain) · [Phone test guide](docs/TESTING.md) · [Hardware evidence](docs/HARDWARE_COMPATIBILITY.md) · [Roadmap](ROADMAP.md)
 
 Sign in to GitHub, open a successful EPOCH Health run, download **EPOCH-Health-debug**, extract the ZIP and install **EPOCH-Health.apk**. Disconnect previous apps first. Keep earlier builds installed to preserve their journals. Look for **Device · 0.4** in the new app. In EPOCH Health open **Device → Scan nearby**, grant Nearby devices and notification permissions, select your strap and return to **Home**.
 

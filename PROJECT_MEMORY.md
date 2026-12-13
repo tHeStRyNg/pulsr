@@ -10,3 +10,7 @@
 ## Current recorder preview
 
 0.4.0-dev supersedes the 0.2 limitations above. Distribution EPOCH Health, application ID org.epochhealth.recorder, Android 12+. App switching must not close GATT. Recorder service, SQLite seven-day phone coverage, local journal, optional cycle dates and new dashboards. Physical owner confirmation applies to original connection only. #1 closed manually verified. Keep #9 and #17 open. Add evidence to each issue and close only demonstrated owner-verified scope. Never expose private captures or values. No authorization for history command writes or destructive acknowledgements. EPOCH Age uses a transparent partial model documented in docs/DATA_MODEL.md. Account API reviewed in docs/WHOOP5_PROTOCOL.md, no integration enabled.
+
+## Default branch and 0.5 checkpoint
+
+The owner promoted android/diagnostics to main. All original history survives. GitHub closed PR #8 during the rename. #9 was confirmed by the owner on 0.4 and closed as manually verified. The owner authorized only the explicit opt-in storage range check described in AGENTS.md. No history transfers, trim, firmware modifications or device writes outside that scope. No physical result for 0.5 yet.

@@ -213,7 +213,7 @@ internal fun Epoch(radio: Radio, scan: () -> Unit) {
                             Pulse(if (demo) example else radio.trace, if (demo) null else live?.reading?.bpm,
                                 if (demo) "Simulated trace · 5 minutes" else radio.status)
                             if (!demo) Panel {
-                                Caption("Recorder   /   0.4")
+                                Caption("Recorder   /   0.5")
                                 Line("Background", if (radio.selected == null) "Stopped" else "Active")
                                 Line("Reconnect attempts", radio.retries.toString())
                                 TextButton(onClick = { tab = 1 }) { Text("View saved hours & nights  →") }
@@ -418,7 +418,7 @@ private fun JournalScreen(journal: Journal, log: Map<LocalDate, Night>, today: L
 private fun HistoryPanel(app: EpochApp, today: LocalDate) {
     var day by remember(today) { mutableStateOf(today) }
     var overnight by remember { mutableStateOf(false) }
-    var rows by remember(day, overnight) { mutableStateOf<List<Hour>?>(null) }
+    var rows by remember(day, overnight) { mutableStateOf<Coverage?>(null) }
     var confirm by remember { mutableStateOf(false) }
     var expanded by remember { mutableStateOf(false) }
     var revision by remember { mutableIntStateOf(0) }
@@ -448,21 +448,34 @@ private fun HistoryPanel(app: EpochApp, today: LocalDate) {
             TextButton(enabled = day < today, onClick = { day = day.plusDays(1) }) { Text("Next ›") }
         }
         if (overnight) Text("20:00 previous day to 10:00 on this date. Coverage shows reception only. Log actual sleep manually.")
-        rows?.let { hours ->
+        rows?.let { coverage ->
+            val hours = coverage.hours
             val seconds = hours.sumOf { it.seconds }
             if (hours.isEmpty()) Text("No saved readings in this window.")
             else {
                 Line("Last received", clock.format(Instant.ofEpochSecond(hours.first().last)))
                 Line("Seconds with HR", "$seconds")
                 Line("Seconds with RR", "${hours.sumOf { it.withRR }}")
+                Line("Gaps of 1 min or longer", coverage.gaps.size.toString())
+                if (coverage.gaps.isNotEmpty()) {
+                    val time = DateTimeFormatter.ofPattern("HH:mm:ss").withZone(zone)
+                    Caption("Longest gaps   /   Phone")
+                    coverage.gaps.take(if (expanded) 20 else 3).forEach { gap ->
+                        val a = time.format(Instant.ofEpochSecond(gap.firstMissing))
+                        val b = time.format(Instant.ofEpochSecond(gap.resumed))
+                        Line("$a – $b", "${gap.seconds / 60}m ${gap.seconds % 60}s")
+                    }
+                }
+                Text("Between received samples only. Includes intentional stops and phone clock changes.",
+                    style = MaterialTheme.typography.bodySmall)
                 Caption("Hour   /   Avg BPM · coverage")
                 for (hour in hours.take(if (expanded) hours.size else 4)) {
                     Line(clock.format(Instant.ofEpochSecond(hour.start)), "${hour.mean} bpm  ·  ${hour.seconds}s")
                     LinearProgressIndicator(progress = { hour.seconds / 3600f },
                         modifier = Modifier.fillMaxWidth(), color = green)
                 }
-                if (hours.size > 4) TextButton(onClick = { expanded = !expanded }) {
-                    Text(if (expanded) "Show less" else "Show all hours")
+                if (hours.size > 4 || coverage.gaps.size > 3) TextButton(onClick = { expanded = !expanded }) {
+                    Text(if (expanded) "Show less" else "Show all hours & up to 20 gaps")
                 }
             }
         } ?: Text("Checking saved readings…")

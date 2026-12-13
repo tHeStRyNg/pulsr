@@ -69,7 +69,7 @@ internal fun Diagnostics(radio: Radio, scan: () -> Unit) {
         contentPadding = PaddingValues(vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Text("Device · 0.4", style = type.headlineLarge)
+            Text("Device · 0.5", style = type.headlineLarge)
             Text(radio.status, style = type.titleMedium)
             observation?.let {
                 Text("${it.reading.bpm} BPM · Received ${it.received}", style = type.bodySmall)
@@ -111,6 +111,7 @@ internal fun Diagnostics(radio: Radio, scan: () -> Unit) {
                 listOf("Manufacturer", "Model", "Firmware", "Battery").forEach {
                     Text("$it  ·  ${radio.info[it] ?: "—"}")
                 }
+                StorageCard(radio)
                 Text("Service hints · no sensor values inferred", style = type.titleMedium)
                 Text(radio.advertisedSensors.joinToString().ifEmpty { "No additional hints" })
                 Text("Reconnect attempts · ${radio.retries}")
@@ -122,4 +123,51 @@ internal fun Diagnostics(radio: Radio, scan: () -> Unit) {
         }
         item { Text("Local recording  ·  No uploads  ·  Wellness use", style = type.labelMedium) }
     }
+}
+
+@Composable
+private fun StorageCard(radio: Radio) {
+    val port = radio.probePort
+    val result = radio.probeView
+    var confirm by remember(port) { mutableStateOf(false) }
+    Card(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Caption("Strap storage   /   Experimental")
+            when {
+                port == null -> Text("Waiting for compatible WHOOP command channels. Standard BPM alone cannot show storage.")
+                result == null -> {
+                    Text("Query an estimated record count and ring positions. This does not download heart rate or sleep history.")
+                    OutlinedButton(onClick = { confirm = true }) { Text("Check strap storage") }
+                }
+                else -> {
+                    Text(result.message)
+                    if (result.running) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    result.summary?.let {
+                        Line("Estimated records",it.estimatedRecords.toString())
+                        Line("Capacity · page slots",it.capacityPages.toString())
+                        Line("Read position",it.readPage.toString())
+                        Line("Write position",it.writePage.toString())
+                        Line("Trim boundary",it.trimPage.toString())
+                        Line("Wrap field",it.wraps.toString())
+                        radio.change?.let { diff ->
+                            HorizontalDivider()
+                            Text("Since last check · ${diff.seconds}s", style = MaterialTheme.typography.titleSmall)
+                            Line("Estimate change", "%+d".format(diff.recordDelta))
+                            Line("Write position", if (diff.positionChanged) "Changed" else "Unchanged")
+                            Line("Trim boundary", if (diff.trimChanged) "Changed" else "Unchanged")
+                            Text("Elapsed time includes connected time. Movement alone does not prove biometric coverage.")
+                        } ?: Text("For comparison, stop recording, keep wearing your strap, then reconnect and check again in this app session.")
+                        TextButton(onClick = { radio.forgetRange() }) { Text("Forget comparison baseline") }
+                        Text("Reported page fields, not physical addresses or hours. Zero does not prove the strap is empty.")
+                    }
+                    if (!result.running) Text("No history imported. To check again, disconnect and reconnect.")
+                }
+            }
+        }
+    }
+    if (confirm && port != null) AlertDialog(onDismissRequest = { confirm = false },
+        title = { Text("Query this strap once?") },
+        text = { Text("Only proceed on your own WHOOP 5.0. This retains the last successful range in memory for comparison, temporarily enables command responses and sends two experimental Bluetooth writes for hello and storage range. Firmware behavior is unverified. Cancel unexpected pairing prompts. No record transfer, trim, clock or firmware commands.") },
+        dismissButton = { TextButton(onClick = { confirm = false }) { Text("Cancel") } },
+        confirmButton = { Button(onClick = { confirm = false; radio.checkStorage(port) }) { Text("Query range") } })
 }

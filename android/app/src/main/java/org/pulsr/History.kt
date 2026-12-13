@@ -12,6 +12,11 @@ import kotlin.coroutines.resume
 data class Hour(val start: Long, val seconds: Int, val low: Int, val high: Int,
                 val mean: Int, val withRR: Int, val last: Long)
 
+data class ReceptionGap(val firstMissing: Long, val resumed: Long) {
+    val seconds get() = resumed - firstMissing
+}
+data class Coverage(val hours: List<Hour>, val gaps: List<ReceptionGap>)
+
 // SQLite is confined to one worker. A stable session survives transient GATT drops.
 internal class CaptureDb(context: Context, name: String = "capture.db") : SQLiteOpenHelper(context, name, null, 1) {
     init { setWriteAheadLoggingEnabled(true) }
@@ -47,6 +52,24 @@ internal class CaptureDb(context: Context, name: String = "capture.db") : SQLite
         }
     }
 
+    // Only internal gaps are observable. No assumption that the strap was being worn.
+    fun coverage(from: Long, to: Long): Coverage {
+        val missing = readableDatabase.rawQuery("""
+            WITH observed AS (
+                SELECT DISTINCT received / 1000 AS stamp FROM samples
+                WHERE received >= ? AND received < ?
+            ), adjacent AS (
+                SELECT stamp, lag(stamp) OVER (ORDER BY stamp) AS prior FROM observed
+            )
+            SELECT prior+1, stamp FROM adjacent WHERE stamp - prior > 60
+            ORDER BY stamp - prior DESC, stamp DESC""", arrayOf(from.toString(),to.toString())).use { c ->
+            buildList {
+                while (c.moveToNext()) add(ReceptionGap(c.getLong(0),c.getLong(1)))
+            }
+        }
+        return Coverage(hours(from,to),missing)
+    }
+
     fun clear() { writableDatabase.delete("samples", null, null) }
 }
 
@@ -78,11 +101,11 @@ class History(context: Context) {
         }
     }
 
-    suspend fun summary(start: Instant, end: Instant): List<Hour>? = suspendCancellableCoroutine { result ->
+    suspend fun summary(start: Instant, end: Instant): Coverage? = suspendCancellableCoroutine { result ->
         io.execute {
             val rows = runCatching {
                 cleanup(System.currentTimeMillis())
-                db.hours(start.toEpochMilli(), end.toEpochMilli())
+                db.coverage(start.toEpochMilli(), end.toEpochMilli())
             }.getOrNull()
             if (rows == null) error.value = true
             result.resume(rows)

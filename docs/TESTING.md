@@ -2,7 +2,7 @@
 
 ## Build
 
-Use Linux, JDK 17, Android SDK 36, build tools 35.0.0 and ANDROID_HOME. From the fork checkout on android/diagnostics run
+Use Linux, JDK 17, Android SDK 36, build tools 35.0.0 and ANDROID_HOME. From the fork checkout on main run
 
 ```sh
 cd android
