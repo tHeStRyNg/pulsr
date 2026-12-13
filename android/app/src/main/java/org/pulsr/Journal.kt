@@ -6,7 +6,7 @@ import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-// Only explicit daily entries are stored. No device IDs or BLE trace on disk.
+// Manual entries are separate from phone capture history.
 class Journal(context: Context) {
     private val prefs = context.getSharedPreferences("night-v1", Context.MODE_PRIVATE)
     val entries = mutableStateMapOf<LocalDate, Night>()
@@ -16,7 +16,8 @@ class Journal(context: Context) {
             prefs.all.mapNotNull { (date, raw) ->
                 runCatching {
                     val values = (raw as String).split(",").map { it.toIntOrNull() }
-                    LocalDate.parse(date) to Night(values[0], values[1], values[2])
+                    LocalDate.parse(date) to Night(values[0], values[1], values[2],
+                        values.getOrNull(3), values.getOrNull(4), values.getOrNull(5))
                 }.getOrNull()
             }
         }
@@ -27,7 +28,8 @@ class Journal(context: Context) {
         val ok = withContext(Dispatchers.IO) {
             val edit = prefs.edit()
             if (night == null) edit.remove(day.toString())
-            else edit.putString(day.toString(), listOf(night.asleepMinutes, night.sdnn, night.resting)
+            else edit.putString(day.toString(), listOf(night.asleepMinutes, night.sdnn, night.resting,
+                night.oxygen, night.systolic, night.diastolic)
                 .joinToString(",") { it?.toString().orEmpty() })
             edit.commit()
         }

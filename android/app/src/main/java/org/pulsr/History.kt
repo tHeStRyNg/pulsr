@@ -1,0 +1,99 @@
+package org.pulsr
+
+import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteOpenHelper
+import java.time.Instant
+import java.util.concurrent.Executors
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
+
+data class Hour(val start: Long, val seconds: Int, val low: Int, val high: Int,
+                val mean: Int, val withRR: Int, val last: Long)
+
+// SQLite is confined to one worker. A stable session survives transient GATT drops.
+internal class CaptureDb(context: Context) : SQLiteOpenHelper(context, "capture.db", null, 1) {
+    init { setWriteAheadLoggingEnabled(true) }
+    override fun onCreate(db: SQLiteDatabase) {
+        db.execSQL("""CREATE TABLE samples (
+            received INTEGER NOT NULL, session TEXT NOT NULL, model TEXT, firmware TEXT,
+            bpm INTEGER NOT NULL, rr_ms TEXT, source TEXT NOT NULL, quality TEXT NOT NULL,
+            PRIMARY KEY(received, session)) WITHOUT ROWID""")
+    }
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) =
+        error("Unsupported recording schema")
+
+    fun insert(o: Observation) {
+        writableDatabase.execSQL("INSERT OR IGNORE INTO samples VALUES (?,?,?,?,?,?,?,?)",
+            arrayOf(o.received.toEpochMilli(), o.sessionDevice, o.model, o.firmware,
+                o.reading.bpm, o.reading.rrMs.takeIf { it.isNotEmpty() }?.joinToString(","),
+                o.source, o.quality))
+    }
+
+    fun prune(now: Long) {
+        writableDatabase.delete("samples", "received < ?", arrayOf((now - 7L * 86400000).toString()))
+    }
+
+    fun hours(from: Long, to: Long): List<Hour> = readableDatabase.rawQuery("""
+        SELECT second/3600*3600, count(*), min(bpm), max(bpm), round(avg(bpm)), sum(rr), max(second)
+        FROM (SELECT received/1000 AS second, avg(bpm) AS bpm, max(rr_ms IS NOT NULL) AS rr
+              FROM samples WHERE received >= ? AND received < ? GROUP BY received/1000)
+        GROUP BY second/3600 ORDER BY second/3600 DESC""",
+        arrayOf(from.toString(), to.toString())).use { c ->
+        buildList {
+            while (c.moveToNext()) add(Hour(c.getLong(0), c.getInt(1), c.getInt(2), c.getInt(3),
+                c.getInt(4), c.getInt(5), c.getLong(6)))
+        }
+    }
+
+    fun clear() { writableDatabase.delete("samples", null, null) }
+}
+
+class History(context: Context) {
+    private val db = CaptureDb(context)
+    private val io = Executors.newSingleThreadExecutor()
+    private var nextCleanup = 0L
+    val error = MutableStateFlow(false)
+
+    private fun cleanup(now: Long) {
+        if (now >= nextCleanup) {
+            db.prune(now)
+            nextCleanup = now + 3600000
+        }
+    }
+
+    fun maintain() {
+        io.execute {
+            runCatching { cleanup(System.currentTimeMillis()) }.onFailure { error.value = true }
+        }
+    }
+
+    fun record(value: Observation) {
+        io.execute {
+            try {
+                cleanup(value.received.toEpochMilli())
+                db.insert(value)
+            } catch (_: RuntimeException) { error.value = true }
+        }
+    }
+
+    suspend fun summary(start: Instant, end: Instant): List<Hour>? = suspendCancellableCoroutine { result ->
+        io.execute {
+            val rows = runCatching {
+                cleanup(System.currentTimeMillis())
+                db.hours(start.toEpochMilli(), end.toEpochMilli())
+            }.getOrNull()
+            if (rows == null) error.value = true
+            result.resume(rows)
+        }
+    }
+
+    suspend fun clear(): Boolean = suspendCancellableCoroutine { result ->
+        io.execute {
+            val ok = runCatching { db.clear() }.isSuccess
+            error.value = !ok
+            result.resume(ok)
+        }
+    }
+}

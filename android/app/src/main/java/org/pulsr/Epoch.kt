@@ -18,6 +18,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.time.Instant
+import java.time.ZoneId
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import kotlin.math.*
@@ -115,6 +120,8 @@ private fun Pulse(trace: List<Point>, bpm: Int?, status: String) {
 @Composable
 internal fun Epoch(radio: Radio, scan: () -> Unit) {
     val context = LocalContext.current.applicationContext
+    val app = context as EpochApp
+    val dbError by app.history.error.collectAsStateWithLifecycle()
     val journal = remember { Journal(context) }
     var ready by remember { mutableStateOf(false) }
     var today by remember { mutableStateOf(LocalDate.now()) }
@@ -176,6 +183,7 @@ internal fun Epoch(radio: Radio, scan: () -> Unit) {
                         }
                     }
                     if (demo) Text("DEMO  •  SYNTHETIC DATA", fontWeight = FontWeight.Bold)
+                    if (!demo && dbError) Text("Storage error · some readings may be missing.")
                     when (tab) {
                         0 -> {
                             Panel {
@@ -196,6 +204,12 @@ internal fun Epoch(radio: Radio, scan: () -> Unit) {
                             }
                             Pulse(if (demo) example else radio.trace, if (demo) null else live?.reading?.bpm,
                                 if (demo) "Simulated trace · 5 minutes" else radio.status)
+                            if (!demo) Panel {
+                                Caption("Recorder   /   0.3")
+                                Line("Background", if (radio.selected == null) "Stopped" else "Active")
+                                Line("Reconnect attempts", radio.retries.toString())
+                                TextButton(onClick = { tab = 1 }) { Text("View saved hours & nights  →") }
+                            }
                             Panel {
                                 Caption("Coach   /   Today")
                                 Text(when {
@@ -216,13 +230,16 @@ internal fun Epoch(radio: Radio, scan: () -> Unit) {
                                 Line("Resting HR · journal", entry?.resting?.let { "$it bpm" } ?: "—")
                                 Line("SDNN · journal", entry?.sdnn?.let { "$it ms" } ?: "—")
                                 Line("Sleep · journal", entry?.asleepMinutes.time())
-                                Text("Respiration, blood oxygen and temperature unavailable.", style = MaterialTheme.typography.bodySmall)
+                                Line("SpO₂ · manual", entry?.oxygen?.let { "$it%" } ?: "—")
+                                Line("BP · manual", entry?.systolic?.let { "$it/${entry.diastolic} mmHg" } ?: "—")
+                                Text("Enter cuff and oximeter readings in Journal. No automatic BP or SpO₂.", style = MaterialTheme.typography.bodySmall)
                             }
+                            if (!demo) HistoryPanel(app, today)
                             Panel {
                                 Caption("Session strain   /   0–21")
                                 Line("Strain", strain?.strain.one())
                                 if (!demo) {
-                                    Text("Add resting HR in Journal, enter your maximum HR and choose the Banister formula. Keep the app open for two minutes of live data.")
+                                    Text("Add resting HR in Journal, enter your maximum HR and choose the Banister formula. Record two minutes of live data.")
                                     NumberField("Maximum HR · bpm", maxHr) { maxHr = it }
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         FilterChip(female == false, { female = false }, { Text("Male") })
@@ -241,7 +258,7 @@ internal fun Epoch(radio: Radio, scan: () -> Unit) {
                         }
                         2 -> if (ready) JournalScreen(journal, log, today, score, demo)
                     }
-                    Text("Live data clears when you leave the app. Saved journal entries stay on this phone.",
+                    Text("Device → Stop recording ends collection. Saved data stays on this phone.",
                         style = MaterialTheme.typography.bodySmall)
                 }
             }
@@ -306,9 +323,15 @@ private fun JournalScreen(journal: Journal, log: Map<LocalDate, Night>, today: L
             var sleep by remember { mutableStateOf(old?.asleepMinutes?.toString().orEmpty()) }
             var sdnn by remember { mutableStateOf(old?.sdnn?.toString().orEmpty()) }
             var rest by remember { mutableStateOf(old?.resting?.toString().orEmpty()) }
+            var oxygen by remember { mutableStateOf(old?.oxygen?.toString().orEmpty()) }
+            var sys by remember { mutableStateOf(old?.systolic?.toString().orEmpty()) }
+            var dia by remember { mutableStateOf(old?.diastolic?.toString().orEmpty()) }
             NumberField("Time asleep · minutes",sleep) { sleep = it; message = "" }
             NumberField("Overnight SDNN · ms",sdnn) { sdnn = it; message = "" }
             NumberField("Resting HR · bpm",rest) { rest = it; message = "" }
+            NumberField("Oximeter SpO₂ · %",oxygen) { oxygen = it; message = "" }
+            NumberField("Cuff systolic · mmHg",sys) { sys = it; message = "" }
+            NumberField("Cuff diastolic · mmHg",dia) { dia = it; message = "" }
             Text("Optional fields. Use SDNN only. Save keeps this entry locally until you delete it.", style = MaterialTheme.typography.bodySmall)
             fun write(entry: Night?) {
                 busy = true
@@ -322,11 +345,16 @@ private fun JournalScreen(journal: Journal, log: Map<LocalDate, Night>, today: L
             Row {
                 Button(enabled = !busy, onClick = {
                     when {
-                        sleep.isEmpty() && rest.isEmpty() && sdnn.isEmpty() -> message = "Enter at least one value."
+                        listOf(sleep,rest,sdnn,oxygen,sys,dia).all { it.isEmpty() } -> message = "Enter at least one value."
                         sleep.isNotEmpty() && sleep.toInt() !in 120..1200 -> message = "Use 120–1200 minutes."
                         sdnn.isNotEmpty() && sdnn.toInt() !in 1..500 -> message = "Use 1–500 ms."
                         rest.isNotEmpty() && rest.toInt() !in 20..180 -> message = "Use 20–180 bpm."
-                        else -> write(Night(sleep.toIntOrNull(),sdnn.toIntOrNull(),rest.toIntOrNull()))
+                        oxygen.isNotEmpty() && oxygen.toInt() !in 1..100 -> message = "Check percentage."
+                        sys.isEmpty() != dia.isEmpty() -> message = "Enter both cuff values."
+                        sys.isNotEmpty() && (dia.toInt() !in 1..299 || sys.toInt() !in (dia.toInt()+1)..300) ->
+                            message = "Check systolic and diastolic values."
+                        else -> write(Night(sleep.toIntOrNull(),sdnn.toIntOrNull(),rest.toIntOrNull(),
+                            oxygen.toIntOrNull(),sys.toIntOrNull(),dia.toIntOrNull()))
                     }
                 }) { Text("Save entry") }
                 if (old != null) TextButton(enabled = !busy, onClick = { write(null) }) { Text("Delete entry") }
@@ -342,4 +370,72 @@ private fun JournalScreen(journal: Journal, log: Map<LocalDate, Night>, today: L
             Line(date.format(DateTimeFormatter.ofPattern("EEE d")), "${data.sleep.percent()}   ·   ${data.recovery.percent()}")
         }
     }
+}
+
+@Composable
+private fun HistoryPanel(app: EpochApp, today: LocalDate) {
+    var day by remember(today) { mutableStateOf(today) }
+    var overnight by remember { mutableStateOf(false) }
+    var rows by remember(day, overnight) { mutableStateOf<List<Hour>?>(null) }
+    var confirm by remember { mutableStateOf(false) }
+    var expanded by remember { mutableStateOf(false) }
+    var revision by remember { mutableIntStateOf(0) }
+    val zone = ZoneId.systemDefault()
+    val clock = DateTimeFormatter.ofPattern("HH:mm").withZone(zone)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(day, overnight, revision, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            val start = if (overnight) day.minusDays(1).atTime(20,0) else day.atStartOfDay()
+            val end = if (overnight) day.atTime(10,0) else day.plusDays(1).atStartOfDay()
+            while (true) {
+                rows = app.history.summary(start.atZone(zone).toInstant(), end.atZone(zone).toInstant())
+                delay(30000)
+            }
+        }
+    }
+    Panel {
+        Caption("Saved heart rate   /   Phone")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(!overnight, { overnight = false }, { Text("Day") })
+            FilterChip(overnight, { overnight = true }, { Text("Overnight") })
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(enabled = day > today.minusDays(7), onClick = { day = day.minusDays(1) }) { Text("‹ Prev") }
+            Text(day.toString(), Modifier.weight(1f))
+            TextButton(enabled = day < today, onClick = { day = day.plusDays(1) }) { Text("Next ›") }
+        }
+        if (overnight) Text("20:00 previous day to 10:00 on this date. Coverage shows reception only. Log actual sleep manually.")
+        rows?.let { hours ->
+            val seconds = hours.sumOf { it.seconds }
+            if (hours.isEmpty()) Text("No saved readings in this window.")
+            else {
+                Line("Last received", clock.format(Instant.ofEpochSecond(hours.first().last)))
+                Line("Seconds with HR", "$seconds")
+                Line("Seconds with RR", "${hours.sumOf { it.withRR }}")
+                Caption("Hour   /   Avg BPM · coverage")
+                for (hour in hours.take(if (expanded) hours.size else 4)) {
+                    Line(clock.format(Instant.ofEpochSecond(hour.start)), "${hour.mean} bpm  ·  ${hour.seconds}s")
+                    LinearProgressIndicator(progress = { hour.seconds / 3600f },
+                        modifier = Modifier.fillMaxWidth(), color = green)
+                }
+                if (hours.size > 4) TextButton(onClick = { expanded = !expanded }) {
+                    Text(if (expanded) "Show less" else "Show all hours")
+                }
+            }
+        } ?: Text("Checking saved readings…")
+        Text("All local sessions · refreshes every 30 seconds. Missing data stays blank. No strap backfill.",
+            style = MaterialTheme.typography.bodySmall)
+        if (app.radio.selected == null) TextButton(onClick = { confirm = true }) {
+            Text("Clear all saved HR and RR")
+        }
+    }
+    if (confirm) AlertDialog(onDismissRequest = { confirm = false },
+        title = { Text("Delete all recorded hours?") },
+        text = { Text("This permanently removes local heart rate and RR history. Journal entries stay.") },
+        dismissButton = { TextButton(onClick = { confirm = false }) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = {
+            confirm = false
+            scope.launch { app.history.clear(); revision++ }
+        }) { Text("Delete all") } })
 }

@@ -44,3 +44,5 @@ fun decode(bytes: ByteArray): Heart? {
     }
     return if (index == bytes.size) Heart(bpm, intervals) else null
 }
+
+internal fun retryDelay(attempt: Int) = minOf(60, 2 shl attempt.coerceIn(0, 5))

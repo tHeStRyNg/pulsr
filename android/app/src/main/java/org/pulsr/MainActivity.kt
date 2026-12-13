@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 class MainActivity : ComponentActivity() {
-    private val radio by lazy { Radio(applicationContext) }
+    private val radio get() = (application as EpochApp).radio
     private val required = arrayOf(BLUETOOTH_SCAN, BLUETOOTH_CONNECT)
     private val request = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         if (required.all { permission -> it[permission] == true }) radio.discover()
@@ -44,7 +44,8 @@ class MainActivity : ComponentActivity() {
                 Surface(Modifier.fillMaxSize()) {
                     Epoch(radio) {
                         if (required.all { checkSelfPermission(it) == PERMISSION_GRANTED }) radio.discover()
-                        else request.launch(required)
+                        else request.launch(if (android.os.Build.VERSION.SDK_INT >= 33)
+                            required + POST_NOTIFICATIONS else required)
                     }
                 }
             }
@@ -52,13 +53,14 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
-        radio.close("Session ended · scan again")
+        radio.stopScan()
         super.onStop()
     }
 }
 
 @Composable
 internal fun Diagnostics(radio: Radio, scan: () -> Unit) {
+    val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as EpochApp
     val observation by radio.latest.collectAsStateWithLifecycle()
     val type = MaterialTheme.typography
     val selected = radio.selected
@@ -67,7 +69,7 @@ internal fun Diagnostics(radio: Radio, scan: () -> Unit) {
         contentPadding = PaddingValues(vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Text("Device", style = type.headlineLarge)
+            Text("Device · 0.3", style = type.headlineLarge)
             Text(radio.status, style = type.titleMedium)
             observation?.let {
                 Text("${it.reading.bpm} BPM · Received ${it.received}", style = type.bodySmall)
@@ -80,22 +82,22 @@ internal fun Diagnostics(radio: Radio, scan: () -> Unit) {
             selected?.let { Text(it, style = type.headlineSmall) }
             Button(onClick = {
                 when {
-                    selected != null -> radio.close()
+                    selected != null || app.pending != null -> app.finish()
                     radio.scanning -> radio.stopScan()
                     else -> scan()
                 }
             }, modifier = Modifier.fillMaxWidth()) {
                 Text(when {
-                    selected != null -> "Disconnect"
+                    selected != null || app.pending != null -> "Stop recording"
                     radio.scanning -> "Stop scan"
                     else -> "Scan nearby"
                 })
             }
-            Text(if (selected == null) "Select only your device. Names and signal strength are clues, not proof of identity."
-                else "Open Home for the live chart. Leaving the app ends this session.")
+            Text(if (selected == null) "Select your own strap to start background recording. Heart rate and optional RR are saved on this phone with a rolling 7-day history. Stop here or from the notification."
+                else "You can switch apps or lock the phone. Keep Bluetooth on and the strap nearby.")
         }
         items(rows, key = { it.device.address }) { row ->
-            OutlinedCard(onClick = { radio.connect(row) }, modifier = Modifier.fillMaxWidth()) {
+            OutlinedCard(onClick = { app.start(row) }, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
                     Text(row.name, style = type.titleMedium)
                     Text("…${row.device.address.takeLast(5)}  ·  ${row.rssi} dBm" +
@@ -109,12 +111,15 @@ internal fun Diagnostics(radio: Radio, scan: () -> Unit) {
                 listOf("Manufacturer", "Model", "Firmware", "Battery").forEach {
                     Text("$it  ·  ${radio.info[it] ?: "—"}")
                 }
+                Text("Service hints · no sensor values inferred", style = type.titleMedium)
+                Text(radio.advertisedSensors.joinToString().ifEmpty { "No additional hints" })
+                Text("Reconnect attempts · ${radio.retries}")
                 Text("GATT services (${radio.services.size})", style = type.titleLarge)
             }
             items(radio.services) {
                 Text(it, style = type.bodySmall, fontFamily = FontFamily.Monospace)
             }
         }
-        item { Text("Session only  ·  No uploads  ·  Wellness use", style = type.labelMedium) }
+        item { Text("Local recording  ·  No uploads  ·  Wellness use", style = type.labelMedium) }
     }
 }

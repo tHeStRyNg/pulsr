@@ -20,7 +20,7 @@ data class Candidate(val device: BluetoothDevice, val name: String, val rssi: In
 
 // Permission gate in MainActivity. Marshal all callbacks onto one queue.
 @SuppressLint("MissingPermission")
-class Radio(private val context: Context) : BiometricDataSource {
+class Radio(private val context: Context, private val persist: (Observation) -> Unit) : BiometricDataSource {
     override val latest = MutableStateFlow<Observation?>(null)
     private var sessionStats = Session()
     var trace by mutableStateOf(emptyList<Point>())
@@ -44,7 +44,15 @@ class Radio(private val context: Context) : BiometricDataSource {
     private var session = ""
     private var hr: BluetoothGattCharacteristic? = null
     private val reads = ArrayDeque<BluetoothGattCharacteristic>()
-    private val timeout = Runnable { close("Bluetooth request timed out") }
+    private var target: Candidate? = null
+    private var stopped: (() -> Unit)? = null
+    private var failures = 0
+    var retries by mutableIntStateOf(0)
+        private set
+    var advertisedSensors by mutableStateOf(emptySet<String>())
+        private set
+    private val silence = Runnable { retry("No HR packets for 90 seconds") }
+    private val timeout = Runnable { retry("Bluetooth request timed out") }
     private val stale = Runnable {
         latest.value = null
         status = "No recent heart rate"
@@ -53,7 +61,7 @@ class Radio(private val context: Context) : BiometricDataSource {
     private fun guarded(block: () -> Unit) {
         try { block() }
         catch (_: SecurityException) { close("Allow Nearby devices in Settings") }
-        catch (_: IllegalStateException) { close("Check Bluetooth and retry") }
+        catch (_: IllegalStateException) { retry("Check Bluetooth") }
         catch (_: IllegalArgumentException) { close("Bluetooth operation rejected") }
     }
 
@@ -65,24 +73,36 @@ class Radio(private val context: Context) : BiometricDataSource {
         status = "Scan stopped · ${devices.size} nearby"
     }
 
-    fun close(reason: String = "Disconnected") {
+    private fun releaseLink() {
         stopScan()
         main.removeCallbacksAndMessages(null)
         val old = gatt
         gatt = null
         runCatching { old?.disconnect() }
         runCatching { old?.close() }
-        selected = null
+        latest.value = null
         reads.clear()
         hr = null
         info.clear()
         services = emptyList()
+        advertisedSensors = emptySet()
+    }
+
+    fun close(reason: String = "Disconnected") {
+        releaseLink()
+        target = null
+        selected = null
+        failures = 0
+        retries = 0
+        val done = stopped
+        stopped = null
         sessionStats = Session()
         trace = emptyList()
         averages = emptyList()
         latest.value = null
         devices.clear()
         status = reason
+        done?.invoke()
     }
 
     fun discover() = guarded {
@@ -117,12 +137,39 @@ class Radio(private val context: Context) : BiometricDataSource {
         main.postDelayed({ if (scan === callback) stopScan() }, 20000)
     }
 
-    fun connect(candidate: Candidate) = guarded {
+    fun connect(candidate: Candidate, onStop: () -> Unit) {
         close("Connecting…")
+        stopped = onStop
+        target = candidate
         selected = candidate.name
         session = UUID.randomUUID().toString()
-        gatt = candidate.device.connectGatt(context, false, callbacks, BluetoothDevice.TRANSPORT_LE)
-        if (gatt == null) close("Connection unavailable") else arm()
+        attempt()
+    }
+
+    private fun attempt() = guarded {
+        val device = target?.device ?: return@guarded
+        if (context.getSystemService(BluetoothManager::class.java)?.adapter?.isEnabled != true) {
+            retry("Bluetooth off")
+            return@guarded
+        }
+        status = if (retries > 0) "Reconnecting…" else "Connecting…"
+        gatt = device.connectGatt(context, false, callbacks, BluetoothDevice.TRANSPORT_LE)
+        if (gatt == null) retry("Connection unavailable") else arm()
+    }
+
+    // Keep the same session and never scan for a substitute device.
+    private fun retry(reason: String) {
+        if (target == null) return close(reason)
+        releaseLink()
+        val seconds = retryDelay(failures++)
+        retries++
+        status = "$reason · retry in ${seconds}s"
+        main.postDelayed({ attempt() }, seconds * 1000L)
+    }
+
+    private fun watchStream() {
+        main.removeCallbacks(silence)
+        main.postDelayed(silence, 90000)
     }
 
     private fun reported(key: String) = info[key]?.takeUnless { it.startsWith("Unavailable") }
@@ -165,28 +212,33 @@ class Radio(private val context: Context) : BiometricDataSource {
                 return
             }
         }
-        status = "HR subscription rejected"
+        retry("HR subscription rejected")
     }
 
     private val callbacks = object : BluetoothGattCallback() {
         override fun onConnectionStateChange(g: BluetoothGatt, code: Int, state: Int) =
             dispatch(g) {
                 if (code != 0 || state == BluetoothProfile.STATE_DISCONNECTED) {
-                    close("Disconnected · GATT $code")
+                    retry("Disconnected · GATT $code")
                 } else if (state == BluetoothProfile.STATE_CONNECTED) {
                     status = "Discovering services…"
                     arm()
-                    if (!g.discoverServices()) close("Service discovery rejected")
+                    if (!g.discoverServices()) retry("Service discovery rejected")
                 }
             }
 
         override fun onServicesDiscovered(g: BluetoothGatt, code: Int) = dispatch(g) {
-            if (code != 0) return@dispatch close("Discovery failed · GATT $code")
+            if (code != 0) return@dispatch retry("Discovery failed · GATT $code")
             services = g.services.map { service ->
                 val prefix = if (service.uuid == whoop) "WHOOP family candidate\n" else ""
                 prefix + service.uuid + service.characteristics.joinToString("") {
                     "\n  ↳ ${it.uuid}"
                 }
+            }
+            advertisedSensors = buildSet {
+                if (g.getService(sig("1822")) != null) add("Pulse oximeter")
+                if (g.getService(sig("1810")) != null) add("Blood pressure")
+                if (g.getService(whoop) != null) add("WHOOP family")
             }
             hr = g.getService(sig("180d"))?.getCharacteristic(sig("2a37"))
             labels.keys.forEach { id ->
@@ -227,7 +279,9 @@ class Radio(private val context: Context) : BiometricDataSource {
         override fun onDescriptorWrite(g: BluetoothGatt, d: BluetoothGattDescriptor, code: Int) =
             dispatch(g) {
                 main.removeCallbacks(timeout)
-                status = if (code == 0) "Subscribed · waiting for HR" else "HR subscription failed · $code"
+                if (code != 0) return@dispatch retry("HR subscription failed · $code")
+                status = "Subscribed · waiting for HR"
+                watchStream()
             }
 
         override fun onCharacteristicChanged(g: BluetoothGatt, c: BluetoothGattCharacteristic) {
@@ -242,12 +296,14 @@ class Radio(private val context: Context) : BiometricDataSource {
             val received = Instant.now()
             dispatch(g) {
                 if (c !== hr) return@dispatch
+                watchStream()
                 main.removeCallbacks(stale)
                 latest.value = decode(bytes)?.let {
+                    failures = 0
                     sessionStats.add(Point(received.epochSecond, it.bpm))
                     trace = sessionStats.trace()
                     averages = sessionStats.averages()
-                    Observation(session, reported("Model"), reported("Firmware"), received, it)
+                    Observation(session, reported("Model"), reported("Firmware"), received, it).also(persist)
                 }
                 status = if (latest.value == null) "Rejected HR packet or lost contact" else "Live · standard HR"
                 main.postDelayed(stale, 10000)

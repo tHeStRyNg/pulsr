@@ -3,10 +3,14 @@ package org.pulsr
 import java.time.LocalDate
 import kotlin.math.*
 
-data class Night(val asleepMinutes: Int?, val sdnn: Int?, val resting: Int?) {
+data class Night(val asleepMinutes: Int?, val sdnn: Int?, val resting: Int?,
+                 val oxygen: Int? = null, val systolic: Int? = null, val diastolic: Int? = null) {
     init {
         require(asleepMinutes == null || asleepMinutes in 120..1200)
         require(sdnn == null || sdnn in 1..500)
+        require(oxygen == null || oxygen in 1..100)
+        require((systolic == null && diastolic == null) ||
+            (systolic != null && diastolic != null && diastolic in 1..299 && systolic in (diastolic + 1)..300))
         require(resting == null || resting in 20..180)
     }
 }

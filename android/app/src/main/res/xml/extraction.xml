@@ -4,11 +4,13 @@
         <exclude domain="device_root" path="."/>
         <exclude domain="external" path="."/>
         <exclude domain="sharedpref" path="."/>
+        <exclude domain="database" path="."/>
     </cloud-backup>
     <device-transfer>
         <exclude domain="root" path="."/>
         <exclude domain="device_root" path="."/>
         <exclude domain="external" path="."/>
         <exclude domain="sharedpref" path="."/>
+        <exclude domain="database" path="."/>
     </device-transfer>
 </data-extraction-rules>
