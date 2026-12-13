@@ -1,0 +1,7 @@
+# Observation lifecycle
+
+Diagnostic v1 identifies a connection with a random UUID. The UI locally shows a short address suffix for disambiguation. Reported model and firmware are optional. Observation.received is an acquisition Instant. Sensor time and sampling frequency remain null. Heart contains BPM and an optional list of RR intervals in milliseconds. Source is standard BLE HRS. Quality is range checked, unverified. Reject malformed lengths, supported contact lost, reserved flags, BPM outside 20–250 and RR outside 240–3000 ms. These are conservative engineering filters. A dash means unavailable. No durable records or duplicate counts exist yet.
+
+M3 schema should store pseudonymous source, method, unit, raw time and normalized UTC time with offset provenance, acquisition time, sample rate, quality, validation state and optional sequence. Prefer a unique device, method, stream and sequence key including reset epoch. Without sequence, deduplicate only known replays. Equal successive BPM can be real. Average within each UTC minute before Swift gap interpolation. Preserve missing minutes. Never count repeated samples as extra minutes.
+
+Keep SDNN and RMSSD in separate typed windows with separate source baselines. Require clean normal intervals and adequate coverage before computing either. No HRV from interpolated BPM. Distinguish direct sensor data, device stages, inferred periods, experimental stages and unavailable sleep. Never pass a demo reading into recorded data.

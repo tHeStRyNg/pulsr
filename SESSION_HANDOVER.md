@@ -1,0 +1,9 @@
+# Android handover · 2026-12-13
+
+Branch android/diagnostics on tHeStRyNg/pulsr. f57cc64 established Gradle and CI, 7e5f056 added diagnostics, 0f3a064 fixed SDK setup and permission test compilation, ccf4906 added API 33 callback handling and launcher and backup resources.
+
+Clean local build on WSL2 with JDK 17 passed 81 tasks, three JVM tests, lint (seven version warnings), APK and test APK assembly, and debug signature verification. The manifest contains scan and connect permissions without internet or location. Instrumentation compiled only. Initial CI failed on the retired tools package. [Corrected CI](https://github.com/tHeStRyNg/pulsr/actions/runs/49146309613) passed. Check [branch runs](https://github.com/tHeStRyNg/pulsr/actions/workflows/android-ci.yml?query=branch%3Aandroid%2Fdiagnostics) for the current artifact and reports.
+
+From ~/repos/pulsr use docs/TESTING.md. This session used temporary JDK and SDK under /tmp/sdk. Set JAVA_HOME, PATH and ANDROID_HOME if starting a fresh shell. Local output is android/app/build/outputs/apk/debug/app-debug.apk. Use gh run list -R tHeStRyNg/pulsr --branch android/diagnostics for remote status.
+
+Next gate is #1, physical owner test. No phone or strap tested, no verified firmware and no personal readings collected. Record redacted outcomes in docs/HARDWARE_COMPATIBILITY.md. If HR is absent, separate scan, bond, discovery and CCCD failures before considering other paths. No proprietary writes authorized. Continue #2 with synthetic replay tests and a lossless repository, and #3 with independent Swift fixtures. No deployment, merge or release.

@@ -1,0 +1,15 @@
+# Android architecture decisions
+
+## Baseline audit
+
+The public fork and upstream each exposed only main at 4341fde on inspection. The fork is origin, 0xCodez/pulsr is upstream. GitHub HTTPS credentials grant push and workflow access. No Android tree, workflow or external package lock was present. MIT copyright 2026 Pulsr contributors remains intact.
+
+The Xcode project and project.yml define the Apple apps. Shared/Models.swift separates raw days from scores. HealthKitSource reads samples and selects sleep sessions, DemoSource generates examples, MetricsStore coordinates loading and rescoring, ScoreEngine is Foundation logic and Insights turns scores into text. Watch has its own SwiftUI entry. iOS/Views covers onboarding, today, charts, journal, settings, details and coach with conditional FoundationModels. Theme, HaloOrb, Orb.metal and the two HTML designs in docs/design inform future rendering. Android currently uses a Canvas halo for BPM only.
+
+## Decisions
+
+- One Gradle application avoids empty modules. MainActivity is the Compose and permission boundary. Radio owns scan sessions, GATT operation sequencing, deadlines and callback identity. Heart.kt contains the Android-free parser and observation contract. StateFlow exposes only the latest value. Split transport from a vendor decoder when verified packets justify it.
+- Android 12 minimum keeps Nearby devices permissions uniform and avoids legacy location access. Android 13+ uses callback values and the modern descriptor API. Android 12 copies mutable callback bytes. Compatible pinned JDK 17, Gradle 8.13, AGP 8.13.2 and Kotlin 2.2.21 avoid adopting multiple major build migrations at once. See [AGP compatibility](https://developer.android.com/build/releases/agp-8-13-0-release-notes) and [permissions](https://developer.android.com/develop/connectivity/bluetooth/bt-permissions).
+- Only the visible activity collects. Rotation or backgrounding ends a session. No persistence or service until the first hardware gate. M3 will add a lossless event path into Room before analytics. Latest-value Flow conflates updates and must never be used as a recording stream.
+- Keep scoring in a pure Kotlin library with no UI, SDK or transport types. Swift source resolves ambiguities in ALGORITHMS.md. Verify fixtures across both implementations before showing results. HRV is mandatory for recovery even when other weights are available. Use previous 30 days, seven prior HRV nights and four-night prior shrinkage. Test gap boundaries at 10 and 11 minutes, sleep day rollover, workouts and missing values.
+- Future explicit sources include Health Connect and vendor-specific BLE. Demo is presentation-only in this build. Deferred work can use WorkManager. Continuous BLE requires a user-started connected-device foreground service and visible notification.

@@ -1,0 +1,24 @@
+# Stock firmware feasibility · 2026-12-13
+
+A standard heart-rate client is a reasonable first experiment. A working independent overnight tracker is still an open question. No Pulsr physical captures or validated firmware versions exist. See [register](THIRD_PARTY_LICENSES.md) for pinned sources. Code inspection demonstrates implementation only. All hardware outcomes below are community reports.
+
+| Topic | NOOP and muftiarfan snapshot | Sivasai2207 | Goose | Pulsr decision |
+|---|---|---|---|---|
+| Discovery | Family-specific BLE clients, 4 and 5/MG | Android scanner knows older 6108 and newer fd4b | CoreBluetooth 5 only | Unfiltered connectable results, optional name or service hint. Neither proves generation |
+| Bonding | doIIarplus reports one encrypted bond and possible standard HR without it | Reports unsubscribed BLE HR | Custom session and sync code | No explicit bonding, no assumptions about pairing or prior setup |
+| Services | DeviceFamily maps 6108 vs fd4b | WhoopBleManager includes standard 2A37 | GooseBLEClient and Rust commands target fd4b | Inventory only for vendor UUIDs |
+| Framing | PROTOCOL documents distinct generations | README describes AA, length, CRC8 and CRC32 | Rust protocol.rs checks CRC16 for newer header | Do not apply legacy parser to 5 |
+| Live HR and RR | Live 5 HR reported by doIIarplus | Reports HRS and buffered RR for RMSSD | Sensor packet code and derived metrics | Optional standard HR and RR, no HRV claim |
+| History and time | 4 history does not establish 5 parity | Live evidence insufficient for history | historical_sync.rs and timestamp seconds/subseconds fields | Need firmware-specific evidence for clock epoch, drift, ordering and sync side effects |
+| Motion and sleep | Deeper 5 metrics experimental | No reliable staging evidence | RawMotionK10/K21, step and sleep validation code | Motion research only. Local sleep inference is distinct from strap stages |
+| Battery, model, firmware | Custom commands documented | No portable version matrix | Status and command handling | Optional standard reads only. No version allowlist |
+| Respiration, SpO₂, temperature | No established calibrated 5 path for this target | Respiration estimate from RR variability | Derived feature work does not establish calibrated observations | All unavailable |
+| Account | Both describe offline use | Explicit inactive subscription claim | Local-first alpha | No login in Pulsr. No guarantee of fresh activation or operation on any particular firmware |
+
+## Diagnostic contract
+
+Read advertised name and service hints. Community mapping for 5/MG gives service fd4b0001-cce1-4033-93ce-002d5875f58a, command suffix 0002 and notification suffixes 0003/0004/0005/0007 in the first UUID group. The reported 5 envelope includes a format byte, CRC16-Modbus header check and CRC32 payload check. No vendor writes, handshake, history acknowledgement, clock setting or firmware path is implemented.
+
+After discovery, serialize readable 180A manufacturer 2A29, model 2A24, firmware 2A26 and 180F battery 2A19. Enable notifications only for 180D / 2A37 via standard 2902 CCCD. This descriptor write changes notification state. Android can request security on protected attributes. Stop on unexpected prompts.
+
+Interpret flags, unsigned 8/16-bit BPM, contact support/status, optional energy field and little-endian RR values in 1/1024 seconds. See [Bluetooth SIG Heart Rate Service](https://www.bluetooth.com/specifications/specs/heart-rate-service-1-0/). No standard sample time or sequence number. No HR service may mean disabled broadcasting, firmware differences or restricted access. It does not establish subscription enforcement.

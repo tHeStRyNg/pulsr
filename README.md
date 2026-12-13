@@ -1,3 +1,21 @@
+# Pulsr for Android · WHOOP 5.0 research
+
+**Public preview for Android 12 and newer.** This fork adds Pulsr Lab, an offline Bluetooth diagnostic app for people who want to keep using a wearable they already own. The first question is simple. Can your strap share heart rate with Android without a subscription?
+
+Scan nearby devices, select your strap and inspect its Bluetooth services. Pulsr Lab displays manufacturer, model, firmware and battery when the device exposes them. If standard heart-rate notifications are available, you can see beats per minute and any accompanying RR intervals. **WHOOP 5.0 hardware testing is pending.** A connection alone does not confirm sensor access.
+
+- **[Get a test build](https://github.com/tHeStRyNg/pulsr/actions/workflows/android-ci.yml?query=branch%3Aandroid%2Fdiagnostics)** — sign into GitHub, open a successful run, download `pulsr-debug`, unzip and install `app-debug.apk`. [Installation and test guide](docs/TESTING.md).
+- **[See the Android code](https://github.com/tHeStRyNg/pulsr/tree/android/diagnostics/android)** or [follow the roadmap](ROADMAP.md). No stable Android release yet.
+- **[Share a test result](https://github.com/tHeStRyNg/pulsr/issues/1)** with Android version, strap model, firmware if known, and which features worked. Omit device IDs, readings, screenshots and captures.
+
+No account, internet permission, cloud service or WHOOP app is required to run the diagnostic. Data stays in memory while the screen is open. Demo mode shows a labeled example. There are no firmware updates or proprietary commands. History, sleep, scoring and background collection are future Android work. Wellness use only. Independent project, unaffiliated with WHOOP.
+
+## Original Pulsr for Apple platforms
+
+The original [0xCodez/pulsr](https://github.com/0xCodez/pulsr) iOS and watchOS apps and [MIT license](LICENSE) are preserved. The features and installation instructions below apply to those apps.
+
+---
+
 <p align="center">
   <img src="iOS/Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png" width="128" alt="Pulsr icon">
 </p>
