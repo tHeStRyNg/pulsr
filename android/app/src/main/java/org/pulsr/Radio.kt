@@ -22,6 +22,11 @@ data class Candidate(val device: BluetoothDevice, val name: String, val rssi: In
 @SuppressLint("MissingPermission")
 class Radio(private val context: Context) : BiometricDataSource {
     override val latest = MutableStateFlow<Observation?>(null)
+    private var sessionStats = Session()
+    var trace by mutableStateOf(emptyList<Point>())
+        private set
+    var averages by mutableStateOf(emptyList<Double>())
+        private set
     val devices = mutableStateMapOf<BluetoothDevice, Candidate>()
     val info = mutableStateMapOf<String, String>()
     var services by mutableStateOf(emptyList<String>())
@@ -72,6 +77,9 @@ class Radio(private val context: Context) : BiometricDataSource {
         hr = null
         info.clear()
         services = emptyList()
+        sessionStats = Session()
+        trace = emptyList()
+        averages = emptyList()
         latest.value = null
         devices.clear()
         status = reason
@@ -236,6 +244,9 @@ class Radio(private val context: Context) : BiometricDataSource {
                 if (c !== hr) return@dispatch
                 main.removeCallbacks(stale)
                 latest.value = decode(bytes)?.let {
+                    sessionStats.add(Point(received.epochSecond, it.bpm))
+                    trace = sessionStats.trace()
+                    averages = sessionStats.averages()
                     Observation(session, reported("Model"), reported("Firmware"), received, it)
                 }
                 status = if (latest.value == null) "Rejected HR packet or lost contact" else "Live · standard HR"
