@@ -1,4 +1,4 @@
-@file:Suppress("DEPRECATION")
+@file:Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
 package org.pulsr
 
 import android.annotation.SuppressLint
@@ -117,6 +117,8 @@ class Radio(private val context: Context) : BiometricDataSource {
         if (gatt == null) close("Connection unavailable") else arm()
     }
 
+    private fun reported(key: String) = info[key]?.takeUnless { it.startsWith("Unavailable") }
+
     private fun arm() {
         main.removeCallbacks(timeout)
         main.postDelayed(timeout, 20000)
@@ -143,8 +145,14 @@ class Radio(private val context: Context) : BiometricDataSource {
         }
         status = "Subscribing to standard HR…"
         if (link.setCharacteristicNotification(c, true)) {
-            descriptor.value = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
-            if (link.writeDescriptor(descriptor)) {
+            val queued = if (Build.VERSION.SDK_INT >= 33) {
+                link.writeDescriptor(descriptor, BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE) ==
+                    BluetoothStatusCodes.SUCCESS
+            } else {
+                descriptor.value = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
+                link.writeDescriptor(descriptor)
+            }
+            if (queued) {
                 arm()
                 return
             }
@@ -184,7 +192,16 @@ class Radio(private val context: Context) : BiometricDataSource {
         }
 
         override fun onCharacteristicRead(g: BluetoothGatt, c: BluetoothGattCharacteristic, code: Int) {
-            val bytes = c.value?.clone()
+            handleRead(g, c, code, c.value?.clone())
+        }
+
+        override fun onCharacteristicRead(g: BluetoothGatt, c: BluetoothGattCharacteristic,
+                                          value: ByteArray, status: Int) {
+            handleRead(g, c, status, value)
+        }
+
+        private fun handleRead(g: BluetoothGatt, c: BluetoothGattCharacteristic,
+                               code: Int, bytes: ByteArray?) {
             dispatch(g) {
                 val label = labels[c.uuid] ?: return@dispatch
                 info[label] = when {
@@ -206,12 +223,20 @@ class Radio(private val context: Context) : BiometricDataSource {
             }
 
         override fun onCharacteristicChanged(g: BluetoothGatt, c: BluetoothGattCharacteristic) {
-            val bytes = c.value?.clone() ?: return
+            handleHeart(g, c, c.value?.clone() ?: return)
+        }
+
+        override fun onCharacteristicChanged(g: BluetoothGatt, c: BluetoothGattCharacteristic, bytes: ByteArray) {
+            handleHeart(g, c, bytes)
+        }
+
+        private fun handleHeart(g: BluetoothGatt, c: BluetoothGattCharacteristic, bytes: ByteArray) {
+            val received = Instant.now()
             dispatch(g) {
                 if (c !== hr) return@dispatch
                 main.removeCallbacks(stale)
                 latest.value = decode(bytes)?.let {
-                    Observation(session, info["Model"], info["Firmware"], Instant.now(), it)
+                    Observation(session, reported("Model"), reported("Firmware"), received, it)
                 }
                 status = if (latest.value == null) "Rejected HR packet or lost contact" else "Live · standard HR"
                 main.postDelayed(stale, 10000)
