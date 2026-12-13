@@ -16,3 +16,7 @@
 One owner reported successful Android installation, WHOOP 5.0 discovery, connection and live BPM after about five seconds. The owner previously reported an inactive subscription. Timing is approximate. Android version, exact build, firmware, prior bonding and internet state were not recorded. This confirms display only. Accuracy, continuous reception and reconnect remain untested.
 
 No verified firmware version yet. No claims about 4, MG or other families. Experimental discovery can also list generic peripherals. Only test a device you own. Follow [the gate](TESTING.md) and record redacted outcomes against exact app version, OS and firmware before promoting a row.
+
+## EPOCH Health 0.2
+
+The owner report applies to Pulsr Lab 0.1. EPOCH Health shares the standard BLE path but uses a separate package and new screens. New build verification is HARDWARE_VALIDATION_REQUIRED for BLE, chart continuity, session aggregation and side-by-side installation.

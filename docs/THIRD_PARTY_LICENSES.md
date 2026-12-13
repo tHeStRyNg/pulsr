@@ -22,3 +22,5 @@ Pulsr contributors retain MIT under the root LICENSE. Direct Android dependencie
 | Android SDK 36, build tools 35.0.0 | build environment | Android SDK terms |
 
 Before release review resolved transitives and bundle required notices. Use ./gradlew :app:dependencies --configuration debugRuntimeClasspath to inspect the runtime tree.
+
+EPOCH Health 0.2 adds test-only Robolectric 4.16 (MIT) and AndroidX Compose ui-test-junit4 (Apache-2.0, existing BOM). They run navigation and journal lifecycle tests on simulated API 35. No WHOOP assets or libraries are bundled.

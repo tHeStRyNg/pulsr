@@ -1,14 +1,21 @@
-# Pulsr for Android · WHOOP 5.0 research
+# EPOCH Health for Android · Pulsr fork
 
-**Public preview for Android 12 and newer.** This fork adds Pulsr Lab, an offline Bluetooth diagnostic app for people who want to keep using a wearable they already own. The first question is simple. Can your strap share heart rate with Android without a subscription?
+**Android 12+ testing preview · 0.2.0-dev**. EPOCH Health connects directly over Bluetooth without a login, subscription check or internet permission. This is an independent wellness app. It has no affiliation with WHOOP.
 
-Scan nearby devices, select your strap and inspect its Bluetooth services. Pulsr Lab displays manufacturer, model, firmware and battery when the device exposes them. If standard heart-rate notifications are available, you can see beats per minute and any accompanying RR intervals. **First hardware result.** One owner reported successful Android installation, WHOOP 5.0 discovery, connection and live BPM after about five seconds. The owner previously reported an inactive subscription. [See the test scope](docs/HARDWARE_COMPATIBILITY.md).
+[Download from GitHub Actions](https://github.com/tHeStRyNg/pulsr/actions/workflows/android-ci.yml?query=branch%3Aandroid%2Fdiagnostics) · [Phone test guide](docs/TESTING.md) · [Hardware evidence](docs/HARDWARE_COMPATIBILITY.md) · [Roadmap](ROADMAP.md)
 
-- **[Get a test build](https://github.com/tHeStRyNg/pulsr/actions/workflows/android-ci.yml?query=branch%3Aandroid%2Fdiagnostics)** — sign into GitHub, open a successful run, download `pulsr-debug`, unzip and install `app-debug.apk`. [Installation and test guide](docs/TESTING.md).
-- **[See the Android code](https://github.com/tHeStRyNg/pulsr/tree/android/diagnostics/android)** or [follow the roadmap](ROADMAP.md). No stable Android release yet.
-- **[Share a test result](https://github.com/tHeStRyNg/pulsr/issues/1)** with Android version, strap model, firmware if known, and which features worked. Omit device IDs, readings, screenshots and captures.
+Sign in to GitHub, open a successful EPOCH Health run, download **EPOCH-Health-debug**, extract the ZIP and install **EPOCH-Health.apk**. You can keep Pulsr Lab installed. Disconnect it first. In EPOCH Health open **Device → Scan nearby**, select your strap and return to **Home**.
 
-No account, internet permission, cloud service or WHOOP app is required to run the diagnostic. Data stays in memory while the screen is open. Demo mode shows a labeled example. There are no firmware updates or proprietary commands. History, sleep, scoring and background collection are future Android work. Wellness use only. Independent project, unaffiliated with WHOOP.
+| Screen | What works in this preview |
+|---|---|
+| Home | Five-minute heart-rate chart, sleep, recovery and session strain rings, calibration guidance and a separate synthetic demo |
+| Health | Latest RR when available, manual overnight values, session strain and time in six heart-rate zones |
+| Journal | Local daily entries, seven-day comparison, sleep need and early recovery estimates |
+| Device | BLE scanning, GATT inspection and optional manufacturer, model, firmware and battery reads |
+
+One owner confirmed live heart rate on a WHOOP 5.0 with an inactive subscription using the earlier Pulsr Lab build. EPOCH Health needs a new phone test. [Report redacted results](https://github.com/tHeStRyNg/pulsr/issues/1). Please omit addresses, screenshots, captures and personal readings.
+
+The dashboard follows familiar wearable workflows, including the [WHOOP app overview](https://support.whoop.com/s/article/Navigating-the-WHOOP-Mobile-App?language=en_US). Scores follow [Pulsr formulas](docs/ALGORITHMS.md) with [preview limitations](docs/DATA_MODEL.md). Exact WHOOP scoring, automatic sleep, continuous recording, proprietary history and advanced sensors are unavailable. Live measurements clear on exit. Only explicitly saved journal entries persist on this phone. No firmware or proprietary commands.
 
 ## Original Pulsr for Apple platforms
 
