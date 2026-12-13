@@ -26,7 +26,7 @@ internal class CaptureDb(context: Context) : SQLiteOpenHelper(context, "capture.
 
     fun insert(o: Observation) {
         writableDatabase.execSQL("INSERT OR IGNORE INTO samples VALUES (?,?,?,?,?,?,?,?)",
-            arrayOf(o.received.toEpochMilli(), o.sessionDevice, o.model, o.firmware,
+            arrayOf<Any?>(o.received.toEpochMilli(), o.sessionDevice, o.model, o.firmware,
                 o.reading.bpm, o.reading.rrMs.takeIf { it.isNotEmpty() }?.joinToString(","),
                 o.source, o.quality))
     }
