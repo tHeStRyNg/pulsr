@@ -10,7 +10,7 @@ class PrivacyTest {
     @Test fun offlinePermissions() {
         val app = InstrumentationRegistry.getInstrumentation().targetContext
         val permissions = app.packageManager.getPackageInfo(app.packageName,
-            PackageManager.GET_PERMISSIONS).requestedPermissions.toSet()
+            PackageManager.GET_PERMISSIONS).requestedPermissions.orEmpty().toSet()
         assertTrue(permissions.containsAll(listOf(BLUETOOTH_CONNECT, BLUETOOTH_SCAN)))
         assertFalse(permissions.contains(INTERNET))
         assertFalse(permissions.contains(ACCESS_FINE_LOCATION))
