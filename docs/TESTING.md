@@ -14,20 +14,31 @@ CI publishes the debug APK and reports. Builds use local debug keys, so signatur
 
 ## Phone test
 
-1. Use a BLE phone with Android 12+. Obtain the artifact from this fork's successful [workflow](https://github.com/tHeStRyNg/pulsr/actions/workflows/android-ci.yml). Extract the ZIP. Open EPOCH-Health.apk and temporarily permit the file manager to install unknown apps if prompted. Revoke that permission afterwards. Different debug keys may prevent in-place upgrades. Keep any existing data before removing a prior install.
+1. Use a BLE phone with Android 12+. Obtain the artifact from this fork's successful [workflow](https://github.com/tHeStRyNg/pulsr/actions/workflows/android-ci.yml). Extract the ZIP. Disconnect other versions. Open EPOCH-Health.apk and temporarily permit the file manager to install unknown apps if prompted. Revoke that permission afterwards. Different debug keys may prevent in-place upgrades. Keep any existing data before removing a prior install.
 2. Turn off internet access and leave Bluetooth on. Wear the charged strap near the phone. Stop competing BLE connections if possible. Keep existing bonds intact. Do not reset, forget or reconfigure the strap. Cancel unexpected pairing prompts and record that pairing was requested.
-3. Disconnect Pulsr Lab first. Open EPOCH Health. Expect a dash. Try demo, confirm the synthetic label and exit. Tap Device → Scan nearby. Deny Nearby devices once and check the explanation. Grant it in Settings if needed. With Bluetooth disabled expect a prompt to enable it.
+3. Disconnect Pulsr Lab first. Open EPOCH Health. Expect a dash. Try demo, confirm the synthetic label and exit. Check Device · 0.4, then tap Scan nearby. Deny Nearby devices once and check the explanation. Grant it in Settings if needed. With Bluetooth disabled expect a prompt to enable it.
 4. Enable Bluetooth and tap Scan nearby. Wait up to 20 seconds. Look for a known name or a possible WHOOP hint. Confirm identity independently before tapping. If unsure, stop. Record absence separately from a connection failure.
 5. Select the strap. Expect discovery or a specific error within 20 seconds per request. Scroll through services. Note whether 180D / 2A37, 180A, 180F and fd4b0001 appear. Missing optional values should remain dashes. Device strings are self-reported.
 6. Remain foreground for 60 seconds. Distinguish subscribed with no packets from live BPM. Note presence of RR separately. Compare privately to a second monitor if available. Silence for 10 seconds after live data must clear BPM. Absence of standard HR is a useful result.
-7. Disconnect, rescan and repeat. Toggle Bluetooth off during a connection and observe the error. Background the app and reopen. Expect no retained readings. This build requires manual reconnection.
+7. With notifications allowed, check for an active recorder notification. Note the saved seconds under Health. Switch to Chrome and email for five minutes. Reopen without scanning. Expect rising received seconds and live data. The history refresh interval is 30 seconds. Live BPM remains independent of coverage.
+8. Lock for 15 minutes. Repeat the check. Turn Bluetooth off for one minute, restore it and wait up to two minutes. Expect the same strap to reconnect without filling the gap. If it fails, note the error and retry counter, stop and select again.
+9. Tap Stop in the notification. Verify the radio disconnects and stays stopped, the active chart clears and saved history remains after reopening. Restart manually. After a successful short test, optionally record overnight with the phone nearby. Check Overnight on the wake date, missing periods and battery drain. This view cannot establish when you slept.
+10. Only report pass/fail, OS, firmware if known, approximate gaps and battery behavior. Do not attach screenshots, personal health data or device identifiers.
 
 Report only redacted outcomes. Include OS, firmware version if available, whether subscription was inactive and whether an existing bond was present. Never post raw logs or personal measurements.
 
 ## EPOCH Health preview checks
 
 - Keep Pulsr Lab installed as a fallback. The new package requests its own Nearby devices permission. Confirm the launcher name and that Home starts without scores on a fresh install.
-- While connected, switch to Home for two minutes. Check the live chart and Health screen. The chart ends at the last received sample. Current BPM must clear on timeout. Leaving the app or rotating ends the session.
+- While connected, switch to Home for two minutes. Check the live chart and Health screen. The chart ends at the last received sample. Current BPM must clear on timeout. Switching apps should retain the session. Explicit Stop ends it.
 - Optional journal test. Use only known values and skip missing inputs. Never substitute RMSSD for overnight SDNN. Save a manual entry, reopen the app and verify the entry persists. Delete that entry and check the corresponding score clears. Demo must be read-only.
 - For session strain, enter today's known resting HR in Journal and save. Supply maximum HR and formula in Health. Keep receiving live BPM across two UTC minute boundaries. Each minute with at least 30 distinct sampled seconds counts once. Disconnect and confirm the session score clears.
-- No background collection, daily strain, accuracy, battery-life or all-firmware acceptance is implied. Debug key changes can require a new install that erases local entries. This preview has no export.
+- No guaranteed background continuity, daily strain, accuracy, battery-life or all-firmware acceptance is implied. Debug key changes can require a new install that erases local entries. This preview has no export.
+
+## Optional 0.4 checks
+
+- Open Home → Explore synthetic demo → Health → Healthspan to preview the orb. Tap the age, pace or a contributor and switch the one-month and six-month views. Exit demo. Confirm synthetic data is absent from the real profile.
+- Adult profiles need 21 recorded recovery dates per 31 days. Check Journal → Healthspan inputs. A missing metric must stay blank. Do not invent readings to unlock the display.
+- Health includes manual BP and SpO₂, private cycle history and a resting check. Check input deletion locally. Start a resting check only with known resting and maximum HR. End before movement or sleep.
+- If desired, set a personal activity limit during recording. Test notifications without changing activity to trigger them. Denied notification permission should disable reminders. Stop ends reminders. No cardiac or emergency monitoring.
+- With recording stopped, clear all phone HR/RR records only if you intend to delete them. This should leave manual entries intact. Use a dedicated test profile for destructive tests.

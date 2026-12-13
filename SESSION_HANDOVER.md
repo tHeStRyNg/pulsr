@@ -11,3 +11,9 @@ One owner reported successful Android installation, WHOOP 5.0 discovery, connect
 ## EPOCH Health 0.2 · current
 
 b9ffefc implements estimates and sample aggregation. 7bb66e7 adds EPOCH Health, Journal, Health, Home and Device screens. Local lint passed with eight warnings. Nine JVM tests passed including two API 35 Robolectric tests for navigation, demo separation and journal recreation and deletion. No new phone test. Local signed APK copy is android/EPOCH-Health.apk. GitHub produces EPOCH-Health-debug. Tests need Maven access on a fresh machine. See docs/TESTING.md. Next test EPOCH Health with Pulsr Lab disconnected. Check first HR, chart, session minutes and optional RR. Prior owner evidence is for the earlier build. Review journal storage before long-term use. No release or merge.
+
+## EPOCH Health 0.4 · current
+
+2917b02 service and local recorder, ac0cd4a isolated R18 parser, 1b37d74 Healthspan and monitors. Code on android/diagnostics in PR #8. Twenty local JVM tests passed after isolating the fixture database from the application startup database. Lint passed with five local KTX suggestions. Both APKs compiled, debug signature verified. Simulated API 35 screenshot in docs/android. No physical validation on 0.4. Latest local copy android/EPOCH-Health.apk.
+
+Owner requested GitHub issue tracking. #1 closed manually verified, remaining checks in #17. See docs/TESTING.md for the foreground service and overnight procedure. Ask for redacted results only. After owner reports, update #9 with exact coverage and follow-up gaps. No cloud auth, proprietary commands, deployment, merge or stable release.

@@ -6,3 +6,7 @@
 - Legacy Pulsr Lab org.pulsr.diagnostics is session-only. Acquisition Instant is not sensor time. No stable device identity. RR availability does not establish SDNN parity. Swift source takes precedence over shorthand formula descriptions.
 - Maintain a clean independent implementation. No research project is an Android dependency. Keep raw test data private. Future vendor work requires a separate evidence and authorization review.
 - Android distribution name is EPOCH Health, package org.epochhealth.preview. Preserve Pulsr attribution. Release artifacts use EPOCH-Health-debug and EPOCH-Health.apk. Explicit manual journal saves are persistent and private. BLE remains foreground-only. See docs/DATA_MODEL.md for session coverage and early score semantics.
+
+## Current recorder preview
+
+0.4.0-dev supersedes the 0.2 limitations above. Distribution EPOCH Health, application ID org.epochhealth.recorder, Android 12+. App switching must not close GATT. Recorder service, SQLite seven-day phone coverage, local journal, optional cycle dates and new dashboards. Physical owner confirmation applies to original connection only. #1 closed manually verified. Keep #9 and #17 open. Add evidence to each issue and close only demonstrated owner-verified scope. Never expose private captures or values. No authorization for history command writes or destructive acknowledgements. EPOCH Age uses a transparent partial model documented in docs/DATA_MODEL.md. Account API reviewed in docs/WHOOP5_PROTOCOL.md, no integration enabled.

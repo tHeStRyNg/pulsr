@@ -7,3 +7,9 @@ Only standard notification configuration is written. Do not approve unexpected b
 ## EPOCH Health 0.2 journal
 
 Only explicitly saved manual entries persist in app-private SharedPreferences. They are excluded from cloud backup and device transfer by manifest and extraction rules. Entries remain until individually deleted or app data is cleared. No additional app-level encryption is applied. This debug build is unsuitable for sensitive long-term storage. BLE readings stay in memory and are cleared on stop. Unsaved form fields can remain in memory while the activity is retained. Do not use real personal values in test reports.
+
+## Recorder and optional local fields · 0.4
+
+This supersedes the session-only behavior above. Selecting a strap starts recording HR and any delivered RR in app-private SQLite. Age, optional VO₂ reference, manual journal inputs and opt-in cycle start dates are private preferences. No extra encryption layer. Backup rules exclude preferences and databases. Debug access can expose local data. Use a trusted test phone. Notification contents omit BPM, identity and addresses.
+
+Records older than seven days are pruned at startup and approximately hourly during recording. Inactive installs may retain older records until the next launch. Stop recording, then Health → Clear all saved HR and RR to delete readings. Delete journal dates individually. Healthspan → Remove age profile clears the age and norm. Cycle history → select a date → Remove this date. Uninstall or clear storage to remove all app data. No export or migration between preview installations. On-device screening, emergency alerts and clinical advice are unavailable.

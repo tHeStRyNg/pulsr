@@ -22,3 +22,13 @@ Read advertised name and service hints. Community mapping for 5/MG gives service
 After discovery, serialize readable 180A manufacturer 2A29, model 2A24, firmware 2A26 and 180F battery 2A19. Enable notifications only for 180D / 2A37 via standard 2902 CCCD. This descriptor write changes notification state. Android can request security on protected attributes. Stop on unexpected prompts.
 
 Interpret flags, unsigned 8/16-bit BPM, contact support/status, optional energy field and little-endian RR values in 1/1024 seconds. See [Bluetooth SIG Heart Rate Service](https://www.bluetooth.com/specifications/specs/heart-rate-service-1-0/). No standard sample time or sequence number. No HR service may mean disabled broadcasting, firmware differences or restricted access. It does not establish subscription enforcement.
+
+## History evidence · EPOCH Health 0.4
+
+The [Goose hardware report](https://github.com/b-nnett/goose/issues/24) describes type 47 arriving over the custom history channel during a requested transfer. [Community transport notes](https://github.com/ryanbr/noop/blob/2a1de76/docs/PROTOCOL_TRANSPORT.md) describe a risk that accepting a history chunk can advance a trim boundary. No acknowledgements, range queries, proprietary subscriptions, clock commands or transfers have been authorized or implemented. A standard live heart rate notification cannot supply missing overnight records.
+
+The isolated Kotlin Historical.kt reader checks a complete format-1 envelope, both checksums, type, layout, timestamp window, HR and RR boundaries using the [reported R18 layout](https://github.com/ryanbr/noop/blob/2a1de76/docs/PROTOCOL_SENSORS.md). It keeps RR words and uncertain quality flags as raw candidates. Synthetic tests only. It is disconnected from production BLE and scoring. Firmware-specific authentication, reassembly, ring wrap, cursor semantics, validation, duplicate reconciliation and preservation of unknown records remain open in #10. No on-device retention duration is assumed.
+
+## Optional account import · #23
+
+The [developer introduction](https://developer.whoop.com/docs/introduction), [API reference](https://developer.whoop.com/api) and [OAuth guide](https://developer.whoop.com/docs/developing/oauth/) describe an account API. Read scopes expose authorized recovery, cycles, workouts, sleep, profile and body measurements. Trusted partner credentials are a separate flow. The pages do not establish access for an expired account, direct BLE history retrieval or access to all app-only insights. This APK has no OAuth client, API secrets or internet permission. Future imports must be optional and segregated by source.

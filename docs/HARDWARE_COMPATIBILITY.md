@@ -20,3 +20,7 @@ No verified firmware version yet. No claims about 4, MG or other families. Exper
 ## EPOCH Health 0.2
 
 The owner report applies to Pulsr Lab 0.1. EPOCH Health shares the standard BLE path but uses a separate package and new screens. New build verification is HARDWARE_VALIDATION_REQUIRED for BLE, chart continuity, session aggregation and side-by-side installation.
+
+## EPOCH Health 0.4
+
+Owner reported that 0.2 worked in the foreground and stopped on app switch. 0.4 uses a foreground service. Simulator evidence covers service lifecycle, retry, notification Stop and persistence. Actual screen-off collection, notification behavior, battery and overnight continuity remain HARDWARE_VALIDATION_REQUIRED in #9. #17 covers unverified service inventory. Standard services 1822 and 1810 are hints only. No extra subscriptions. No watch-based BP, SpO₂, ECG or rhythm result. #10 remains blocked for on-strap sync despite offline candidate parsing.

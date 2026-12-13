@@ -1,5 +1,15 @@
 # Android changelog
 
+## 0.4.0-dev · Unreleased
+
+- Add independent EPOCH Age and pace, contributor history, manual health inputs, opt-in personal reminders, cycle intervals and resting stress check.
+- Keep automatic sleep, medical screening and WHOOP account integration unavailable.
+
+## 0.3.0-dev · Internal build
+
+- Move Bluetooth recording out of the activity, retry the selected strap, and save HR and RR coverage locally. Add optional manual BP and SpO₂.
+- Add isolated offline R18 validation with synthetic frames. No vendor commands.
+
 ## 0.2.0-dev · Unreleased
 
 - Rename Android distribution to EPOCH Health with a new side-by-side package and icon.

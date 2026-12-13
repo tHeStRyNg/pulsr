@@ -24,3 +24,5 @@ Pulsr contributors retain MIT under the root LICENSE. Direct Android dependencie
 Before release review resolved transitives and bundle required notices. Use ./gradlew :app:dependencies --configuration debugRuntimeClasspath to inspect the runtime tree.
 
 EPOCH Health 0.2 adds test-only Robolectric 4.16 (MIT) and AndroidX Compose ui-test-junit4 (Apache-2.0, existing BOM). They run navigation and journal lifecycle tests on simulated API 35. No WHOOP assets or libraries are bundled.
+
+Research references for #10 only. [ryanbr/noop at 2a1de76](https://github.com/ryanbr/noop/tree/2a1de76) uses PolyForm Noncommercial 1.0.0. Reviewed published transport and sensor field descriptions only. [Sophonbot0/whoop-vault](https://github.com/Sophonbot0/whoop-vault/tree/bd43855) is an MIT research lead with unverified hardware claims. Neither contributed code or a dependency. No proprietary WHOOP software, data or assets were included.
