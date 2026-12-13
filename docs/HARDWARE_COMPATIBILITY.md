@@ -2,11 +2,17 @@
 
 | Capability | Implementation | Verification |
 |---|---|---|
-| Android 12+ BLE central, scan, GATT inventory | IMPLEMENTED | HARDWARE_VALIDATION_REQUIRED |
+| WHOOP 5.0 discovery and connection on one phone | IMPLEMENTED | HARDWARE_VALIDATED |
+| GATT inventory display | IMPLEMENTED | HARDWARE_VALIDATION_REQUIRED |
 | Optional device info and battery reads | IMPLEMENTED | HARDWARE_VALIDATION_REQUIRED |
-| Standard 180D notifications and RR decode | IMPLEMENTED | HARDWARE_VALIDATION_REQUIRED |
-| WHOOP 5.0 inactive subscription on stock firmware | IN_PROGRESS | HARDWARE_VALIDATION_REQUIRED |
+| Standard 180D live BPM display on one strap | IMPLEMENTED | HARDWARE_VALIDATED |
+| RR interval display | IMPLEMENTED | HARDWARE_VALIDATION_REQUIRED |
+| Repeatability across firmware and bonding states | IN_PROGRESS | HARDWARE_VALIDATION_REQUIRED |
 | Vendor protocol, offline history and timestamp sync | PLANNED | BLOCKED |
 | Motion, overnight stages, respiration, SpO₂ and temperature | PLANNED | BLOCKED |
 
-No verified model / firmware combination yet. No claims about 4, MG or other families. Experimental discovery can also list generic peripherals. Only test a device you own. Follow [the gate](TESTING.md) and record redacted outcomes against exact app version, OS and firmware before promoting a row.
+## Owner report · issue #1
+
+One owner reported successful Android installation, WHOOP 5.0 discovery, connection and live BPM after about five seconds. The owner previously reported an inactive subscription. Timing is approximate. Android version, exact build, firmware, prior bonding and internet state were not recorded. This confirms display only. Accuracy, continuous reception and reconnect remain untested.
+
+No verified firmware version yet. No claims about 4, MG or other families. Experimental discovery can also list generic peripherals. Only test a device you own. Follow [the gate](TESTING.md) and record redacted outcomes against exact app version, OS and firmware before promoting a row.

@@ -1,6 +1,6 @@
 # Stock firmware feasibility · 2026-12-13
 
-A standard heart-rate client is a reasonable first experiment. A working independent overnight tracker is still an open question. No Pulsr physical captures or validated firmware versions exist. See [register](THIRD_PARTY_LICENSES.md) for pinned sources. Code inspection demonstrates implementation only. All hardware outcomes below are community reports.
+One owner reported successful Android installation, WHOOP 5.0 discovery, connection and live BPM after about five seconds. The owner previously reported an inactive subscription. A working independent overnight tracker is still an open question. No Pulsr physical captures or validated firmware versions exist. See [register](THIRD_PARTY_LICENSES.md) for pinned sources. Code inspection demonstrates implementation only. All hardware outcomes below are community reports.
 
 | Topic | NOOP and muftiarfan snapshot | Sivasai2207 | Goose | Pulsr decision |
 |---|---|---|---|---|

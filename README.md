@@ -2,7 +2,7 @@
 
 **Public preview for Android 12 and newer.** This fork adds Pulsr Lab, an offline Bluetooth diagnostic app for people who want to keep using a wearable they already own. The first question is simple. Can your strap share heart rate with Android without a subscription?
 
-Scan nearby devices, select your strap and inspect its Bluetooth services. Pulsr Lab displays manufacturer, model, firmware and battery when the device exposes them. If standard heart-rate notifications are available, you can see beats per minute and any accompanying RR intervals. **WHOOP 5.0 hardware testing is pending.** A connection alone does not confirm sensor access.
+Scan nearby devices, select your strap and inspect its Bluetooth services. Pulsr Lab displays manufacturer, model, firmware and battery when the device exposes them. If standard heart-rate notifications are available, you can see beats per minute and any accompanying RR intervals. **First hardware result.** One owner reported successful Android installation, WHOOP 5.0 discovery, connection and live BPM after about five seconds. The owner previously reported an inactive subscription. [See the test scope](docs/HARDWARE_COMPATIBILITY.md).
 
 - **[Get a test build](https://github.com/tHeStRyNg/pulsr/actions/workflows/android-ci.yml?query=branch%3Aandroid%2Fdiagnostics)** — sign into GitHub, open a successful run, download `pulsr-debug`, unzip and install `app-debug.apk`. [Installation and test guide](docs/TESTING.md).
 - **[See the Android code](https://github.com/tHeStRyNg/pulsr/tree/android/diagnostics/android)** or [follow the roadmap](ROADMAP.md). No stable Android release yet.

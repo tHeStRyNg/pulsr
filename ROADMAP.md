@@ -6,7 +6,8 @@
 |---|---|---|---|
 | 0 discovery #1 | IMPLEMENTED | IN_PROGRESS | Document baseline, licenses, firmware unknowns and decisions |
 | 1 foundation #1 | IMPLEMENTED | IN_PROGRESS | Clean debug build, reports, signed artifact and offline launch |
-| 2 diagnostics #1 | IMPLEMENTED | HARDWARE_VALIDATION_REQUIRED | Follow docs/TESTING.md on owned strap, record discovery, service inventory, permission failures and reconnect |
+| 2 discovery, connection and BPM #1 | IMPLEMENTED | HARDWARE_VALIDATED | One owner report, see docs/HARDWARE_COMPATIBILITY.md |
+| 2 remaining diagnostics #1 | IMPLEMENTED | HARDWARE_VALIDATION_REQUIRED | Follow docs/TESTING.md on owned strap, record discovery, service inventory, permission failures and reconnect |
 | 3 acquisition #2 | IN_PROGRESS | HARDWARE_VALIDATION_REQUIRED | Validate HR and optional RR, replay rejection, timestamps, Room restart durability and live chart after M2 |
 | 4 scoring #3 | PLANNED | PLANNED | Match Swift fixtures for baseline, recovery, strain, zones, sleep, stress, body age and journal impact, including missing data |
 | 5 resilience #4 | PLANNED | PLANNED | Verify foreground notification, radio interruption, restart, backoff and overnight battery after M3 |
