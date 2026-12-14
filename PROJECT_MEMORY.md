@@ -38,3 +38,7 @@ Daily strain and zones read the phone database across sessions. Live trace remai
 ## 0.8 pulse and history
 
 Owner authorized one manual trial as specified in AGENTS.md. This supersedes the metadata-only restriction for that trial alone. App-enforced one-shot reservation, disconnect boundaries and limits are documented in docs/WHOOP5_PROTOCOL.md. Actual record delivery remains unverified. Review only the aggregate user-provided report. Never request private binary data on GitHub. The Home chart reads phone seconds. The separate Device chart presents unverified candidates. No automatic sync or score import.
+
+## 0.8.1 owner direction
+
+Keep the 0.8 dashboard. Show the version family beside the date. No manual entry in the normal Android experience. Preserve legacy data privately but ignore it in scoring. Sleep estimates come only from phone-recorded WHOOP 50.44.1.0 standard HR. A versioned provisional recovery proxy uses RR spread separately from SDNN. No new history permission. Both builds share the one-shot flag. No 0.8 report found during this change.

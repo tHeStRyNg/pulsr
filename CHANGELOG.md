@@ -1,5 +1,11 @@
 # Android changelog
 
+## 0.8.1-dev · Automatic sleep preview
+
+- Add the v0.08 family label beside the date. Keep the 0.8 dials and charts.
+- Replace manual entry with Sleep. Ignore earlier journal and profile inputs without deleting them. Estimate sleep, sleeping pulse, RR variability and reference strain from local bracelet observations. No stage detection.
+- Place the manual one-shot history trial under the range check. Preserve the existing trial reservation.
+
 ## 0.8.0-dev · Android hardware test
 
 - Redesign Home with interactive score dials, seven-day sleep and recovery charts, zone bars and a scrubbable phone HR graph. See the synthetic Android rendering in README.

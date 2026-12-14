@@ -49,3 +49,7 @@ IMPLEMENTED · Daily phone strain and zones (#3), snapshot age and GATT downtime
 - IMPLEMENTED · Home dials and detail sheets, saved pulse graph (#6), one-request history trial (#29), candidate quarantine and time comparison (#30).
 - HARDWARE_VALIDATION_REQUIRED · Check firmware, markers, archive and resume via docs/TESTING.md. Record only sanitized findings.
 - BLOCKED · Automatic wrist sync (#10). Need validated timestamps, source identity, replay handling and separately approved retention behavior before production import.
+
+## 0.8.1 sensor-only UI
+
+IMPLEMENTED · Version label, automatic overnight detection and sleep view, RR quality gates and no entry forms. HARDWARE_VALIDATION_REQUIRED · Check quiet wake, interrupted sleep and true overnight coverage on 50.44.1.0 (#11, #27). BLOCKED · Verified device-side sleep and offline backfill require history evidence (#29). Journal-dependent features and manual profile setup are retired from the current UI.
