@@ -1,4 +1,10 @@
-# Resume here · 0.8.2 BLE link diagnostics
+# PAUSED by owner · EPOCH HEALTH 0.8.2
+
+Stop all work until owner resumes. Branch android/link-0.8.2, pushed APK source 4ab7f76, draft PR #37. Signed local android/EPOCH-HEALTH-0.8.2.apk version code 11 matches 0.8.1 signer. Local 48 tests passed, lint 0 errors and 3 warnings. Remote push initially failed resolving dependencies and was retried. Verify final Actions state on resume. No merge, release, deployment or new device trial.
+
+Latest research saved in [issue #29](https://github.com/tHeStRyNg/pulsr/issues/29#issuecomment-7703989885). Entitlement is plausible but unverified. No ADB needed. Last trial consumed, no repeats. Next only after resume review any new owner reports. This pause checkpoint is local to avoid triggering CI.
+
+## Earlier · 0.8.2 BLE link diagnostics
 
 Branch android/link-0.8.2 stacked on #36. Local signed android/EPOCH-HEALTH-0.8.2.apk (version code 11). Gradle offline tests, lint and debug assemblies passed. Hardware test pending per docs/TESTING.md. No new WHOOP commands. Request only two redacted text snapshots on the same connection around the optional Android link-size and range checks. The trial summary is historical. No new history attempt authorized. No automatic import or validated overnight outcome.
 

@@ -52,3 +52,5 @@ Owner supplied the redacted exports. The authorized trial is consumed. No furthe
 Current-link counters and an optional standard Android MTU check before the existing range flow. The saved 20-byte command response does not establish a 20-byte limit. The previous trial flag remains spent. No history repeat or third-party traffic capture.
 
 Use EPOCH HEALTH in all current Android branding and EPOCH-HEALTH for APK and report filenames. Keep org.epochhealth.storage and the local signing key unchanged. Previous filenames and archived build notes refer to older versions.
+
+Pause checkpoint · OpenStrap #673 reports absent history with successful commands on 50.43.1.0. NOOP #2890 reports a certificate counter on MG. Tether #59 reports a successful transfer on one WHOOP 5 with 50.44.1.0. Different devices and account states prevent a definitive diagnosis here. No device trial or firmware changes approved beyond the already consumed attempt.
