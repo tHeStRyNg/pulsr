@@ -1,3 +1,17 @@
+# Resume here · 2026-12-14 · EPOCH Health 0.6 paused
+
+Await the owner's private phone exports. No background job or automatic upload. Branch `android/diagnostics-0.6`, build commit `b03e30d`, [draft PR #32](https://github.com/tHeStRyNg/pulsr/pull/32), [PR CI passed](https://github.com/tHeStRyNg/pulsr/actions/runs/49250961040). Hardware validation pending. Earlier entries below are historical.
+
+## Next session
+
+1. Read AGENTS.md, PROJECT_MEMORY.md, ROADMAP.md and the [#25 checklist](https://github.com/tHeStRyNg/pulsr/issues/25#issuecomment-7693555006). Use local 0.6 over local 0.5. Stop competing recorders. No ADB required.
+2. Identify baseline, post-disconnection and morning text reports by test phase. For the controlled test, query and save, stop recording for 15 minutes while wearing the strap, reconnect in the same app process, explicitly query again and save separately. Compare with an equal connected interval when available. Never infer a disconnected interval from overnight totals alone.
+3. Overnight keep recording with Bluetooth on, phone nearby and screen locked. In the morning preview and save before stopping or reconnecting. No new query needed for phone statistics. If a report is missing, analyze available evidence and flag the limitation.
+4. For #24 review retries, restorations, longest interruption, HR/RR coverage and internal gaps ≥60 seconds. Account for deliberate stops and overlapping 24-hour windows. Distance is an unconfirmed explanation. For #25 compare elapsed time, estimate delta, write and trim movement only with matching baselines. Check errors under #26. Keep files outside Git and post only redacted conclusions. Close only owner-verified scope.
+5. Decide whether a private opt-in event timeline (#24) would clarify gaps. History retrieval (#29) requires separate approval and a cursor safety review. Only pursue reconciliation (#30) with verified payloads. No firmware changes, merge or release.
+
+## Earlier sessions
+
 # Android handover · 2026-12-13
 
 Branch android/diagnostics on tHeStRyNg/pulsr. f57cc64 established Gradle and CI, 7e5f056 added diagnostics, 0f3a064 fixed SDK setup and permission test compilation, ccf4906 added API 33 callback handling and launcher and backup resources.

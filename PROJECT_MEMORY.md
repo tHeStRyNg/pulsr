@@ -22,3 +22,7 @@ Owner screenshots confirm 0.5 range metadata on 50.44.1.0 and gaps in phone rece
 ## 0.6.0-dev · Diagnostic export
 
 The owner prefers phone-only diagnostics without developer mode. Device → Run analysis requires manual confirmation each time. Preview report freezes a redacted snapshot. Android's system picker saves plain text to a user-selected provider. Choose Downloads for local storage. No share or upload is automatic. The app uses the 0.5 package. Keep the local signing key private and out of Git. CI signatures differ. Retry waits cap at 30 seconds, packet silence triggers retry at 45 seconds. Neither is a guarantee of uninterrupted reception.
+
+## Evidence boundaries · #24–25
+
+0.4 app switching was owner verified. This does not validate overnight continuity. The 0.6 report summarizes phone reception and strap range metadata. It contains neither a strap file inventory nor historical records. Estimate growth cannot establish sensor contents, sample times, sleep stages or gap recovery. The binary history audit tool cannot parse these text exports.
