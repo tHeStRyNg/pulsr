@@ -81,6 +81,38 @@ internal class CaptureDb(context: Context, name: String = "capture.db") : SQLite
         buildList { while (cursor.moveToNext()) add(cursor.getDouble(0)) }
     }
 
+    internal fun compareCandidates(rows: List<HistoricalCandidate>): ReplayAudit {
+        require(rows.isNotEmpty() && rows.size <= 529)
+        val window = rows.minOf { it.epochSecond }..rows.maxOf { it.epochSecond }
+        val wanted = rows.mapTo(hashSetOf()) { it.epochSecond }
+        val points = readableDatabase.rawQuery("""
+            SELECT received/1000,bpm FROM samples
+            WHERE received >= ? AND received < ? AND source='BLE HRS'
+        """,arrayOf((window.first * 1000).toString(),((window.last+1)*1000).toString())).use { c ->
+            buildList {
+                while (c.moveToNext()) if (c.getLong(0) in wanted) add(Point(c.getLong(0),c.getInt(1)))
+            }
+        }
+        return auditReplay(rows,points,window)
+    }
+
+    internal fun pulseWindow(end: Long, step: Int): PulseWindow {
+        require(step in listOf(1,12,288))
+        val start = end - 300L * step
+        val bins = arrayOfNulls<Band>(300)
+        readableDatabase.rawQuery("""
+            SELECT (stamp - ?) / $step AS slot, min(rate), max(rate), avg(rate), count(*), sum(rr)
+            FROM (SELECT received/1000 AS stamp, avg(bpm) AS rate, max(rr_ms IS NOT NULL) AS rr
+                  FROM samples WHERE received >= ? AND received < ? AND source='BLE HRS'
+                  GROUP BY received/1000 HAVING count(DISTINCT session)=1)
+            GROUP BY slot ORDER BY slot
+        """,arrayOf(start.toString(),(start*1000).toString(),(end*1000).toString())).use { c ->
+            while (c.moveToNext()) bins[c.getInt(0)] = Band(c.getFloat(1), c.getFloat(2),
+                c.getFloat(3), c.getInt(4), c.getInt(5))
+        }
+        return PulseWindow(start,step,bins.toList())
+    }
+
     fun clear() { writableDatabase.delete("samples", null, null) }
 }
 
@@ -113,6 +145,20 @@ class History(context: Context) {
     }
 
     val cleared = MutableStateFlow(0L)
+
+    internal suspend fun compare(rows: List<HistoricalCandidate>): ReplayAudit? =
+        suspendCancellableCoroutine { result ->
+            io.execute { result.resume(runCatching { db.compareCandidates(rows) }.getOrNull()) }
+        }
+
+    internal suspend fun pulse(end: Long, step: Int): PulseWindow? =
+        suspendCancellableCoroutine { result ->
+            io.execute {
+                val value = runCatching { db.pulseWindow(end, step) }.getOrNull()
+                if (value == null) error.value = true
+                result.resume(value)
+            }
+        }
 
     suspend fun dailyMinutes(start: Instant, now: Instant): List<Double>? =
         suspendCancellableCoroutine { result ->

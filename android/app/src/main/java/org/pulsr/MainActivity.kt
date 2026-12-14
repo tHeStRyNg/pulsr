@@ -69,7 +69,7 @@ internal fun Diagnostics(radio: Radio, scan: () -> Unit) {
         contentPadding = PaddingValues(vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Text("Device · 0.7", style = type.headlineLarge)
+            Text("Device · 0.8", style = type.headlineLarge)
             Text(radio.status, style = type.titleMedium)
             observation?.let {
                 Text("${it.reading.bpm} BPM · Received ${it.received}", style = type.bodySmall)
@@ -96,6 +96,39 @@ internal fun Diagnostics(radio: Radio, scan: () -> Unit) {
             Text(if (selected == null) "Select your own strap to start background recording. Heart rate and optional RR are saved on this phone with a rolling 7-day history. Stop here or from the notification."
                 else "You can switch apps or lock the phone. Keep Bluetooth on and the strap nearby.")
         }
+        item {
+            val port = radio.probePort
+            val result = radio.probeView
+            if (radio.trialActive || radio.trialReport != null || result?.summary != null) Panel {
+                Caption("Bracelet history  /  Experimental")
+                radio.trialReport?.let { Text(it) }
+                if (radio.trialActive) {
+                    LinearProgressIndicator(Modifier.fillMaxWidth())
+                    Button(onClick = { app.finish() }) { Text("Stop trial and disconnect") }
+                } else if (!radio.trialUsed && result?.summary != null && port != null) {
+                    var confirm by remember(port) { mutableStateOf(false) }
+                    if (radio.info["Firmware"] != "50.44.1.0" || result.message.contains("cleanup unconfirmed"))
+                        Text("Requires firmware 50.44.1.0 and a clean range check.")
+                    else Button(onClick = { confirm = true }) { Text("Try one history chunk") }
+                    if (confirm) AlertDialog(onDismissRequest = { confirm = false },
+                        title = { Text("Request history once?") },
+                        text = { Text("Only use your own WHOOP 5. This can move the read cursor and affect other apps. EPOCH will stop recording and disconnect after one chunk, 64 KiB or 15 seconds. No acknowledgement or deletion command. Records stay private on this phone. Device behavior is unverified.") },
+                        confirmButton = { TextButton(onClick = { confirm = false; radio.beginTrial(port) }) {
+                            Text("Request once") } },
+                        dismissButton = { TextButton(onClick = { confirm = false }) { Text("Cancel") } })
+                }
+                if (radio.hasArchive) {
+                    ArchiveView(radio,app.history)
+                    var remove by remember { mutableStateOf(false) }
+                    if (!remove) TextButton(onClick = { remove = true }) { Text("Remove private sample") }
+                    else Row {
+                        TextButton(onClick = { radio.deleteArchive(); remove = false }) { Text("Delete from phone") }
+                        TextButton(onClick = { remove = false }) { Text("Cancel") }
+                    }
+                }
+                if (selected == null && radio.trialReport != null) DiagnosticExport(radio,app.history)
+            }
+        }
         items(rows, key = { it.device.address }) { row ->
             OutlinedCard(onClick = { app.start(row) }, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
@@ -112,7 +145,7 @@ internal fun Diagnostics(radio: Radio, scan: () -> Unit) {
                     Text("$it  ·  ${radio.info[it] ?: "—"}")
                 }
                 StorageCard(radio)
-                DiagnosticExport(radio, app.history)
+                if (!radio.trialActive) DiagnosticExport(radio, app.history)
                 Text("Service hints · no sensor values inferred", style = type.titleMedium)
                 Text(radio.advertisedSensors.joinToString().ifEmpty { "No additional hints" })
                 Text("Reconnect attempts · ${radio.retries}")
@@ -164,7 +197,7 @@ private fun StorageCard(radio: Radio) {
                         TextButton(onClick = { radio.forgetRange() }) { Text("Forget comparison baseline") }
                         Text("Reported page fields, not physical addresses or hours. Zero does not prove the strap is empty.")
                     }
-                    if (!result.running) Text("No history imported. To check again, disconnect and reconnect.")
+                    if (!result.running) Text("This is a range snapshot. Scroll up for the separate history trial. A fresh range needs a new connection.")
                 }
             }
         }
