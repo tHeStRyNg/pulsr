@@ -42,3 +42,7 @@ Owner authorized one manual trial as specified in AGENTS.md. This supersedes the
 ## 0.8.1 owner direction
 
 Keep the 0.8 dashboard. Show the version family beside the date. No manual entry in the normal Android experience. Preserve legacy data privately but ignore it in scoring. Sleep estimates come only from phone-recorded WHOOP 50.44.1.0 standard HR. A versioned provisional recovery proxy uses RR spread separately from SDNN. No new history permission. Both builds share the one-shot flag. No 0.8 report found during this change.
+
+## 0.8.1 field evidence
+
+Owner supplied the redacted exports. The authorized trial is consumed. No further request or resetting the reservation. All exported trial summaries agree on acceptance followed by timeout without a stream start or data. No archive exists from that outcome. Record estimate growth is independent of delivery. The phone totals differ sharply across versions. No reset cause is established. See docs/HARDWARE_COMPATIBILITY.md.

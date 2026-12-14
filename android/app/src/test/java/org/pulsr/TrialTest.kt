@@ -33,6 +33,27 @@ class TrialTest {
         assertTrue(t.candidates().isEmpty())
     }
 
+    @Test fun acceptedCommandWithoutStartTimesOutWithoutRecords() {
+        // Synthetic response matching the reported outcome. No physical bytes were exported.
+        val response = frame(36,22)
+        response[11] = 3
+        response[12] = 1
+        ByteBuffer.wrap(response).order(ByteOrder.LITTLE_ENDIAN).putInt(16,
+            CRC32().apply { update(response,8,8) }.value.toInt())
+        val trial = Trial(100)
+        assertNotNull(trial.request(200))
+        trial.receive(channel,response,250)
+        assertFalse(trial.expired(15099))
+        assertTrue(trial.expired(15100))
+        trial.receive(channel,frame(49,1)+frame(47),15101)
+        assertEquals("Time limit",trial.reason)
+        assertTrue(trial.report().contains("acceptance seen = true · start seen = false"))
+        assertTrue(trial.report().contains("Bytes received = 20 · record frames = 0"))
+        assertTrue(trial.archive().isEmpty())
+        assertTrue(trial.candidates().isEmpty())
+        assertNull(trial.request(15102))
+    }
+
     @Test fun limitsAndCorruption() {
         val t = Trial(0)
         assertNull(t.request(15000))

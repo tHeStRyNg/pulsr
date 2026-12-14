@@ -1,5 +1,9 @@
 # Android changelog
 
+## Unreleased engineering checks
+
+- Record the history acceptance-only timeout and test that late frames cannot become imported data after timeout. No APK behavior changes.
+
 ## 0.8.1-dev · Automatic sleep preview
 
 - Add the v0.08 family label beside the date. Keep the 0.8 dials and charts.

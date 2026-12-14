@@ -1,4 +1,10 @@
-# Resume here · EPOCH Health 0.8.1
+# Resume here · 0.8.1 field report review
+
+Branch android/history-evidence-0.8.1 based on #35. No APK change. The private exports were reviewed locally. Command accepted, 20 bytes, no START, no history frames, timeout. Reservation consumed. Never repeat the trial or request raw files. No new approval. See #29 and docs/HARDWARE_COMPATIBILITY.md.
+
+Next establish whether the prior phone database was retained during upgrade. Seek the Sleep tab outcome after a qualifying overnight recording. Review timing and notification routing offline before proposing any further hardware work. Aggregate reports cannot determine cause. Keep #10, #11, #29, #30 and #31 open.
+
+## Earlier · EPOCH Health 0.8.1
 
 Branch android/sleep-0.8.1 stacked on #34. Commits 003e898 and 30bdf68. Local android/EPOCH-Health-0.8.1.apk version code 9, signed with the 0.8 key. Header family v0.08. See docs/TESTING.md and docs/DATA_MODEL.md. Gradle test, lint and both assemblies passed locally. Three Python replay tests passed. Synthetic rendered preview checked. No connected validation.
 
