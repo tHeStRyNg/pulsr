@@ -4,6 +4,28 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class DiagnosticReportTest {
+    @Test fun stalePreviewAndMultipleRetries() {
+        val clock = RangeTiming()
+        clock.snapshot(100, false)
+        assertNull(clock.priorGapMs)
+        clock.released(200)
+        clock.released(300)
+        clock.connected(600)
+        clock.released(700)
+        clock.connected(800)
+        clock.snapshot(1100, true)
+        assertEquals(500L,clock.priorGapMs)
+        assertEquals(300L,clock.age(1400))
+        assertEquals(500L,clock.age(1600))
+        val report = diagnosticReport(null,0,0,0,ProbeView("ok",RangeReply.Summary(100,10)),
+            StorageChange(1,1,true,false), null,clock.age(1600),clock.priorGapMs)
+        assertTrue(report.contains("age at preview (ms) = 500"))
+        assertTrue(report.contains("downtime between probes (ms) = 500"))
+        clock.clear()
+        assertNull(clock.priorGapMs)
+        assertNull(clock.age(1800))
+    }
+
     @Test fun redactedSnapshot() {
         val coverage = Coverage(listOf(Hour(1234567, 41, 101, 109, 106, 20, 1234608)),
             listOf(ReceptionGap(1234567, 1234667)))

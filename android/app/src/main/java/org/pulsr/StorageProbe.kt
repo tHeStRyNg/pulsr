@@ -159,3 +159,37 @@ internal fun storageChange(before: StorageReading?, after: StorageReading): Stor
         before.data.trimPage != after.data.trimPage
     )
 }
+
+// Relative GATT timing for this app only. Other clients and strap state are unknown.
+internal class RangeTiming {
+    private var baseline: Long? = null
+    private var lost: Long? = null
+    private var total = 0L
+    var priorGapMs: Long? = null
+        private set
+
+    fun clear() {
+        baseline = null
+        lost = null
+        total = 0
+        priorGapMs = null
+    }
+
+    fun released(now: Long) {
+        if (baseline != null && lost == null) lost = now
+    }
+
+    fun connected(now: Long) {
+        lost?.let { total += now - it }
+        lost = null
+    }
+
+    fun snapshot(now: Long, comparable: Boolean) {
+        priorGapMs = if (comparable && baseline != null && lost == null) total else null
+        baseline = now
+        total = 0
+        lost = null
+    }
+
+    fun age(now: Long) = baseline?.let { (now - it).takeIf { age -> age >= 0 } }
+}

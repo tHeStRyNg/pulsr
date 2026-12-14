@@ -36,9 +36,10 @@ internal class RecoveryStats {
 // No raw packets, names, addresses, timestamps, journal fields or biometric values.
 internal fun diagnosticReport(
     firmware: String?, retries: Int, recoveries: Int, longestMs: Long,
-    result: ProbeView?, change: StorageChange?, coverage: Coverage?
+    result: ProbeView?, change: StorageChange?, coverage: Coverage?,
+    snapshotAgeMs: Long? = null, linkGapMs: Long? = null
 ): String = buildString {
-    appendLine("EPOCH Health 0.6 | Diagnostics v1")
+    appendLine("EPOCH Health 0.7 | Diagnostics v2")
     val version = firmware?.takeIf { it.matches(Regex("""[0-9]{1,3}(\.[0-9]{1,3}){2,3}""")) }
     appendLine("Firmware = ${version ?: "unavailable"}")
     appendLine("Current recording | retry events = $retries")
@@ -65,11 +66,13 @@ internal fun diagnosticReport(
     appendLine("Strap range = $outcome")
     if (result?.message?.contains("cleanup unconfirmed") == true) appendLine("Cleanup unconfirmed")
     if (range != null) {
+        snapshotAgeMs?.let { appendLine("Range snapshot age at preview (ms) = $it") }
         appendLine("Estimated records = ${range.estimatedRecords}")
         appendLine("Page slots = ${range.capacityPages}")
         appendLine("Read / write / trim / wrap = ${range.readPage} / ${range.writePage} / ${range.trimPage} / ${range.wraps}")
         change?.let {
             appendLine("Elapsed seconds including connected time = ${it.seconds}")
+            linkGapMs?.let { gap -> appendLine("App link downtime between probes (ms) = $gap") }
             appendLine("Estimate change = ${it.recordDelta}")
             appendLine("Write moved = ${it.positionChanged}, trim moved = ${it.trimChanged}")
             if (it.seconds > 0 && it.recordDelta >= 0)
