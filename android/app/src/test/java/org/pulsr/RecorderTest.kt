@@ -22,6 +22,29 @@ import org.robolectric.annotation.Config
 class RecorderTest {
     private val app get() = ApplicationProvider.getApplicationContext<EpochApp>()
 
+    @Test fun dailyMinutesSurviveReopenAndExcludeGapsAndOpenMinute() {
+        CaptureDb(app,"day.db").use { db ->
+            fun add(t: Long, bpm: Int, session: String) = db.insert(
+                Observation(session,null,null, Instant.ofEpochMilli(t),Heart(bpm,emptyList())))
+            for (i in 0L..29L) {
+                add(i*1000, 50, "yesterday")
+                add(60000+i*1000, 80, "one")
+                add(120000+i*1000, 120, "two")
+                add(180000+i*1000, 150, "two")
+                add(240000+i*1000, 180, "two")
+            }
+            add(60500,140,"one")
+            add(180000,100,"other")
+        }
+        CaptureDb(app,"day.db").use { db ->
+            val values = db.dailyMinutes(60000,275000)
+            assertEquals(listOf(81.0,120.0), values)
+            assertEquals(2, load(values,60,180,false)!!.zones.sum())
+            db.clear()
+            assertTrue(db.dailyMinutes(60000,275000).isEmpty())
+        }
+    }
+
     @Test fun durableHistoryDeduplicatesAndExpires() {
         val start = 3600000L
         fun sample(offset: Long, bpm: Int, rr: List<Double> = emptyList()) =
