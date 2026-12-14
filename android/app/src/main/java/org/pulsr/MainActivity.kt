@@ -69,7 +69,7 @@ internal fun Diagnostics(radio: Radio, scan: () -> Unit) {
         contentPadding = PaddingValues(vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Text("Device · 0.8.1", style = type.headlineLarge)
+            Text("Device · 0.8.2", style = type.headlineLarge)
             Text(radio.status, style = type.titleMedium)
             observation?.let {
                 Text("${it.reading.bpm} BPM · Received ${it.received}", style = type.bodySmall)
@@ -97,7 +97,18 @@ internal fun Diagnostics(radio: Radio, scan: () -> Unit) {
                 else "You can switch apps or lock the phone. Keep Bluetooth on and the strap nearby.")
         }
         item {
-            if (selected != null && !radio.trialActive) StorageCard(radio)
+            if (selected != null && !radio.trialActive) {
+                if (radio.sizePending) Text("Waiting for Android link size…") else StorageCard(radio)
+                if (radio.linkSummary.isNotBlank()) Panel {
+                    Caption("Bluetooth channels")
+                    Text(radio.linkSummary,style=type.bodySmall)
+                    val currentPort = radio.probePort
+                    if (currentPort != null && !radio.sizeAttempted && radio.probeView == null) {
+                        Text("Optional. Ask Android for a 247-byte MTU on this connection before Run analysis. No history request. A timeout ends recording.",style=type.bodySmall)
+                        OutlinedButton(onClick = { radio.checkSize(currentPort) }) { Text("Check link size") }
+                    }
+                }
+            }
             val port = radio.probePort
             val result = radio.probeView
             if (radio.trialActive || radio.trialReport != null || result?.summary != null) Panel {

@@ -70,7 +70,7 @@ internal fun DiagnosticExport(radio: Radio, history: History) {
             text = { Text(snapshot, Modifier.verticalScroll(rememberScrollState())) },
             confirmButton = {
                 TextButton(enabled = !busy, onClick = {
-                    runCatching { save.launch("EPOCH-Health-0.8.1.txt") }
+                    runCatching { save.launch("EPOCH-Health-0.8.2.txt") }
                         .onFailure { notice = "File picker unavailable"; report = null }
                 }) { Text("Save report") }
             },
@@ -87,6 +87,7 @@ private fun diagnosticReportBuilder(radio: Radio): (Coverage?) -> String {
     val change = radio.change
     val age = radio.timing.age(android.os.SystemClock.elapsedRealtime())
     val gap = radio.timing.priorGapMs
+    val link = radio.linkSummary.takeIf { it.isNotBlank() }?.let { "\n$it" }.orEmpty()
     val trial = radio.trialReport?.let { "\nLast trial on this installation\n$it" }.orEmpty()
-    return { diagnosticReport(firmware, retries, count, longest, result, change, it, age, gap) + trial }
+    return { diagnosticReport(firmware, retries, count, longest, result, change, it, age, gap) + link + trial }
 }
