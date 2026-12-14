@@ -1,4 +1,10 @@
-# Resume here · EPOCH Health 0.6 export review
+# Resume here · EPOCH Health 0.7 preview
+
+Branch android/daily-0.7 based on android/diagnostics-0.6 (#32). Daily phone calculations 9a1b90d and link timing ab75d46. Local android/EPOCH-Health-0.7.apk is signed with the local 0.6 key. Build with JDK 17 and SDK 36 per docs/TESTING.md. 37 JVM/Robolectric and three Python tests passed. Lint passed with eight KTX suggestions. Instrumentation assembled only. Check GitHub Actions before integration.
+
+Physical acceptance pending. Test settings, daily minutes across restarts and timing per docs/TESTING.md. The owner's priority is automatic strap sync. This build has no history transfer. #29 still requires specific trial approval and firmware safety evidence. See docs/WHOOP5_PROTOCOL.md and #30. Keep raw data private. No merge or release.
+
+## EPOCH Health 0.6 export review
 
 Five private text exports reviewed locally. Four distinct range readings form a consistent chain of three estimate changes. The write position advanced and trim stayed fixed. The estimate grew at about one unit per second across mixed connectivity. No payload, sensor timestamp or verified offline duration. No overnight conclusion. Do not publish files or individual measurements.
 

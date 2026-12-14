@@ -52,3 +52,9 @@ Report only redacted outcomes. Include OS, firmware version if available, whethe
 5. Separately test #24 with the active recorder and screen locked. Walk away and return. Check fresh HR and preview the report. Retries count failed link events. Restorations count only resumed valid HR after a retry. Longest interruption measures between valid samples across retries. Compare battery and coverage with a nearby control. Stop resets this session on the next start.
 
 The watchdog retries after 45 seconds without HR packets. Retry delay is capped at 30 seconds. Android scheduling, connection setup and distance can prolong gaps. Coverage uses all local sessions over the preceding 24 hours, including intentional stops between samples. Never post reports publicly without reviewing them.
+
+## 0.7 daily calculations and link timing
+
+Install over local 0.6 with the matching key. Preserve the earlier version if installation fails. Use one wearer and one strap. Set today's resting HR in Journal, maximum HR and formula in Health → Daily strain. Record two full minutes, note qualifying minutes, stop, reopen and verify settings and minutes remain. Record another two minutes during the same local day. Allow 30 seconds for refresh. Qualifying minutes must include both sessions and exclude entirely missing minutes. Scores can remain flat for low exertion.
+
+On a successful manual range check preview twice a minute apart. Snapshot age should increase even if positions stay fixed. Stop, wait, reconnect to the same device without killing EPOCH, then query manually. The measured app link gap should include the stopped interval plus connection setup. Never count this as proof of offline storage. No raw reports in GitHub.
