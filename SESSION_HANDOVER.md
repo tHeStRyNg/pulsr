@@ -1,4 +1,8 @@
-# Resume here · 0.8.1 field report review
+# Resume here · 0.8.2 BLE link diagnostics
+
+Branch android/link-0.8.2 stacked on #36. Local signed android/EPOCH-Health-0.8.2.apk. Gradle offline tests, lint and debug assemblies passed. Hardware test pending per docs/TESTING.md. No new WHOOP commands. Request only two redacted text snapshots on the same connection around the optional Android link-size and range checks. The trial summary is historical. No new history attempt authorized. No automatic import or validated overnight outcome.
+
+## Earlier · 0.8.1 field report review
 
 Branch android/history-evidence-0.8.1 based on #35. No APK change. The private exports were reviewed locally. Command accepted, 20 bytes, no START, no history frames, timeout. Reservation consumed. Never repeat the trial or request raw files. No new approval. See #29 and docs/HARDWARE_COMPATIBILITY.md.
 

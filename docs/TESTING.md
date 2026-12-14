@@ -76,3 +76,13 @@ Check simulator tests for stale, malformed, fragmented and repeated frames. Neit
 Install the same-key 0.8.1 update. Check the v0.08 label beside the date and the full patch number in Device. No manual entry fields should be present. Existing journal values must not fill blank scores. If the one-shot trial has been used, do not repeat it. Its controls now follow the range card.
 
 Use the same WHOOP with firmware 50.44.1.0. Record continuously for at least 30 minutes before bed and 30 minutes after waking. Keep the phone nearby with Bluetooth on. The display can be locked. Check Sleep for covered minutes, plausible window boundaries and sleeping pulse. Compare with actual bedtime and wake time privately. Check for false estimates on resting evenings. Gaps, missing baseline or sparse RR should leave affected metrics unavailable. No automatic historical import. See docs/DATA_MODEL.md for thresholds.
+
+## 0.8.2 Bluetooth channels
+
+Keep the current installation and update with the same signing key. The history trial is spent. Do not run it again. No developer mode or packet capture is needed.
+
+1. Connect to the selected strap. Wait for HR. Under Device → Bluetooth channels confirm the 2A37 counter advances.
+2. Save a baseline text report on that link before any check. Unknown MTU means Android has not reported it.
+3. Optional Check link size asks Android for 247 before range analysis. The OS may request another value. Wait for the callback. If setup times out recording ends. Reconnect manually and skip the size request if needed.
+4. Run analysis → Query range once. After completion preview and save a second report while still connected. Confirm 0003 traffic and continuing HR. No history subscriptions are required. Zero traffic on 0004/5/7 is expected without subscriptions. The last trial section comes from a prior connection.
+5. Reconnection should clear current-link statistics. Compare aggregate reports privately. Do not post addresses or raw packets. No payload delivery claim follows from a larger MTU.

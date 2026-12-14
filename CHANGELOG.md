@@ -1,6 +1,9 @@
 # Android changelog
 
-## Unreleased engineering checks
+## 0.8.2-dev · BLE link diagnostics
+
+- Report known channel properties, notification counts, byte totals, maximum size and first delivery delay on the current connection. Optional Android MTU check before range analysis. No new vendor commands.
+
 
 - Record the history acceptance-only timeout and test that late frames cannot become imported data after timeout. No APK behavior changes.
 
