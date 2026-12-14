@@ -34,3 +34,7 @@ A later preview can reuse the last range result while refreshing the 24-hour pho
 ## 0.7 daily preview
 
 Daily strain and zones read the phone database across sessions. Live trace remains session based. Diagnostics v2 measures monotonic time from local GATT release to connected callback across retries. Detection latency and other apps remain unknown. Only matched successful probes provide the comparison. See docs/WHOOP5_PROTOCOL.md for the unapproved history trial design.
+
+## 0.8 pulse and history
+
+Owner authorized one manual trial as specified in AGENTS.md. This supersedes the metadata-only restriction for that trial alone. App-enforced one-shot reservation, disconnect boundaries and limits are documented in docs/WHOOP5_PROTOCOL.md. Actual record delivery remains unverified. Review only the aggregate user-provided report. Never request private binary data on GitHub. The Home chart reads phone seconds. The separate Device chart presents unverified candidates. No automatic sync or score import.

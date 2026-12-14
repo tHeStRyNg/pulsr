@@ -1,27 +1,31 @@
 # EPOCH Health for Android · Pulsr fork
 
-**Android 12+ testing preview · 0.7.0-dev**. EPOCH Health connects directly over Bluetooth without a login, subscription check or internet permission. This is an independent wellness app. It has no affiliation with WHOOP.
+**Android 12+ testing preview · 0.8.0-dev**. EPOCH Health connects directly over Bluetooth without a login, subscription check or internet permission. This is an independent wellness app. It has no affiliation with WHOOP.
 
-[Download from GitHub Actions](https://github.com/tHeStRyNg/pulsr/actions/workflows/android-ci.yml?query=branch%3Aandroid%2Fdaily-0.7) · [Phone test guide](docs/TESTING.md) · [Hardware evidence](docs/HARDWARE_COMPATIBILITY.md) · [Roadmap](ROADMAP.md)
+[Download from GitHub Actions](https://github.com/tHeStRyNg/pulsr/actions/workflows/android-ci.yml?query=branch%3Aandroid%2Fpulse-0.8) · [Phone test guide](docs/TESTING.md) · [Hardware evidence](docs/HARDWARE_COMPATIBILITY.md) · [Roadmap](ROADMAP.md)
 
-**Updating from 0.5 or 0.6?** Use an APK signed by the same developer key. CI debug signatures can differ. If Android rejects the update, keep your existing app installed to preserve your local data.
+**Updating from 0.5–0.7?** Use an APK signed by the same developer key. CI debug signatures can differ. If Android rejects the update, keep your existing app installed to preserve your local data.
 
-For a fresh install, sign in to GitHub, open a successful EPOCH Health run, download **EPOCH-Health-debug**, extract the ZIP and install **EPOCH-Health.apk**. Disconnect previous apps first. Keep earlier builds installed to preserve their journals. Look for **Device · 0.7** in the new app. In EPOCH Health open **Device → Scan nearby**, grant Nearby devices and notification permissions, select your strap and return to **Home**.
+For a fresh install, sign in to GitHub, open a successful EPOCH Health run, download **EPOCH-Health-debug**, extract the ZIP and install **EPOCH-Health.apk**. Disconnect previous apps first. Keep earlier builds installed to preserve their journals. Look for **Device · 0.8** in the new app. In EPOCH Health open **Device → Scan nearby**, grant Nearby devices and notification permissions, select your strap and return to **Home**.
 
-**New in 0.7.** Health → Daily strain combines saved phone sessions for the current local day. Maximum HR and formula preferences persist on this phone. Disconnected periods stay blank. No wrist history download is available.
+**New in 0.8.** Tap a dial for sleep and recovery trends or strain zones. Drag across the pulse chart to inspect saved phone readings over five minutes, an hour or a day. Tap Resume to follow new samples.
+
+**Experimental history trial.** The separate, opt-in WHOOP 5 test may move the read cursor and interrupt other clients. It ends recording and disconnects. Read the [trial guide](docs/TESTING.md#08-history-trial) before considering it. Hardware behavior is unverified. This preview cannot automatically fill gaps.
+
+**Daily strain.** Health → Daily strain combines saved phone sessions for the current local day. Maximum HR and formula preferences persist on this phone. Disconnected periods stay blank.
 
 **Diagnostics.** Open **Device → Run analysis → Query range** for an optional strap storage check. Tap **Preview report → Save report** to review and save a text file with storage metadata, reconnection counts and 24-hour phone coverage. No automatic upload. [Testing steps](docs/TESTING.md#06-diagnostic-report).
 
-**Background recording.** Selecting a strap starts a visible foreground service. Switch apps or lock the screen with Bluetooth on and the phone nearby. Check **Health → Saved heart rate → Overnight** for actual phone reception. Use **Device → Stop recording** to end collection. Android may terminate the process. Missed records cannot yet be downloaded from the strap. Sleep duration is manual.
+**Background recording.** Selecting a strap starts a visible foreground service. Switch apps or lock the screen with Bluetooth on and the phone nearby. Check **Health → Saved heart rate → Overnight** for actual phone reception. Use **Device → Stop recording** to end collection. Android may terminate the process. Experimental records stay separate from daily scores. Sleep duration is manual.
 
 <details>
 <summary>Preview the Android dashboard with synthetic data</summary>
 
-<img src="docs/android/epoch-health-demo.png" width="330" alt="EPOCH Health demo with sleep, recovery and daily strain rings and a simulated five-minute heart rate chart">
+<img src="docs/android/epoch-health-08-demo.png" width="330" alt="EPOCH Health demo with sleep, recovery and daily strain rings and a simulated five-minute heart rate chart">
 
 <img src="docs/android/epoch-healthspan-demo.png" width="330" alt="EPOCH Healthspan simulated orb and pace gauge">
 
-Rendered on a simulated Android 15 screen. The demo leaves live BPM blank and uses example data for the chart and scores.
+Rendered on a simulated Android 15 screen. The demo uses synthetic heart rate and score data.
 
 </details>
 
@@ -33,7 +37,7 @@ Rendered on a simulated Android 15 screen. The demo leaves live BPM blank and us
 | Journal | Local daily entries, seven-day comparison, sleep need and early recovery estimates |
 | Device | BLE scanning, GATT inspection and optional manufacturer, model, firmware and battery reads |
 
-One owner confirmed live heart rate on a WHOOP 5.0 with an inactive subscription using the earlier Pulsr Lab build. The owner reported that 0.2 stopped recording on app switch. The owner verified 0.4 app switching and observed range metadata on 0.5. The 0.6 reports show stream restorations. Version 0.7 needs a phone test. [Report redacted results](https://github.com/tHeStRyNg/pulsr/issues/24). Please omit addresses, screenshots, captures and personal readings.
+One owner confirmed live heart rate on a WHOOP 5.0 with an inactive subscription using the earlier Pulsr Lab build. The owner reported that 0.2 stopped recording on app switch. The owner verified 0.4 app switching and observed range metadata on 0.5. The 0.6 reports show stream restorations. Version 0.8 needs a phone test. [Report redacted results](https://github.com/tHeStRyNg/pulsr/issues/24). Please omit addresses, screenshots, captures and personal readings.
 
 The dashboard follows familiar wearable workflows, including the [WHOOP app overview](https://support.whoop.com/s/article/Navigating-the-WHOOP-Mobile-App?language=en_US). Scores follow [Pulsr formulas](docs/ALGORITHMS.md) with [preview limitations](docs/DATA_MODEL.md). Exact WHOOP scoring, automatic sleep, strap backfill, ECG, arrhythmia detection and automatic BP or SpO₂ are unavailable. The optional storage check sends only HELLO and GET_DATA_RANGE after confirmation. No firmware changes. The app stores a rolling seven-day phone recording history. Personal limits are wellness reminders only. [Storage and deletion](docs/SECURITY.md) · [Feature map](docs/FEATURE_MAP.md).
 

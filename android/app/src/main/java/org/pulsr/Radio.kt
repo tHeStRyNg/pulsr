@@ -101,6 +101,117 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
         current.start()
     }
 
+    private val trialPrefs = context.getSharedPreferences("history-trial-08",0)
+    private val archive = java.io.File(context.noBackupFilesDir,"history-08.bin")
+    private var trial: Trial? = null
+    private var channels = emptyList<BluetoothGattCharacteristic>()
+    private var enabling = 0
+    internal var trialReport by mutableStateOf(trialPrefs.getString("report",null))
+        private set
+    internal var trialActive by mutableStateOf(false)
+        private set
+    internal var savingTrial by mutableStateOf(false)
+        private set
+    internal var hasArchive by mutableStateOf(archive.exists())
+        private set
+    internal var trialUsed by mutableStateOf(trialPrefs.getBoolean("used",false))
+        private set
+
+    internal suspend fun previewArchive() = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        runCatching {
+            require(archive.length() in 1..65536)
+            trialPreview(archive.readBytes(),Instant.now().epochSecond)
+        }.getOrNull()
+    }
+
+    internal fun deleteArchive() {
+        if (!savingTrial && archive.delete()) hasArchive = false
+    }
+
+    internal fun beginTrial(port: ProbeTransport) {
+        if (port !== probePort || trialUsed || trialActive || savingTrial || info["Firmware"] != "50.44.1.0" ||
+            probeView?.summary == null || probeView?.message?.contains("cleanup unconfirmed") != false) return
+        val link = gatt ?: return
+        val service = link.getService(whoop) ?: return
+        channels = listOf(3,4,5,7).mapNotNull { number ->
+            service.getCharacteristic(UUID.fromString("fd4b000$number-cce1-4033-93ce-002d5875f58a"))
+                ?.takeIf { it.properties and BluetoothGattCharacteristic.PROPERTY_NOTIFY != 0 &&
+                    it.getDescriptor(sig("2902")) != null }
+        }
+        if (channels.size != 4) {
+            trialReport = "Missing history notification channels. No request issued."
+            return
+        }
+        enabling = 0
+        trial = Trial(SystemClock.elapsedRealtime())
+        trialActive = true
+        trialReport = "Enabling notifications…"
+        main.postDelayed({ if (trial != null) close("Time limit") },15000)
+        advanceTrial(link)
+    }
+
+    private fun advanceTrial(link: BluetoothGatt) {
+        val run = trial ?: return
+        if (run.expired(SystemClock.elapsedRealtime())) return close("Time limit")
+        if (enabling < channels.size) {
+            val channel = channels[enabling]
+            val descriptor = channel.getDescriptor(sig("2902"))
+            val ok = runCatching {
+                link.setCharacteristicNotification(channel,true) &&
+                    if (Build.VERSION.SDK_INT >= 33)
+                        link.writeDescriptor(descriptor,BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE) == BluetoothStatusCodes.SUCCESS
+                    else {
+                        descriptor.value = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
+                        link.writeDescriptor(descriptor)
+                    }
+            }.getOrDefault(false)
+            if (!ok) close("Notification setup failed")
+            return
+        }
+        val tx = probePort?.request ?: return close("No command channel")
+        // Consume permission before writing. Process death must never cause a repeat.
+        trialUsed = true
+        val reserved = runCatching { trialPrefs.edit().putBoolean("used",true)
+            .putString("report","Trial interrupted. Do not repeat.").commit() }.getOrDefault(false)
+        if (!reserved) return close("Cannot reserve trial")
+        val packet = run.request(SystemClock.elapsedRealtime()) ?: return close("Time limit")
+        trialReport = "Waiting for history…"
+        val ok = runCatching {
+            val mode = BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
+            if (Build.VERSION.SDK_INT >= 33)
+                link.writeCharacteristic(tx,packet,mode) == BluetoothStatusCodes.SUCCESS
+            else {
+                tx.writeType = mode
+                tx.value = packet
+                link.writeCharacteristic(tx)
+            }
+        }.getOrDefault(false)
+        if (!ok) close("History write rejected")
+    }
+
+    private fun finishTrial(run: Trial, message: String) {
+        trial = null
+        channels = emptyList()
+        trialActive = false
+        run.finish(message)
+        trialReport = run.report()
+        savingTrial = true
+        Thread {
+            val data = run.archive()
+            val saved = runCatching {
+                if (data.isNotEmpty()) archive.outputStream().use { it.write(data); it.fd.sync() }
+            }.isSuccess
+            if (!saved) archive.delete()
+            val report = run.report() + if (!saved) "\nPrivate save failed" else ""
+            trialPrefs.edit().putString("report", report).apply()
+            Handler(Looper.getMainLooper()).post {
+                trialReport = report
+                hasArchive = archive.exists()
+                savingTrial = false
+            }
+        }.start()
+    }
+
     private fun allowProbe(g: BluetoothGatt) {
         probePort = ProbeTransport.from(g,g.getService(whoop))
     }
@@ -149,6 +260,7 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
 
     fun close(reason: String = "Disconnected") {
         releaseLink()
+        trial?.let { finishTrial(it,reason) }
         target = null
         selected = null
         failures = 0
@@ -220,7 +332,7 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
 
     // Keep the same session and never scan for a substitute device.
     private fun retry(reason: String) {
-        if (target == null) return close(reason)
+        if (trial != null || target == null) return close(reason)
         recovery.interrupted(SystemClock.elapsedRealtime())
         releaseLink()
         val seconds = retryDelay(failures++)
@@ -342,6 +454,13 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
 
         override fun onDescriptorWrite(g: BluetoothGatt, d: BluetoothGattDescriptor, code: Int) =
             dispatch(g) {
+                if (trial != null) {
+                    if (code != 0 || d.characteristic !== channels.getOrNull(enabling))
+                        return@dispatch close("Notification setup error")
+                    enabling++
+                    advanceTrial(g)
+                    return@dispatch
+                }
                 if (d === probePort?.descriptor) {
                     probe?.subscribed(code)
                     return@dispatch
@@ -355,7 +474,12 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
             }
 
         override fun onCharacteristicWrite(g: BluetoothGatt, c: BluetoothGattCharacteristic, code: Int) =
-            dispatch(g) { if (c === probePort?.request) probe?.written(code) }
+            dispatch(g) {
+                if (c !== probePort?.request) return@dispatch
+                if (trial != null) {
+                    if (code != 0) close("History write failed")
+                } else probe?.written(code)
+            }
 
         override fun onCharacteristicChanged(g: BluetoothGatt, c: BluetoothGattCharacteristic) {
             handleHeart(g, c, c.value?.clone() ?: return)
@@ -368,6 +492,12 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
         private fun handleHeart(g: BluetoothGatt, c: BluetoothGattCharacteristic, bytes: ByteArray) {
             val received = Instant.now()
             dispatch(g) {
+                val run = trial
+                if (run != null && channels.any { it === c }) {
+                    run.receive(c.uuid,bytes,SystemClock.elapsedRealtime())
+                    run.reason?.let { close(it) }
+                    return@dispatch
+                }
                 if (c === probePort?.response) {
                     probe?.receive(bytes)
                     return@dispatch

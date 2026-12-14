@@ -45,6 +45,37 @@ class RecorderTest {
         }
     }
 
+    @Test fun chartPreservesEmptySecondsAndWeightsEachSecondOnce() {
+        CaptureDb(app,"timeline.db").use { db ->
+            fun add(at: Long, rate: Int, session: String = "a") = db.insert(
+                Observation(session,null,null,Instant.ofEpochMilli(at),Heart(rate,listOf(800.0))))
+            add(900000,60)
+            add(900500,100)
+            add(901000,150)
+            add(901100,110,"b")
+            add(903000,100)
+            add(1000000,200)
+            val candidates = listOf(901L,902L,903L).map {
+                HistoricalCandidate(it,it,100,emptyList(),0,null)
+            }
+            val compare = db.compareCandidates(candidates)
+            assertEquals(1,compare.conflicts)
+            assertEquals(1,compare.matched)
+            assertEquals(setOf(902L),compare.uncovered)
+            val recent = db.pulseWindow(1000,1)
+            assertEquals(90,recent.average)
+            assertEquals(2,recent.count)
+            assertNull(recent.bins[201])
+            assertEquals(80,recent.min)
+            val wide = db.pulseWindow(1000,12)
+            assertEquals(2,wide.count)
+            assertEquals(2,wide.active.single().rr)
+            assertEquals(100,wide.max)
+            db.clear()
+            assertNull(db.pulseWindow(1000,288).average)
+        }
+    }
+
     @Test fun durableHistoryDeduplicatesAndExpires() {
         val start = 3600000L
         fun sample(offset: Long, bpm: Int, rr: List<Double> = emptyList()) =

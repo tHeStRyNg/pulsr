@@ -10,6 +10,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -64,56 +65,105 @@ internal fun Line(label: String, value: String) {
 
 @Composable
 private fun Ring(label: String, value: String, ratio: Double?, tint: Color, click: () -> Unit) {
-    val progress by animateFloatAsState(ratio?.toFloat() ?: 0f, label = label)
+    val progress by animateFloatAsState(ratio?.toFloat()?.coerceIn(0f,1f) ?: 0f, label = label)
     Column(Modifier.clickable(onClick = click), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.fillMaxWidth().aspectRatio(1f), contentAlignment = Alignment.Center) {
-            Canvas(Modifier.fillMaxSize().padding(7.dp)) {
-                val stroke = Stroke(7.dp.toPx(), cap = StrokeCap.Round)
-                drawCircle(tint.copy(alpha = .22f), style = stroke)
-                drawArc(tint, -90f, 360f * progress, false, style = stroke)
+            Canvas(Modifier.fillMaxSize().padding(8.dp)) {
+                val r = size.minDimension / 2
+                val width = r * .145f
+                val stroke = Stroke(width,cap=StrokeCap.Butt)
+                drawCircle(Brush.radialGradient(listOf(tint.copy(alpha=.16f),Color.Transparent),radius=r))
+                drawCircle(Color(0xFF3B4952),style=stroke)
+                drawArc(Brush.sweepGradient(listOf(tint,tint.copy(alpha=.65f),tint)), -90f, 360f*progress, false, style=stroke)
+                for (i in 0 until 20) {
+                    val a = i*Math.PI/10
+                    val u = Offset(cos(a).toFloat(),sin(a).toFloat())
+                    drawLine(slate.copy(alpha=.48f),center+u*r*.78f,center+u*r*.84f,1.dp.toPx())
+                }
             }
-            Text(value, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+            Text(value,color=Color.White,fontSize=20.sp,fontWeight=FontWeight.Black,letterSpacing=(-.8).sp)
         }
-        Text(label, style = MaterialTheme.typography.labelLarge)
+        Text(label.uppercase(), color=tint, fontWeight=FontWeight.Bold,fontSize=11.sp,letterSpacing=1.sp)
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun Pulse(trace: List<Point>, bpm: Int?, status: String) {
-    Panel {
-        Caption("Heart rate   /   5 min")
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(bpm?.toString() ?: "—", fontWeight = FontWeight.Bold, fontSize = 42.sp)
-            Text("  BPM", style = MaterialTheme.typography.labelLarge)
-            Spacer(Modifier.weight(1f))
-            if (bpm != null) Text("●  LIVE", color = MaterialTheme.colorScheme.primary)
+private fun Overview(score: Morning, strain: Load?, log: Map<LocalDate,Night>, today: LocalDate,
+                     demo: Boolean, navigate: (Int) -> Unit) {
+    var detail by remember { mutableIntStateOf(-1) }
+    val labels = listOf("Sleep","Recovery","Strain")
+    val tints = listOf(Color(0xFFADD9FF),when {
+        score.recovery == null || score.recovery >= 67 -> Color(0xFF57EC89)
+        score.recovery >= 34 -> amber
+        else -> coral
+    },Color(0xFF35B7FF))
+    val values = listOf(score.sleep.percent(),score.recovery.percent(),strain?.strain.one())
+    val ratios = listOf(score.sleep?.div(100),score.recovery?.div(100),strain?.strain?.div(21))
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
+        .background(Brush.linearGradient(listOf(Color(0xFF273D4B),Color(0xFF10181F),Color(0xFF14252A))))
+        .padding(horizontal=12.dp,vertical=20.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.Center) {
+            Text("D A I L Y   O V E R V I E W",color=frost,fontSize=11.sp,fontWeight=FontWeight.Bold)
         }
-        if (trace.isNotEmpty()) {
-            val low = trace.minOf { it.bpm }
-            val high = trace.maxOf { it.bpm }
-            val now = trace.last().second
-            Canvas(Modifier.fillMaxWidth().height(100.dp)) {
-                for (i in 0..3) {
-                    val y = size.height * i / 3
-                    drawLine(coral.copy(alpha = .2f), Offset(0f,y), Offset(size.width,y))
+        Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+            labels.forEachIndexed { i,label -> Box(Modifier.weight(1f)) {
+                Ring(label,values[i],ratios[i],tints[i]) { detail=i }
+            } }
+        }
+        HorizontalDivider(color=slate.copy(alpha=.23f))
+        Text(if (demo) "Simulated day" else "Journal sleep & recovery   ·   Recorded strain",
+            color=frost,fontSize=12.sp,modifier=Modifier.align(Alignment.CenterHorizontally))
+    }
+    if (detail >= 0) {
+        val i = detail
+        ModalBottomSheet(onDismissRequest={ detail = -1 },containerColor=Color(0xFF121D25),contentColor=frost) {
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),
+                verticalArrangement=Arrangement.spacedBy(14.dp)) {
+                Box(Modifier.width(156.dp).align(Alignment.CenterHorizontally)) {
+                    Ring(labels[i],values[i],ratios[i],tints[i]) { detail = -1 }
                 }
-                var last: Offset? = null
-                var previous = 0L
-                for (point in trace) {
-                    val x = (size.width - 10f) * (1 - (now - point.second) / 300f)
-                    val y = size.height * (high + 5 - point.bpm) / (high - low + 10)
-                    val next = Offset(x,y)
-                    last?.let { if (point.second - previous < 10) drawLine(coral,it,next,4f) }
-                    drawCircle(coral, 2f, next)
-                    previous = point.second
-                    last = next
+                if (demo) Text("SYNTHETIC DEMO",color=amber)
+                val entry = log[today]
+                if (i < 2) {
+                    val days = (6L downTo 0L).map { today.minusDays(it) }
+                    val series = days.map { morning(it,log).let { m -> if (i==0) m.sleep else m.recovery } }
+                    Text("7-day trend",fontWeight=FontWeight.Bold,fontSize=19.sp)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.SpaceBetween) {
+                        days.forEachIndexed { j,day ->
+                            Column(horizontalAlignment=Alignment.CenterHorizontally) {
+                                Text(series[j]?.roundToInt()?.toString() ?: "—",fontSize=12.sp)
+                                Box(Modifier.width(13.dp).height(78.dp).clip(RoundedCornerShape(6.dp))
+                                    .background(slate.copy(alpha=.15f)),contentAlignment=Alignment.BottomCenter) {
+                                    series[j]?.let { fraction -> Box(Modifier.fillMaxWidth()
+                                        .fillMaxHeight((fraction/100).toFloat().coerceIn(0f,1f)).background(tints[i])) }
+                                }
+                                Text(day.format(DateTimeFormatter.ofPattern("EE")).take(2),fontSize=12.sp)
+                            }
+                        }
+                    }
+                    if (i==0) {
+                        Line("Asleep · journal",entry?.asleepMinutes.time())
+                        Line("Estimated sleep need",score.need.roundToInt().time())
+                    } else {
+                        Line("Overnight SDNN",entry?.sdnn?.let { "$it ms" } ?: "—")
+                        Line("Resting heart rate",entry?.resting?.let { "$it bpm" } ?: "—")
+                        Line("Prior nights",score.nights.toString())
+                    }
+                } else {
+                    Text("Time in zones",fontSize=19.sp,fontWeight=FontWeight.Bold)
+                    if (strain == null) Text("Set maximum HR and formula in Health, then add resting HR in Journal. Each minute needs 30 recorded seconds.")
+                    strain?.zones?.forEachIndexed { j,n ->
+                        Line(if (j == 0) "Below zone 1" else "Zone $j","$n min")
+                        LinearProgressIndicator(progress={ n.toFloat()/strain.zones.sum() },modifier=Modifier.fillMaxWidth(),
+                            color=listOf(slate,blue,green,amber,coral,purple)[j],trackColor=slate.copy(alpha=.2f))
+                    }
                 }
-                last?.let { drawCircle(coral, 4.dp.toPx(), it) }
+                Button(onClick={ detail = -1; navigate(if (i==2) 1 else 2) },modifier=Modifier.fillMaxWidth()) {
+                    Text(if (i==2) "Open Health" else "Open Journal")
+                }
             }
-            Line("Low $low   ·   High $high", "Avg ${trace.map { it.bpm }.average().roundToInt()}")
-            Caption("Ending at last sample")
         }
-        Text(status, style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -148,7 +198,6 @@ internal fun Epoch(radio: Radio, scan: () -> Unit) {
     val score = morning(today, log)
     val entry = log[today]
     val live by radio.latest.collectAsStateWithLifecycle()
-    val example = remember { List(300) { Point(it.toLong(), (80 + 9*sin(it*.05) + 3*sin(it*.32)).roundToInt()) } }
     val preferences = remember { context.getSharedPreferences("strain-v1", 0) }
     var maxHr by remember { mutableStateOf(preferences.getString("max", "") ?: "") }
     var female by remember { mutableStateOf<Boolean?>(
@@ -168,11 +217,6 @@ internal fun Epoch(radio: Radio, scan: () -> Unit) {
     }
     val strain = if (demo) load(List(35) { 145.0 },51,185,false)
         else female?.let { load(minutes.orEmpty(), entry?.resting ?: 0, maxHr.toIntOrNull() ?: 0, it) }
-    val recoveryTint = when {
-        score.recovery == null || score.recovery >= 67 -> green
-        score.recovery >= 34 -> amber
-        else -> coral
-    }
     BackHandler(tab != 0 || demo) {
         if (spanOpen) spanOpen = false else if (tab != 0) tab = 0 else demo = false
     }
@@ -197,7 +241,7 @@ internal fun Epoch(radio: Radio, scan: () -> Unit) {
                     .padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("EPOCH Health", fontSize = 22.sp, fontWeight = FontWeight.Black)
+                            Text("EPOCH Health", fontSize = 26.sp, letterSpacing = (-1).sp, fontWeight = FontWeight.Black)
                             Caption(today.format(DateTimeFormatter.ofPattern("EEE, MMM d")))
                         }
                         if (demo) Button(onClick = { demo = false }) { Text("Exit demo") }
@@ -209,24 +253,8 @@ internal fun Epoch(radio: Radio, scan: () -> Unit) {
                     if (!demo && dbError) Text("Storage error · some readings may be missing.")
                     when (tab) {
                         0 -> {
-                            Panel {
-                                Caption("Today   /   Pulsr estimates")
-                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    Box(Modifier.weight(1f)) {
-                                        Ring("Sleep", score.sleep.percent(), score.sleep?.div(100), purple) { tab = 2 }
-                                    }
-                                    Box(Modifier.weight(1f)) {
-                                        Ring("Recovery", score.recovery.percent(), score.recovery?.div(100), recoveryTint) { tab = 2 }
-                                    }
-                                    Box(Modifier.weight(1f)) {
-                                        Ring("Strain", strain?.strain.one(), strain?.strain?.div(21), blue) { tab = 1 }
-                                    }
-                                }
-                                Text("Sleep and recovery use journal entries. Strain uses today’s saved phone readings.",
-                                    style = MaterialTheme.typography.bodySmall)
-                            }
-                            Pulse(if (demo) example else radio.trace, if (demo) null else live?.reading?.bpm,
-                                if (demo) "Simulated trace · 5 minutes" else radio.status)
+                            Overview(score,strain,log,today,demo) { tab = it }
+                            PulseChart(app.history,demo,live?.reading?.bpm) { tab = 3 }
                             if (!demo) Panel {
                                 Caption("Today   /   Phone recording")
                                 Line("Recorder", when {

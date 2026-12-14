@@ -58,3 +58,15 @@ The watchdog retries after 45 seconds without HR packets. Retry delay is capped 
 Install over local 0.6 with the matching key. Preserve the earlier version if installation fails. Use one wearer and one strap. Set today's resting HR in Journal, maximum HR and formula in Health → Daily strain. Record two full minutes, note qualifying minutes, stop, reopen and verify settings and minutes remain. Record another two minutes during the same local day. Allow 30 seconds for refresh. Qualifying minutes must include both sessions and exclude entirely missing minutes. Scores can remain flat for low exertion.
 
 On a successful manual range check preview twice a minute apart. Snapshot age should increase even if positions stay fixed. Stop, wait, reconnect to the same device without killing EPOCH, then query manually. The measured app link gap should include the stopped interval plus connection setup. Never count this as proof of offline storage. No raw reports in GitHub.
+
+## 0.8 history trial
+
+Hardware validation required. The owner authorized one manual request. No automatic repeat. Update the matching local 0.7 installation with android/EPOCH-Health-0.8.apk. Never uninstall to overcome signature mismatch. Use only the intended owned WHOOP 5 with reported firmware 50.44.1.0. Keep the phone nearby and awake, stop competing clients and cancel any unexpected pairing request.
+
+1. Connect and confirm live BPM. Inspect Home → 5m, 1h and 24h. Drag to freeze a reading and tap Resume. Open the dials to check journal-based trends and daily zones.
+2. On Device choose Run analysis → Query range. Save a baseline report locally. If the check fails or cleanup is unconfirmed, stop. A range result alone does not request history.
+3. Scroll up to Bracelet history → Try one history chunk. Request once only if you accept possible read cursor movement and interference with other clients. Keep the app open. Stop trial and disconnect cancels early. The app intentionally ends live recording on completion, error or limit. Budget includes setup. Never clear storage to repeat this operation.
+4. Stay on Device. Inspect the last trial summary, including start, command acceptance, frames, layouts and candidate count. If a sample is available, use the slider to inspect possible readings. No observations are imported into scores. Blank results may reflect unsupported firmware or framing.
+5. Preview and save the redacted report under another name. Reconnect manually for normal HR. If appropriate, manually query range once more and save a third report for the comparison. Stop if behavior is unexpected. Keep raw data private. The separate sample may be deleted under Device → Remove private sample → Delete from phone.
+
+Check simulator tests for stale, malformed, fragmented and repeated frames. Neither a success response nor a matching BPM validates device time or completeness. No firmware writes or history acknowledgements.

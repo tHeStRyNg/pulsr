@@ -33,3 +33,7 @@ For pace, recalculate the same adjustment using 30 days. Require seven recent ob
 ## Daily strain v2 · 0.7
 
 Use saved BLE HRS observations from local midnight to the start of the current minute. Bucket by phone receipt second, average within that second and exclude seconds spanning multiple recording sessions. Each completed minute with at least 30 eligible seconds contributes one mean to the existing load formula. Missing minutes contribute no observation. All local sessions assume one wearer. No stable strap identity or imported history. The private strain-v1 preferences retain maximum HR and the formula selector. Clearing captured samples clears the daily input. Journal and preferences remain.
+
+## 0.8 phone charts
+
+Each view uses 300 bins ending just before the current second. Widths are 1, 12 or 288 seconds. Average accepted phone readings per second, exclude overlapping session identities within a second, then compute bin mean and extremes plus observed second and RR coverage counts. Window averages weight each observed second equally. Empty bins break the plot. Short gaps within a coarse bin may be invisible. Drag freezes the displayed window. Home excludes the trial archive, described in WHOOP5_PROTOCOL.md.

@@ -43,3 +43,9 @@ Owner screenshots confirm 0.5 range metadata on 50.44.1.0 and gaps in phone rece
 ## 0.7 daily preview
 
 IMPLEMENTED · Daily phone strain and zones (#3), snapshot age and GATT downtime (#24–25). HARDWARE_VALIDATION_REQUIRED · Reopen, reconnect and compare under docs/TESTING.md. BLOCKED · Wrist history transfer (#29), including any automatic request. Separate approval and safe stop evidence pending.
+
+## 0.8 hardware preview
+
+- IMPLEMENTED · Home dials and detail sheets, saved pulse graph (#6), one-request history trial (#29), candidate quarantine and time comparison (#30).
+- HARDWARE_VALIDATION_REQUIRED · Check firmware, markers, archive and resume via docs/TESTING.md. Record only sanitized findings.
+- BLOCKED · Automatic wrist sync (#10). Need validated timestamps, source identity, replay handling and separately approved retention behavior before production import.
