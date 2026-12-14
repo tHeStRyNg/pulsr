@@ -10,12 +10,12 @@ android {
         applicationId = "org.epochhealth.storage"
         minSdk = 31
         targetSdk = 36
-        versionCode = 8
-        versionName = "0.8.0-dev"
+        versionCode = 9
+        versionName = "0.8.1-dev"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     testOptions.unitTests.isIncludeAndroidResources = true
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

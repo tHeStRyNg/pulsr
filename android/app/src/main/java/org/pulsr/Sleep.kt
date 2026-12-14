@@ -1,0 +1,60 @@
+package org.pulsr
+
+import java.time.*
+import kotlin.math.*
+
+internal data class WristMinute(val minute: Long, val pulse: Double, val session: String)
+internal data class SleepWindow(val minutes: List<WristMinute>, val rest: Int) {
+    val start get() = minutes.first().minute
+    val end get() = minutes.last().minute + 1
+}
+internal data class AutoNight(val window: SleepWindow?, val covered: Int, val variability: Int?) {
+    fun night() = window?.let { Night(it.minutes.size,null,it.rest,rrSpread=variability,inferred=true) }
+}
+
+// Experimental v1. Require a sustained relative drop and higher HR on both sides.
+// Gaps and high minutes never count as sleep. A long gap breaks the candidate.
+internal fun sleepWindow(rows: List<WristMinute>): SleepWindow? {
+    if (rows.size < 140) return null
+    val rates = rows.map { it.pulse }.sorted()
+    val threshold = rates[rates.size * 35 / 100] + 4
+    val low = rows.filter { it.pulse <= threshold }
+    val runs = mutableListOf<MutableList<WristMinute>>()
+    for (row in low) {
+        val last = runs.lastOrNull()?.lastOrNull()
+        if (last == null || row.minute-last.minute !in 1..5 || last.session != row.session)
+            runs.add(mutableListOf())
+        runs.last().add(row)
+    }
+    for (run in runs.sortedByDescending { it.size }) {
+        val first = run.first().minute
+        val last = run.last().minute
+        if (run.size !in 120..840 || run.size < (last-first+1)*.9) continue
+        val rest = run.map { it.pulse }.sorted()[run.size/2].roundToInt()
+        if (rest !in 20..180) continue
+        fun elevated(range: LongRange) = rows.count {
+            it.session == run.first().session && it.minute in range && it.pulse >= max(threshold+1,rest+8.0)
+        } >= 10
+        if (elevated(first-30 until first) && elevated(last+1..last+30)) return SleepWindow(run,rest)
+    }
+    return null
+}
+
+// Five-minute RR sample deviation, a screening proxy. No beat classification or RMSSD substitution.
+internal fun rrSpread(intervals: List<Double>): Int? {
+    if (intervals.size < 100 || intervals.sum() !in 285000.0..315000.0) return null
+    if (intervals.any { it !in 300.0..2000.0 }) return null
+    val median = intervals.sorted()[intervals.size/2]
+    if (intervals.any { abs(it-median) > median*.2 }) return null
+    val mean = intervals.average()
+    return sqrt(intervals.sumOf { (it-mean).pow(2) }/(intervals.size-1)).roundToInt().takeIf { it in 1..500 }
+}
+
+internal fun overnightBounds(day: LocalDate, zone: ZoneId) =
+    day.minusDays(1).atTime(18,0).atZone(zone).toInstant() to day.atTime(12,0).atZone(zone).toInstant()
+
+internal fun versionDate(day: LocalDate, version: String): String {
+    val parts = version.split('.')
+    val date = day.format(java.time.format.DateTimeFormatter.ofPattern("EEE, MMM, d",java.util.Locale.ENGLISH))
+    return date.uppercase(java.util.Locale.ENGLISH) + " - v" + parts[0] + "." + parts[1].padStart(2,'0')
+}

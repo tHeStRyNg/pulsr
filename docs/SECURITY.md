@@ -17,3 +17,7 @@ Records older than seven days are pruned at startup and approximately hourly dur
 ## 0.8 history sample
 
 The one-time trial can retain up to 64 KiB of sensitive records, including unknown fields, in app-private no-backup storage. No additional encryption layer. Keep the debug phone trusted. The sample is separate from the seven-day phone database and persists until manually removed under Device or app data is cleared. Clear saved HR does not remove it. Removal preserves the trial reservation and aggregate report. The user-selected text export includes counts, technical outcomes and layout IDs, never raw records or candidate values. The file picker may offer cloud destinations. Prefer local Downloads.
+
+## 0.8.1 manual fields retired
+
+Previously saved journal and profile preferences remain private and are ignored. No migration or deletion occurs. The Sleep tab recalculates from local BLE observations. Never clear app storage to repeat the trial. Earlier manual feature instructions no longer describe this UI.

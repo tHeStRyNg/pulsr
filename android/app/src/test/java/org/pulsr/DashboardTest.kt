@@ -17,27 +17,22 @@ class DashboardTest {
         ui.onNodeWithText("EPOCH Health").assertIsDisplayed()
         ui.onNodeWithText("Explore synthetic demo").performScrollTo().performClick()
         ui.onNodeWithText("DEMO  •  SYNTHETIC DATA").assertExists()
-        ui.onNodeWithText("Journal").performClick()
+        ui.onNodeWithText("Sleep").performClick()
         ui.onNodeWithText("Save entry").assertDoesNotExist()
         ui.onNodeWithText("Device").performClick()
         ui.onNodeWithText("Scan nearby").assertExists()
         ui.onNodeWithText("Health").performClick()
         ui.onNodeWithText("DEMO  •  SYNTHETIC DATA").assertDoesNotExist()
-        ui.onNodeWithText("Resting HR · journal").assertExists()
+        ui.onNodeWithText("Sleeping pulse").assertExists()
     }
 
-    @Test fun manualEntryPersistsAndDeletes() {
-        ui.onNodeWithText("Journal").performClick()
-        ui.waitUntil(10000) { ui.onAllNodesWithText("Save entry").fetchSemanticsNodes().isNotEmpty() }
-        ui.onNodeWithText("Overnight SDNN · ms").performScrollTo().performTextInput("45")
-        ui.onNodeWithText("Save entry").performScrollTo().performClick()
-        ui.waitUntil(10000) { ui.onAllNodesWithText("Saved on this phone").fetchSemanticsNodes().isNotEmpty() }
-        ui.activityRule.scenario.recreate()
-        ui.onNodeWithText("Journal").performClick()
-        ui.waitUntil(10000) { ui.onAllNodesWithText("Delete entry").fetchSemanticsNodes().isNotEmpty() }
-        ui.onNodeWithText("45").assertExists()
-        ui.onNodeWithText("Delete entry").performScrollTo().performClick()
-        ui.waitUntil(10000) { ui.onAllNodesWithText("Deleted").fetchSemanticsNodes().isNotEmpty() }
+    @Test fun automaticSleepWithoutEntryFields() {
+        ui.onNodeWithText("Sleep").performClick()
+        ui.onNodeWithText("ESTIMATED SLEEP   /   LAST NIGHT").assertExists()
+        ui.onNodeWithText("Journal").assertDoesNotExist()
+        ui.onAllNodes(hasSetTextAction()).assertCountEquals(0)
+        ui.onNodeWithText("Health").performClick()
+        ui.onAllNodes(hasSetTextAction()).assertCountEquals(0)
     }
 
     @Test fun chartRangeAndRecoveryDetail() {
@@ -60,6 +55,6 @@ class DashboardTest {
         ui.onNodeWithText("Device").performClick()
         ui.onNodeWithText("Health").performClick()
         ui.onNodeWithText("Healthspan",substring=true).performScrollTo().performClick()
-        ui.onNodeWithText("Save adult profile").assertIsNotEnabled()
+        ui.onNodeWithText("Save adult profile").assertDoesNotExist()
     }
 }

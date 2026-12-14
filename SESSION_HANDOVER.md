@@ -1,4 +1,10 @@
-# Resume here · EPOCH Health 0.8
+# Resume here · EPOCH Health 0.8.1
+
+Branch android/sleep-0.8.1 stacked on #34. Commits 003e898 and 30bdf68. Local android/EPOCH-Health-0.8.1.apk version code 9, signed with the 0.8 key. Header family v0.08. See docs/TESTING.md and docs/DATA_MODEL.md. Gradle test, lint and both assemblies passed locally. Three Python replay tests passed. Synthetic rendered preview checked. No connected validation.
+
+No manual entry. Sleep estimates require recording nearby and clear boundaries. Review real results under #11. The one-shot history test now appears directly below the range card in Device. Do not repeat if previously used. Look for a redacted report from the owner, then document trial outcomes in #29. No offline import, ACK or firmware change authorized. Check CI before integration.
+
+## Earlier · EPOCH Health 0.8
 
 Branch android/pulse-0.8 stacked on android/daily-0.7 (#33). Commits e457801 and 03d790d. Local android/EPOCH-Health-0.8.apk. Local debug and instrumentation assembly, lint (10 KTX suggestions), 42 JVM/Robolectric and 3 Python tests passed. The synthetic dashboard image in docs/android is an actual Robolectric rendering. No connected hardware test. Check PR runs for remote validation.
 

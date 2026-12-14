@@ -70,3 +70,9 @@ Hardware validation required. The owner authorized one manual request. No automa
 5. Preview and save the redacted report under another name. Reconnect manually for normal HR. If appropriate, manually query range once more and save a third report for the comparison. Stop if behavior is unexpected. Keep raw data private. The separate sample may be deleted under Device → Remove private sample → Delete from phone.
 
 Check simulator tests for stale, malformed, fragmented and repeated frames. Neither a success response nor a matching BPM validates device time or completeness. No firmware writes or history acknowledgements.
+
+## 0.8.1 automatic night
+
+Install the same-key 0.8.1 update. Check the v0.08 label beside the date and the full patch number in Device. No manual entry fields should be present. Existing journal values must not fill blank scores. If the one-shot trial has been used, do not repeat it. Its controls now follow the range card.
+
+Use the same WHOOP with firmware 50.44.1.0. Record continuously for at least 30 minutes before bed and 30 minutes after waking. Keep the phone nearby with Bluetooth on. The display can be locked. Check Sleep for covered minutes, plausible window boundaries and sleeping pulse. Compare with actual bedtime and wake time privately. Check for false estimates on resting evenings. Gaps, missing baseline or sparse RR should leave affected metrics unavailable. No automatic historical import. See docs/DATA_MODEL.md for thresholds.

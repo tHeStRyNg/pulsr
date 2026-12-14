@@ -25,16 +25,8 @@ private fun Double?.formatOne() = this?.let { "%.1f".format(it) } ?: "—"
 
 @Composable
 internal fun SpanScreen(log: Map<LocalDate,Night>, today: LocalDate, demo: Boolean,
-                        back: () -> Unit, journal: () -> Unit) {
-    val context = LocalContext.current
-    val prefs = remember { context.getSharedPreferences("span-v1",0) }
-    var profile by remember {
-        val age = prefs.getInt("age",0)
-        mutableStateOf(if (demo) AgeProfile(36,true) else if (age in 18..120)
-            AgeProfile(age,prefs.getString("norm",null)?.toBooleanStrictOrNull()) else null)
-    }
-    var ageText by remember { mutableStateOf("") }
-    var norm by remember { mutableStateOf<Boolean?>(null) }
+                        back: () -> Unit) {
+    val profile = if (demo) AgeProfile(36,true) else null
     var graph by remember { mutableStateOf<String?>(null) }
     var longRange by remember { mutableStateOf(false) }
     val data = log.toMap()
@@ -79,19 +71,8 @@ internal fun SpanScreen(log: Map<LocalDate,Night>, today: LocalDate, demo: Boole
                 Trend(series)
             } else if (profile == null) {
                 Panel {
-                    Caption("Adult profile   /   18+")
-                    Text("EPOCH Age uses your current age and journal history. Age and optional VO₂ reference stay on this phone.")
-                    NumberField("Age in years",ageText) { ageText = it }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(norm == false,{ norm = if (norm == false) null else false },{ Text("Male norm") })
-                        FilterChip(norm == true,{ norm = if (norm == true) null else true },{ Text("Female norm") })
-                    }
-                    Button(enabled = ageText.toIntOrNull() in 18..120, onClick = {
-                        val n = ageText.toInt()
-                        prefs.edit().putInt("age",n).putString("norm",norm?.toString()).apply()
-                        profile = AgeProfile(n,norm)
-                    }) { Text("Save adult profile") }
-                    Text("For a preview without saving a profile, use the synthetic demo on Home.")
+                    Caption("Healthspan")
+                    Text("Age and pace need age information and longer baseline history than the bracelet currently supplies. No estimate available.")
                 }
             } else {
                 Box(Modifier.fillMaxWidth().clickable { graph = "EPOCH Age" }, contentAlignment = Alignment.Center) {
@@ -119,7 +100,6 @@ internal fun SpanScreen(log: Map<LocalDate,Night>, today: LocalDate, demo: Boole
                         age == null -> "Need seven entries for a supported factor, such as sleep duration or resting HR."
                         else -> "Through ${result.asOf} · updated Sundays. Uses available entries across six months."
                     })
-                    if (!demo) TextButton(onClick = journal) { Text("Add journal data  →") }
                 }
                 Panel {
                     TextButton(onClick = { graph = "Pace of Aging" }) { Text("Pace of Aging   ›") }
@@ -163,13 +143,7 @@ internal fun SpanScreen(log: Map<LocalDate,Night>, today: LocalDate, demo: Boole
                         }
                     }
                 }
-                Text("Experimental estimate from manually entered data. No biological age measurement or clinical prediction. Update your age each birthday.")
-                if (!demo) TextButton(onClick = {
-                    prefs.edit().clear().apply()
-                    profile = null
-                    ageText = ""
-                    norm = null
-                }) { Text("Remove age profile") }
+                Text("Experimental estimate from synthetic data.")
             }
         }
     }
