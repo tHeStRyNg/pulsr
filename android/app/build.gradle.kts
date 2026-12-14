@@ -10,7 +10,7 @@ android {
         applicationId = "org.epochhealth.storage"
         minSdk = 31
         targetSdk = 36
-        versionCode = 10
+        versionCode = 11
         versionName = "0.8.2-dev"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

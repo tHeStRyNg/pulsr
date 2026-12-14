@@ -249,7 +249,7 @@ internal fun Epoch(radio: Radio, scan: () -> Unit) {
                     .padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("EPOCH Health", fontSize = 26.sp, letterSpacing = (-1).sp, fontWeight = FontWeight.Black)
+                            Text("EPOCH HEALTH", fontSize = 26.sp, letterSpacing = (-1).sp, fontWeight = FontWeight.Black)
                             Text(versionDate(today,BuildConfig.VERSION_NAME),style=MaterialTheme.typography.labelMedium,letterSpacing=.8.sp)
                         }
                         if (demo) Button(onClick = { demo = false }) { Text("Exit demo") }

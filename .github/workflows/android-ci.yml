@@ -1,4 +1,4 @@
-name: EPOCH Health
+name: EPOCH HEALTH
 on: [push, pull_request]
 permissions:
   contents: read
@@ -22,11 +22,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: ./gradlew lintDebug testDebugUnitTest assembleDebug assembleDebugAndroidTest
       - run: '"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify app/build/outputs/apk/debug/app-debug.apk'
-      - run: cp app/build/outputs/apk/debug/app-debug.apk EPOCH-Health.apk
+      - run: cp app/build/outputs/apk/debug/app-debug.apk EPOCH-HEALTH.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: EPOCH-Health-debug
-          path: android/EPOCH-Health.apk
+          name: EPOCH-HEALTH-debug
+          path: android/EPOCH-HEALTH.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()

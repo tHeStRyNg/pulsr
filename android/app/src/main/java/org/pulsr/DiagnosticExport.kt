@@ -70,7 +70,7 @@ internal fun DiagnosticExport(radio: Radio, history: History) {
             text = { Text(snapshot, Modifier.verticalScroll(rememberScrollState())) },
             confirmButton = {
                 TextButton(enabled = !busy, onClick = {
-                    runCatching { save.launch("EPOCH-Health-0.8.2.txt") }
+                    runCatching { save.launch("EPOCH-HEALTH-0.8.2.txt") }
                         .onFailure { notice = "File picker unavailable"; report = null }
                 }) { Text("Save report") }
             },

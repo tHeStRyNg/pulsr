@@ -50,3 +50,5 @@ Owner supplied the redacted exports. The authorized trial is consumed. No furthe
 ## 0.8.2 BLE link diagnostics
 
 Current-link counters and an optional standard Android MTU check before the existing range flow. The saved 20-byte command response does not establish a 20-byte limit. The previous trial flag remains spent. No history repeat or third-party traffic capture.
+
+Use EPOCH HEALTH in all current Android branding and EPOCH-HEALTH for APK and report filenames. Keep org.epochhealth.storage and the local signing key unchanged. Previous filenames and archived build notes refer to older versions.
