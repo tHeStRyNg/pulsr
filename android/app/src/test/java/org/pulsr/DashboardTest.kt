@@ -40,6 +40,15 @@ class DashboardTest {
         ui.waitUntil(10000) { ui.onAllNodesWithText("Deleted").fetchSemanticsNodes().isNotEmpty() }
     }
 
+    @Test fun chartRangeAndRecoveryDetail() {
+        ui.onNodeWithText("Explore synthetic demo").performScrollTo().performClick()
+        ui.onNodeWithText("1h").performScrollTo().performClick()
+        ui.waitUntil(10000) { ui.onAllNodesWithText("12s bins",substring=true).fetchSemanticsNodes().isNotEmpty() }
+        ui.onNodeWithText("RECOVERY").performScrollTo().performClick()
+        ui.onNodeWithText("7-day trend").assertExists()
+        ui.onNodeWithText("Overnight SDNN").assertExists()
+    }
+
     @Test fun simulatedHealthspanAndTrend() {
         ui.onNodeWithText("Explore synthetic demo").performScrollTo().performClick()
         ui.onNodeWithText("Health").performClick()
