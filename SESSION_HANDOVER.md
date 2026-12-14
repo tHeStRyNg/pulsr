@@ -1,4 +1,10 @@
-# Resume here · EPOCH Health 0.7 preview
+# Resume here · EPOCH Health 0.8
+
+Branch android/pulse-0.8 stacked on android/daily-0.7 (#33). Commits e457801 and 03d790d. Local android/EPOCH-Health-0.8.apk. Local debug and instrumentation assembly, lint (10 KTX suggestions), 42 JVM/Robolectric and 3 Python tests passed. The synthetic dashboard image in docs/android is an actual Robolectric rendering. No connected hardware test. Check PR runs for remote validation.
+
+One manually confirmed history trial authorized. Read AGENTS.md, docs/TESTING.md and docs/WHOOP5_PROTOCOL.md before any further action. The attempt ends recording. Preserve the installation and one-shot flag. Ask for the redacted text report only. Check request acceptance, START, layouts, candidate count, match counts and any cursor changes. Never assume an empty strap from a timeout. More attempts and automatic sync require separate approval. No merge or release.
+
+## Earlier · EPOCH Health 0.7 preview
 
 Branch android/daily-0.7 based on android/diagnostics-0.6 (#32). Daily phone calculations 9a1b90d and link timing ab75d46. Local android/EPOCH-Health-0.7.apk is signed with the local 0.6 key. Build with JDK 17 and SDK 36 per docs/TESTING.md. 37 JVM/Robolectric and three Python tests passed. Lint passed with eight KTX suggestions. Instrumentation assembled only. Check GitHub Actions before integration.
 

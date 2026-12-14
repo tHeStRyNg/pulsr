@@ -1,5 +1,10 @@
 # Android changelog
 
+## 0.8.0-dev · Android hardware test
+
+- Redesign Home with interactive score dials, seven-day sleep and recovery charts, zone bars and a scrubbable phone HR graph. See the synthetic Android rendering in README.
+- Add a separate one-request WHOOP 5 history trial after explicit range and trial confirmation. Quarantine returned records, display recent layout 18 candidates and compare with local receipts. No automatic history sync, acknowledgement or score import.
+
 ## 0.7.0-dev · Android test build
 
 - Restore daily phone strain and zone minutes across recording sessions and persist calculation settings.
