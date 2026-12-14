@@ -66,7 +66,7 @@ class Recorder : Service() {
             val notice = Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.recorder)
                 .setVisibility(Notification.VISIBILITY_PRIVATE)
-                .setContentTitle("EPOCH Health • Recorder active")
+                .setContentTitle("EPOCH HEALTH • Recorder active")
                 .setContentText("Listening for your wearable. Tap for signal status.")
                 .setOnlyAlertOnce(true).setOngoing(true).setContentIntent(open)
                 .addAction(Notification.Action.Builder(null, "Stop", stop).build()).build()

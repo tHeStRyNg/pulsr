@@ -59,3 +59,7 @@ IMPLEMENTED · Version label, automatic overnight detection and sleep view, RR q
 - HARDWARE_VALIDATED · Command response only (#29). No physical history payload.
 - BLOCKED · Automatic backfill (#10) and physical replay validation (#30). No further trial approved.
 - HARDWARE_VALIDATION_REQUIRED · Overnight detection (#11), database continuity (#31). Next diagnostics should separate channel setup time, response latency, stream bytes and completed nights without exporting personal data.
+
+## 0.8.2 · #24 and #29
+
+IMPLEMENTED · Current-link GATT inventory and counters, optional MTU check. HARDWARE_VALIDATION_REQUIRED · Compare two report snapshots before disconnect. BLOCKED · No prior history payload available for analysis. Do not infer the cause of the timeout from a packet size alone.

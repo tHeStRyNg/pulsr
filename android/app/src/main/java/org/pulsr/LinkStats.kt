@@ -1,0 +1,53 @@
+package org.pulsr
+
+import java.util.UUID
+
+// Store sizes and relative timings only. No raw buffers, addresses or unknown UUIDs.
+internal class LinkStats {
+    private class Traffic {
+        var count = 0L
+        var bytes = 0L
+        var largest = 0
+        var first: Long? = null
+    }
+
+    private val keys = listOf(2,3,4,5,7).associate {
+        UUID.fromString("fd4b000$it-cce1-4033-93ce-002d5875f58a") to "000$it"
+    } + (UUID.fromString("00002a37-0000-1000-8000-00805f9b34fb") to "2A37")
+    private val traffic = keys.values.associateWith { Traffic() }
+    private val properties = mutableMapOf<String,String>()
+    private var start: Long? = null
+    private var mtu: Int? = null
+    private var result = "not requested"
+
+    fun connected(at: Long) { start = at }
+    fun discovered(id: UUID, flags: Int, descriptor: Boolean) {
+        val key = keys[id] ?: return
+        properties[key] = listOf(2 to "read",4 to "write-no-response",8 to "write",
+            16 to "notify",32 to "indicate").filter { flags and it.first != 0 }
+            .joinToString(",") { it.second }.ifEmpty { "other" } + if (descriptor) "+CCCD" else ""
+    }
+    fun received(id: UUID, size: Int, at: Long) {
+        val row = traffic[keys[id]] ?: return
+        if (size < 0) return
+        row.count++
+        row.bytes += size
+        row.largest = maxOf(row.largest,size)
+        if (row.first == null) row.first = start?.let { (at-it).coerceAtLeast(0) }
+    }
+    fun requested(queued: Boolean) { result = if (queued) "queued" else "rejected locally" }
+    fun negotiated(value: Int, status: Int) {
+        if (status == 0 && value in 23..517) {
+            mtu = value
+            result = "reported"
+        } else result = "callback error $status"
+    }
+    fun summary() = buildString {
+        appendLine("Current link · ATT MTU = ${mtu ?: "unknown"} ($result)")
+        appendLine("Channel · properties · notifications / bytes / largest · first ms after connect")
+        traffic.forEach { (key,v) ->
+            appendLine("$key · ${properties[key] ?: "not observed"} · ${v.count} / ${v.bytes} / ${v.largest} · ${v.first ?: "—"}")
+        }
+        append("Counts only for notifications delivered to EPOCH on this link.")
+    }
+}

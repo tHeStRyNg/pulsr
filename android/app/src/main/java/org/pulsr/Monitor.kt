@@ -56,7 +56,7 @@ class Reminders(private val context: Context) {
             manager.notify(21,Notification.Builder(context,"limits")
                 .setSmallIcon(R.drawable.recorder)
                 .setVisibility(Notification.VISIBILITY_SECRET)
-                .setContentTitle("EPOCH Health")
+                .setContentTitle("EPOCH HEALTH")
                 .setContentText("Your personal activity limit was reached. Review in Health.")
                 .setAutoCancel(true).build())
         } catch (_: SecurityException) { threshold = null }

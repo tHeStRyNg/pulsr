@@ -63,6 +63,27 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
         private set
 
     internal val timing = RangeTiming()
+    private var stats = LinkStats()
+    internal var linkSummary by mutableStateOf("")
+        private set
+    internal var sizePending by mutableStateOf(false)
+        private set
+    internal var sizeAttempted by mutableStateOf(false)
+        private set
+    private val sizeTimeout = Runnable {
+        if (sizePending) close("Link size check timed out. Reconnect manually.")
+    }
+
+    internal fun checkSize(port: ProbeTransport) {
+        val link = gatt ?: return
+        if (port !== probePort || probe != null || trial != null || sizeAttempted) return
+        sizeAttempted = true
+        sizePending = runCatching { link.requestMtu(247) }.getOrDefault(false)
+        stats.requested(sizePending)
+        linkSummary = stats.summary()
+        if (sizePending) main.postDelayed(sizeTimeout,10000)
+    }
+
 
     fun forgetRange() {
         timing.clear()
@@ -83,7 +104,7 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
     }
 
     internal fun checkStorage(approved: ProbeTransport) {
-        if (approved !== probePort || probe != null || gatt == null) return
+        if (sizePending || approved !== probePort || probe != null || gatt == null) return
         val current = StorageProbe(approved) { state ->
             state.summary?.let { summary ->
                 val device = target?.device
@@ -242,6 +263,10 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
         main.removeCallbacksAndMessages(null)
         probe?.disconnect()
         probe = null
+        stats = LinkStats()
+        linkSummary = ""
+        sizePending = false
+        sizeAttempted = false
         probePort = null
         probeView = null
         change = null
@@ -396,15 +421,30 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
                 if (code != 0 || state == BluetoothProfile.STATE_DISCONNECTED) {
                     retry("Disconnected · GATT $code")
                 } else if (state == BluetoothProfile.STATE_CONNECTED) {
-                    timing.connected(SystemClock.elapsedRealtime())
+                    val at = SystemClock.elapsedRealtime()
+                    timing.connected(at)
+                    stats.connected(at)
                     status = "Discovering services…"
                     arm()
                     if (!g.discoverServices()) retry("Service discovery rejected")
                 }
             }
 
+        override fun onMtuChanged(g: BluetoothGatt, mtu: Int, status: Int) = dispatch(g) {
+            main.removeCallbacks(sizeTimeout)
+            sizePending = false
+            stats.negotiated(mtu,status)
+            linkSummary = stats.summary()
+        }
+
         override fun onServicesDiscovered(g: BluetoothGatt, code: Int) = dispatch(g) {
             if (code != 0) return@dispatch retry("Discovery failed · GATT $code")
+            g.services.filter { it.uuid == whoop || it.uuid == sig("180d") }.forEach { service ->
+                service.characteristics.forEach { c ->
+                    stats.discovered(c.uuid,c.properties,c.getDescriptor(sig("2902")) != null)
+                }
+            }
+            linkSummary = stats.summary()
             services = g.services.map { service ->
                 val prefix = if (service.uuid == whoop) "WHOOP family candidate\n" else ""
                 prefix + service.uuid + service.characteristics.joinToString("") {
@@ -491,7 +531,10 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
 
         private fun handleHeart(g: BluetoothGatt, c: BluetoothGattCharacteristic, bytes: ByteArray) {
             val received = Instant.now()
+            val elapsed = SystemClock.elapsedRealtime()
             dispatch(g) {
+                stats.received(c.uuid,bytes.size,elapsed)
+                if (trial == null) linkSummary = stats.summary()
                 val run = trial
                 if (run != null && channels.any { it === c }) {
                     run.receive(c.uuid,bytes,SystemClock.elapsedRealtime())

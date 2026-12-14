@@ -14,7 +14,7 @@ class DashboardTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
 
     @Test fun navigationAndDemoBoundary() {
-        ui.onNodeWithText("EPOCH Health").assertIsDisplayed()
+        ui.onNodeWithText("EPOCH HEALTH").assertIsDisplayed()
         ui.onNodeWithText("Explore synthetic demo").performScrollTo().performClick()
         ui.onNodeWithText("DEMO  •  SYNTHETIC DATA").assertExists()
         ui.onNodeWithText("Sleep").performClick()
