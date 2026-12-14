@@ -69,7 +69,7 @@ internal fun Diagnostics(radio: Radio, scan: () -> Unit) {
         contentPadding = PaddingValues(vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Text("Device · 0.8", style = type.headlineLarge)
+            Text("Device · 0.8.1", style = type.headlineLarge)
             Text(radio.status, style = type.titleMedium)
             observation?.let {
                 Text("${it.reading.bpm} BPM · Received ${it.received}", style = type.bodySmall)
@@ -97,6 +97,7 @@ internal fun Diagnostics(radio: Radio, scan: () -> Unit) {
                 else "You can switch apps or lock the phone. Keep Bluetooth on and the strap nearby.")
         }
         item {
+            if (selected != null && !radio.trialActive) StorageCard(radio)
             val port = radio.probePort
             val result = radio.probeView
             if (radio.trialActive || radio.trialReport != null || result?.summary != null) Panel {
@@ -144,7 +145,6 @@ internal fun Diagnostics(radio: Radio, scan: () -> Unit) {
                 listOf("Manufacturer", "Model", "Firmware", "Battery").forEach {
                     Text("$it  ·  ${radio.info[it] ?: "—"}")
                 }
-                StorageCard(radio)
                 if (!radio.trialActive) DiagnosticExport(radio, app.history)
                 Text("Service hints · no sensor values inferred", style = type.titleMedium)
                 Text(radio.advertisedSensors.joinToString().ifEmpty { "No additional hints" })
@@ -170,7 +170,7 @@ private fun StorageCard(radio: Radio) {
             when {
                 port == null -> Text("Waiting for compatible WHOOP command channels. Standard BPM alone cannot show storage.")
                 result == null -> {
-                    Text("Query an estimated record count and ring positions. This does not download heart rate or sleep history.")
+                    Text("Query an estimated record count and ring positions. This does not download heart rate or sleep history. A successful check unlocks the separate one-time trial below on supported firmware.")
                     OutlinedButton(onClick = { confirm = true }) { Text("Run analysis") }
                 }
                 else -> {
@@ -197,7 +197,7 @@ private fun StorageCard(radio: Radio) {
                         TextButton(onClick = { radio.forgetRange() }) { Text("Forget comparison baseline") }
                         Text("Reported page fields, not physical addresses or hours. Zero does not prove the strap is empty.")
                     }
-                    if (!result.running) Text("This is a range snapshot. Scroll up for the separate history trial. A fresh range needs a new connection.")
+                    if (!result.running) Text("This is a range snapshot. The separate history trial appears below if eligible. A fresh range needs a new connection.")
                 }
             }
         }
