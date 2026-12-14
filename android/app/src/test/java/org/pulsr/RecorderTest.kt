@@ -76,6 +76,25 @@ class RecorderTest {
         }
     }
 
+    @Test fun inferredNightFromCapturedSecondsOnly() {
+        CaptureDb(app,"autonight.db").use { db ->
+            db.writableDatabase.execSQL("""
+                WITH RECURSIVE ticks(i) AS (SELECT 0 UNION ALL SELECT i+1 FROM ticks WHERE i<10799)
+                INSERT INTO samples
+                SELECT i*1000,'sensor',NULL,'50.44.1.0',CASE WHEN i/60 BETWEEN 20 AND 159 THEN 60 ELSE 78 END,
+                       CASE WHEN i%2=0 THEN '950' ELSE '1050' END,'BLE HRS','test' FROM ticks
+            """)
+            val auto = db.autoNight(0L,10800000L)
+            assertEquals(140,auto.night()?.asleepMinutes)
+            assertEquals(50,auto.variability)
+            assertEquals(60,auto.window?.rest)
+            db.writableDatabase.execSQL("UPDATE samples SET rr_ms=NULL")
+            assertNull(db.autoNight(0L,10800000L).variability)
+            db.writableDatabase.execSQL("UPDATE samples SET firmware=NULL")
+            assertNull(db.autoNight(0L,10800000L).night())
+        }
+    }
+
     @Test fun durableHistoryDeduplicatesAndExpires() {
         val start = 3600000L
         fun sample(offset: Long, bpm: Int, rr: List<Double> = emptyList()) =

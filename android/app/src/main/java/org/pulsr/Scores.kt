@@ -5,8 +5,11 @@ import kotlin.math.*
 
 data class Night(val asleepMinutes: Int?, val sdnn: Int?, val resting: Int?,
                  val oxygen: Int? = null, val systolic: Int? = null, val diastolic: Int? = null,
-                 val extra: Map<Contributor,Int> = emptyMap()) {
+                 val extra: Map<Contributor,Int> = emptyMap(),
+                 val rrSpread: Int? = null, val inferred: Boolean = false) {
     init {
+        require(rrSpread == null || (inferred && rrSpread in 1..500))
+        require(!inferred || sdnn == null)
         require(asleepMinutes == null || asleepMinutes in 120..1200)
         require(sdnn == null || sdnn in 1..500)
         require(extra.all { (k,v) -> k in journalExtras && v in k.range })
@@ -21,16 +24,17 @@ data class Morning(val sleep: Double?, val recovery: Double?, val nights: Int, v
 
 // ScoreEngine.swift, with missing sleep timing, efficiency and respiratory data.
 fun morning(day: LocalDate, log: Map<LocalDate, Night>): Morning {
-    val past = (1L..30L).map { log[day.minusDays(it)] }
+    val inferred = log[day]?.inferred == true
+    val past = (1L..30L).map { log[day.minusDays(it)]?.takeIf { n -> n.inferred == inferred } }
     val today = log[day]
     val debt = past.take(3).sumOf { max(0, 465 - (it?.asleepMinutes ?: 465)) }
     val need = 465 + min(90.0, debt * .25)
     val sleep = today?.asleepMinutes?.let {
-        100 * (.6 * min(1.0, it / need) + .2 * .7 + .2 * .85)
+        if (inferred) 100 * min(1.0,it / need) else 100 * (.6 * min(1.0, it / need) + .2 * .7 + .2 * .85)
     }
-    val hrv = past.mapNotNull { it?.sdnn?.toDouble()?.let(::ln) }
-    val recovery = today?.sdnn?.let {
-        var sum = .55 * z(ln(it.toDouble()), hrv, ln(45.0), .30)
+    val hrv = past.mapNotNull { (if (inferred) it?.rrSpread else it?.sdnn)?.toDouble()?.let(::ln) }
+    val recovery = today?.let { n -> if (inferred) n.rrSpread?.takeIf { hrv.size >= 3 } else n.sdnn }?.let {
+        var sum = .55 * z(ln(it.toDouble()), hrv, if (inferred) hrv.average() else ln(45.0), .30)
         var weight = .55
         today.resting?.let { rest ->
             sum -= .25 * z(rest.toDouble(), past.mapNotNull { n -> n?.resting?.toDouble() }, 60.0, 5.0)

@@ -36,6 +36,51 @@ internal class CaptureDb(context: Context, name: String = "capture.db") : SQLite
                 o.source, o.quality))
     }
 
+    internal fun autoNight(from: Long, until: Long): AutoNight {
+        val rows = readableDatabase.rawQuery("""
+            SELECT stamp/60, avg(rate), min(session) FROM (
+                SELECT received/1000 AS stamp, avg(bpm) AS rate, min(session) AS session
+                FROM samples WHERE received >= ? AND received < ? AND source='BLE HRS'
+                AND firmware='50.44.1.0'
+                GROUP BY received/1000 HAVING count(DISTINCT session)=1
+            ) GROUP BY stamp/60 HAVING count(*) >= 45 AND count(DISTINCT session)=1 ORDER BY stamp/60
+        """,arrayOf(from.toString(),until.toString())).use { c ->
+            buildList { while (c.moveToNext()) add(WristMinute(c.getLong(0),c.getDouble(1),c.getString(2))) }
+        }
+        val window = sleepWindow(rows) ?: return AutoNight(null,rows.size,null)
+        val valid = window.minutes.mapTo(hashSetOf()) { it.minute }
+        val spreads = mutableListOf<Int>()
+        val beats = mutableListOf<Double>()
+        var block = -1L
+        var first = 0L
+        var previous = 0L
+        var gap = false
+        fun finish() {
+            if (!gap && previous-first >= 285000 && (0..4).all { block*5+it in valid })
+                rrSpread(beats)?.let { spreads.add(it) }
+        }
+        readableDatabase.rawQuery("""
+            SELECT received,rr_ms FROM samples WHERE received >= ? AND received < ? AND session=?
+              AND source='BLE HRS' AND firmware='50.44.1.0' AND rr_ms IS NOT NULL ORDER BY received
+        """,arrayOf((window.start*60000).toString(),(window.end*60000).toString(),
+            window.minutes.first().session)).use { c ->
+            while (c.moveToNext()) {
+                val t = c.getLong(0)
+                if (t/300000 != block) {
+                    finish()
+                    block = t/300000
+                    first = t
+                    beats.clear()
+                    gap = false
+                } else if (t-previous > 5000) gap = true
+                previous = t
+                for (token in c.getString(1).split(',')) beats.add(token.toDoubleOrNull() ?: Double.NaN)
+            }
+            finish()
+        }
+        return AutoNight(window,rows.size,if (spreads.size >= 3) spreads.sorted()[spreads.size/2] else null)
+    }
+
     fun prune(now: Long) {
         writableDatabase.delete("samples", "received < ?", arrayOf((now - 7L * 86400000).toString()))
     }
@@ -168,6 +213,19 @@ class History(context: Context) {
                 }.getOrNull()
                 if (minutes == null) error.value = true
                 result.resume(minutes)
+            }
+        }
+
+    internal suspend fun autoNight(day: java.time.LocalDate, zone: java.time.ZoneId, now: Instant): AutoNight? =
+        suspendCancellableCoroutine { result ->
+            io.execute {
+                val (start,end) = overnightBounds(day,zone)
+                val value = runCatching {
+                    db.autoNight(maxOf(start.toEpochMilli(),now.toEpochMilli()-7L*86400000),
+                        minOf(end.toEpochMilli(),now.toEpochMilli()/60000*60000))
+                }.getOrNull()
+                if (value == null) error.value = true
+                result.resume(value)
             }
         }
 
