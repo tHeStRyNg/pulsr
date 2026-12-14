@@ -53,3 +53,9 @@ IMPLEMENTED · Daily phone strain and zones (#3), snapshot age and GATT downtime
 ## 0.8.1 sensor-only UI
 
 IMPLEMENTED · Version label, automatic overnight detection and sleep view, RR quality gates and no entry forms. HARDWARE_VALIDATION_REQUIRED · Check quiet wake, interrupted sleep and true overnight coverage on 50.44.1.0 (#11, #27). BLOCKED · Verified device-side sleep and offline backfill require history evidence (#29). Journal-dependent features and manual profile setup are retired from the current UI.
+
+## Post-trial review
+
+- HARDWARE_VALIDATED · Command response only (#29). No physical history payload.
+- BLOCKED · Automatic backfill (#10) and physical replay validation (#30). No further trial approved.
+- HARDWARE_VALIDATION_REQUIRED · Overnight detection (#11), database continuity (#31). Next diagnostics should separate channel setup time, response latency, stream bytes and completed nights without exporting personal data.
