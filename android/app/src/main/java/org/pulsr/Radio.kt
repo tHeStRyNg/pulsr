@@ -62,7 +62,10 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
     internal var change by mutableStateOf<StorageChange?>(null)
         private set
 
+    internal val timing = RangeTiming()
+
     fun forgetRange() {
+        timing.clear()
         previous = null
         previousDevice = null
         change = null
@@ -86,6 +89,7 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
                 val device = target?.device
                 val reading = StorageReading(summary,SystemClock.elapsedRealtime())
                 change = if (device != null && device == previousDevice) storageChange(previous,reading) else null
+                timing.snapshot(reading.elapsed, change != null)
                 previousDevice = device
                 previous = reading
             }
@@ -130,6 +134,7 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
         probePort = null
         probeView = null
         change = null
+        timing.released(SystemClock.elapsedRealtime())
         val old = gatt
         gatt = null
         runCatching { old?.disconnect() }
@@ -279,6 +284,7 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
                 if (code != 0 || state == BluetoothProfile.STATE_DISCONNECTED) {
                     retry("Disconnected · GATT $code")
                 } else if (state == BluetoothProfile.STATE_CONNECTED) {
+                    timing.connected(SystemClock.elapsedRealtime())
                     status = "Discovering services…"
                     arm()
                     if (!g.discoverServices()) retry("Service discovery rejected")

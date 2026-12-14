@@ -70,6 +70,17 @@ internal class CaptureDb(context: Context, name: String = "capture.db") : SQLite
         return Coverage(hours(from,to),missing)
     }
 
+    // One vote per received second. Exclude incomplete minutes and ambiguous overlaps.
+    fun dailyMinutes(startMs: Long, nowMs: Long): List<Double> = readableDatabase.rawQuery("""
+        SELECT avg(pulse) FROM (
+            SELECT received / 1000 AS stamp, avg(bpm) AS pulse FROM samples
+            WHERE received >= ? AND received < ? AND source = 'BLE HRS'
+            GROUP BY received / 1000 HAVING count(DISTINCT session) = 1
+        ) GROUP BY stamp / 60 HAVING count(*) >= 30 ORDER BY stamp / 60
+    """, arrayOf(startMs.toString(), (nowMs / 60000 * 60000).toString())).use { cursor ->
+        buildList { while (cursor.moveToNext()) add(cursor.getDouble(0)) }
+    }
+
     fun clear() { writableDatabase.delete("samples", null, null) }
 }
 
@@ -101,6 +112,19 @@ class History(context: Context) {
         }
     }
 
+    val cleared = MutableStateFlow(0L)
+
+    suspend fun dailyMinutes(start: Instant, now: Instant): List<Double>? =
+        suspendCancellableCoroutine { result ->
+            io.execute {
+                val minutes = runCatching {
+                    db.dailyMinutes(start.toEpochMilli(), now.toEpochMilli())
+                }.getOrNull()
+                if (minutes == null) error.value = true
+                result.resume(minutes)
+            }
+        }
+
     suspend fun summary(start: Instant, end: Instant): Coverage? = suspendCancellableCoroutine { result ->
         io.execute {
             val rows = runCatching {
@@ -116,6 +140,7 @@ class History(context: Context) {
         io.execute {
             val ok = runCatching { db.clear() }.isSuccess
             error.value = !ok
+            if (ok) cleared.value++
             result.resume(ok)
         }
     }

@@ -1,5 +1,10 @@
 # Android changelog
 
+## 0.7.0-dev · Android test build
+
+- Restore daily phone strain and zone minutes across recording sessions and persist calculation settings.
+- Show app link downtime between matched probes and export snapshot age. No new BLE commands.
+
 ## 0.6.0-dev · Android test build
 
 - Document the overnight review and disconnected comparison for #24 and #25 in SESSION_HANDOVER.md. Partial field evidence reviewed. Offline duration remains unresolved.

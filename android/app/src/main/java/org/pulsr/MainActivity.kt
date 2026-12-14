@@ -69,7 +69,7 @@ internal fun Diagnostics(radio: Radio, scan: () -> Unit) {
         contentPadding = PaddingValues(vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Text("Device · 0.6", style = type.headlineLarge)
+            Text("Device · 0.7", style = type.headlineLarge)
             Text(radio.status, style = type.titleMedium)
             observation?.let {
                 Text("${it.reading.bpm} BPM · Received ${it.received}", style = type.bodySmall)
@@ -153,6 +153,9 @@ private fun StorageCard(radio: Radio) {
                         radio.change?.let { diff ->
                             HorizontalDivider()
                             Text("Since last check · ${diff.seconds}s", style = MaterialTheme.typography.titleSmall)
+                            radio.timing.priorGapMs?.let { gap ->
+                                Line("Time without app link", "${gap / 1000}s")
+                            }
                             Line("Estimate change", "%+d".format(diff.recordDelta))
                             Line("Write position", if (diff.positionChanged) "Changed" else "Unchanged")
                             Line("Trim boundary", if (diff.trimChanged) "Changed" else "Unchanged")

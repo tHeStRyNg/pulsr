@@ -149,10 +149,25 @@ internal fun Epoch(radio: Radio, scan: () -> Unit) {
     val entry = log[today]
     val live by radio.latest.collectAsStateWithLifecycle()
     val example = remember { List(300) { Point(it.toLong(), (80 + 9*sin(it*.05) + 3*sin(it*.32)).roundToInt()) } }
-    var maxHr by remember { mutableStateOf("") }
-    var female by remember { mutableStateOf<Boolean?>(null) }
+    val preferences = remember { context.getSharedPreferences("strain-v1", 0) }
+    var maxHr by remember { mutableStateOf(preferences.getString("max", "") ?: "") }
+    var female by remember { mutableStateOf<Boolean?>(
+        if (preferences.contains("formula")) preferences.getBoolean("formula", false) else null
+    ) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val cleared by app.history.cleared.collectAsStateWithLifecycle()
+    var minutes by remember(today, cleared, demo) { mutableStateOf<List<Double>?>(null) }
+    LaunchedEffect(today, cleared, demo, radio.selected, live != null, lifecycle) {
+        if (!demo) lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                val start = today.atStartOfDay(ZoneId.systemDefault()).toInstant()
+                minutes = app.history.dailyMinutes(start, Instant.now())
+                delay(30000)
+            }
+        }
+    }
     val strain = if (demo) load(List(35) { 145.0 },51,185,false)
-        else female?.let { load(radio.averages, entry?.resting ?: 0, maxHr.toIntOrNull() ?: 0, it) }
+        else female?.let { load(minutes.orEmpty(), entry?.resting ?: 0, maxHr.toIntOrNull() ?: 0, it) }
     val recoveryTint = when {
         score.recovery == null || score.recovery >= 67 -> green
         score.recovery >= 34 -> amber
@@ -207,14 +222,21 @@ internal fun Epoch(radio: Radio, scan: () -> Unit) {
                                         Ring("Strain", strain?.strain.one(), strain?.strain?.div(21), blue) { tab = 1 }
                                     }
                                 }
-                                Text("Sleep and recovery use journal entries. Strain covers this session only.",
+                                Text("Sleep and recovery use journal entries. Strain uses today’s saved phone readings.",
                                     style = MaterialTheme.typography.bodySmall)
                             }
                             Pulse(if (demo) example else radio.trace, if (demo) null else live?.reading?.bpm,
                                 if (demo) "Simulated trace · 5 minutes" else radio.status)
                             if (!demo) Panel {
-                                Caption("Recorder   /   0.6")
-                                Line("Background", if (radio.selected == null) "Stopped" else "Active")
+                                Caption("Today   /   Phone recording")
+                                Line("Recorder", when {
+                                    live != null -> "Receiving HR"
+                                    radio.selected != null -> "Waiting for HR"
+                                    else -> "Stopped"
+                                })
+                                Line("Qualifying minutes", minutes?.size?.toString() ?: "—")
+                                Text("All phone sessions today · no strap history imported",
+                                    style = MaterialTheme.typography.bodySmall)
                                 Line("Reconnect attempts", radio.retries.toString())
                                 TextButton(onClick = { tab = 1 }) { Text("View saved hours & nights  →") }
                             }
@@ -232,7 +254,7 @@ internal fun Epoch(radio: Radio, scan: () -> Unit) {
                                 }
                                 score.recovery?.takeIf { score.nights >= 7 }?.let {
                                     val band = if (it >= 67) "14–18" else if (it >= 34) "10–14" else "4–10"
-                                    Text("Pulsr daily strain reference $band. Recorded strain covers this session only.")
+                                    Text("Pulsr daily strain reference $band. Gaps may reduce recorded strain.")
                                 }
                                 TextButton(onClick = { tab = 2 }) { Text("Open journal  →") }
                             }
@@ -260,18 +282,21 @@ internal fun Epoch(radio: Radio, scan: () -> Unit) {
                                 CyclePanel(today)
                             }
                             Panel {
-                                Caption("Session strain   /   0–21")
+                                Caption("Daily strain   /   0–21")
                                 Line("Strain", strain?.strain.one())
                                 if (!demo) {
-                                    Text("Add resting HR in Journal, enter your maximum HR and choose the Banister formula. Record two minutes of live data.")
-                                    NumberField("Maximum HR · bpm", maxHr) { maxHr = it }
+                                    Text("Add resting HR in Journal, enter your maximum HR and choose the Banister formula. Each completed minute needs 30 seconds of HR. Refreshes every 30 seconds.")
+                                    NumberField("Maximum HR · bpm", maxHr) {
+                                        maxHr = it
+                                        preferences.edit().putString("max", it).apply()
+                                    }
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        FilterChip(female == false, { female = false }, { Text("Male") })
-                                        FilterChip(female == true, { female = true }, { Text("Female") })
+                                        FilterChip(female == false, { female = false; preferences.edit().putBoolean("formula", false).apply() }, { Text("Male") })
+                                        FilterChip(female == true, { female = true; preferences.edit().putBoolean("formula", true).apply() }, { Text("Female") })
                                     }
                                     if (maxHr.isNotEmpty() && ((maxHr.toIntOrNull() ?: 0) !in 80..240 ||
                                         maxHr.toInt() <= (entry?.resting ?: 0))) Text("Use 80–240 bpm, above resting HR.")
-                                    Line("Qualifying minutes", radio.averages.size.toString())
+                                    Line("Qualifying minutes", minutes?.size?.toString() ?: "—")
                                 }
                                 strain?.zones?.forEachIndexed { i, minutes ->
                                     Line(if (i == 0) "Below zone 1" else "Zone $i", "$minutes min")

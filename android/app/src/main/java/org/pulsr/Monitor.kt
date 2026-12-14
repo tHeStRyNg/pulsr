@@ -76,7 +76,7 @@ internal fun Monitor(app: EpochApp, radio: Radio, rest: Int?, max: Int?, active:
         }
         Text("Heart-rate proxy while awake and at rest. Uses up to five minutes since starting. Pause before activity or sleep.")
         if (rest == null || max == null || max !in 80..240 || max <= rest)
-            Text("Save resting HR in Journal and set maximum HR under Session strain.")
+            Text("Save resting HR in Journal and set maximum HR under Daily strain.")
         Button(enabled = since != null || (active && rest != null && max != null && max in 80..240 && max > rest),
             onClick = { since = if (since == null) java.time.Instant.now().epochSecond else null }) {
             Text(if (since == null) "Start resting check" else "End check")

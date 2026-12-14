@@ -39,3 +39,7 @@ Owner screenshots confirm 0.5 range metadata on 50.44.1.0 and gaps in phone rece
 4. Continue Healthspan age and pace trends, health alerts, stress, recovery, strain, coaching, VO₂ max, zones and cycle insights under the experience milestone. Gate SpO₂, temperature, blood pressure, ECG and rhythm features on separate hardware and validation evidence. No assumption of MG capabilities on WHOOP 5.0.
 
 - 0.6 field review · IN_PROGRESS (#24–27, #31). Export and retry restoration observed. Distinguish stale range snapshots and measure deliberate disconnect duration before assessing offline growth.
+
+## 0.7 daily preview
+
+IMPLEMENTED · Daily phone strain and zones (#3), snapshot age and GATT downtime (#24–25). HARDWARE_VALIDATION_REQUIRED · Reopen, reconnect and compare under docs/TESTING.md. BLOCKED · Wrist history transfer (#29), including any automatic request. Separate approval and safe stop evidence pending.
