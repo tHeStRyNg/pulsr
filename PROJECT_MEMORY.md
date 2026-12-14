@@ -18,3 +18,7 @@ The owner promoted android/diagnostics to main. All original history survives. G
 ## Unreleased · Offline history audit (#29, #30)
 
 Owner screenshots confirm 0.5 range metadata on 50.44.1.0 and gaps in phone reception. See docs/STORAGE_PROBE.md for the local aggregate analyzer and tests. Three synthetic tests passed. Physical extraction remains BLOCKED. No payloads received or transfer commands added. Track hardware checks in #24–26 and distribution in #31.
+
+## 0.6.0-dev · Diagnostic export
+
+The owner prefers phone-only diagnostics without developer mode. Device → Run analysis requires manual confirmation each time. Preview report freezes a redacted snapshot. Android's system picker saves plain text to a user-selected provider. Choose Downloads for local storage. No share or upload is automatic. The app uses the 0.5 package. Keep the local signing key private and out of Git. CI signatures differ. Retry waits cap at 30 seconds, packet silence triggers retry at 45 seconds. Neither is a guarantee of uninterrupted reception.

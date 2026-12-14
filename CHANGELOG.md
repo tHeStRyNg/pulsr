@@ -1,6 +1,16 @@
 # Android changelog
 
-## 0.4.0-dev · Unreleased
+## 0.6.0-dev · Android test build
+
+- Preview and save a redacted text report in Android's file picker. Include range changes, reconnect outcomes and 24-hour phone coverage.
+- Reduce the packet silence watchdog from 90 to 45 seconds and cap retry waits at 30 seconds. Battery and range testing pending.
+- Reuse the 0.5 package and database. No history transfer, acknowledgements or firmware changes.
+
+## 0.5.0-dev · Android test build
+
+- Add the opt-in range query, fragmented reply decoding, phone coverage gaps and an offline replay check. Use a separate app ID from 0.4.
+
+## 0.4.0-dev · Internal build
 
 - Add independent EPOCH Age and pace, contributor history, manual health inputs, opt-in personal reminders, cycle intervals and resting stress check.
 - Keep automatic sleep, medical screening and WHOOP account integration unavailable.

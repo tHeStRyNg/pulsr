@@ -213,7 +213,7 @@ internal fun Epoch(radio: Radio, scan: () -> Unit) {
                             Pulse(if (demo) example else radio.trace, if (demo) null else live?.reading?.bpm,
                                 if (demo) "Simulated trace · 5 minutes" else radio.status)
                             if (!demo) Panel {
-                                Caption("Recorder   /   0.5")
+                                Caption("Recorder   /   0.6")
                                 Line("Background", if (radio.selected == null) "Stopped" else "Active")
                                 Line("Reconnect attempts", radio.retries.toString())
                                 TextButton(onClick = { tab = 1 }) { Text("View saved hours & nights  →") }

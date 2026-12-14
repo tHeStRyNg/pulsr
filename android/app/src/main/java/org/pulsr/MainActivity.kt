@@ -69,7 +69,7 @@ internal fun Diagnostics(radio: Radio, scan: () -> Unit) {
         contentPadding = PaddingValues(vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Text("Device · 0.5", style = type.headlineLarge)
+            Text("Device · 0.6", style = type.headlineLarge)
             Text(radio.status, style = type.titleMedium)
             observation?.let {
                 Text("${it.reading.bpm} BPM · Received ${it.received}", style = type.bodySmall)
@@ -112,6 +112,7 @@ internal fun Diagnostics(radio: Radio, scan: () -> Unit) {
                     Text("$it  ·  ${radio.info[it] ?: "—"}")
                 }
                 StorageCard(radio)
+                DiagnosticExport(radio, app.history)
                 Text("Service hints · no sensor values inferred", style = type.titleMedium)
                 Text(radio.advertisedSensors.joinToString().ifEmpty { "No additional hints" })
                 Text("Reconnect attempts · ${radio.retries}")
@@ -137,7 +138,7 @@ private fun StorageCard(radio: Radio) {
                 port == null -> Text("Waiting for compatible WHOOP command channels. Standard BPM alone cannot show storage.")
                 result == null -> {
                     Text("Query an estimated record count and ring positions. This does not download heart rate or sleep history.")
-                    OutlinedButton(onClick = { confirm = true }) { Text("Check strap storage") }
+                    OutlinedButton(onClick = { confirm = true }) { Text("Run analysis") }
                 }
                 else -> {
                     Text(result.message)

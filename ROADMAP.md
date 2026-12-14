@@ -24,3 +24,9 @@ EPOCH Health 0.2 includes a foreground trace, session strain, manual morning est
 ## Unreleased · Offline history audit (#29, #30)
 
 Owner screenshots confirm 0.5 range metadata on 50.44.1.0 and gaps in phone reception. See docs/STORAGE_PROBE.md for the local aggregate analyzer and tests. Three synthetic tests passed. Physical extraction remains BLOCKED. No payloads received or transfer commands added. Track hardware checks in #24–26 and distribution in #31.
+
+## 0.6.0-dev
+
+- IMPLEMENTED · Diagnostic export and retry timing (#24, #25, #31).
+- HARDWARE_VALIDATION_REQUIRED · Check in-place upgrade, picker save, two range snapshots, screen-off walk-away recovery, battery and connection stability. See docs/TESTING.md.
+- BLOCKED · History transfer (#29). No batch requests or acknowledgements in this build.

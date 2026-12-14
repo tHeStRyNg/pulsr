@@ -51,7 +51,8 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
         private set
     var advertisedSensors by mutableStateOf(emptySet<String>())
         private set
-    private val silence = Runnable { retry("No HR packets for 90 seconds") }
+    internal val recovery = RecoveryStats()
+    private val silence = Runnable { retry("No HR packets for 45 seconds") }
     internal var probePort by mutableStateOf<ProbeTransport?>(null)
         private set
     internal var probeView by mutableStateOf<ProbeView?>(null)
@@ -70,7 +71,12 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
     private var probe: StorageProbe? = null
     private val probeTimeout = Runnable {
         probe?.timeout()
-        if (probeView?.running == true) main.postDelayed({ probe?.timeout() },5000)
+        if (probeView?.running == true) main.postDelayed(thisProbeTimeout(),5000)
+    }
+
+    private fun thisProbeTimeout(): Runnable {
+        val original = probe
+        return Runnable { if (probe === original) original?.timeout() }
     }
 
     internal fun checkStorage(approved: ProbeTransport) {
@@ -189,6 +195,7 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
         close("Connecting…")
         stopped = onStop
         if (candidate.device != previousDevice) forgetRange()
+        recovery.reset()
         target = candidate
         selected = candidate.name
         session = UUID.randomUUID().toString()
@@ -209,6 +216,7 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
     // Keep the same session and never scan for a substitute device.
     private fun retry(reason: String) {
         if (target == null) return close(reason)
+        recovery.interrupted(SystemClock.elapsedRealtime())
         releaseLink()
         val seconds = retryDelay(failures++)
         retries++
@@ -218,7 +226,7 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
 
     private fun watchStream() {
         main.removeCallbacks(silence)
-        main.postDelayed(silence, 90000)
+        main.postDelayed(silence, 45000)
     }
 
     private fun reported(key: String) = info[key]?.takeUnless { it.startsWith("Unavailable") }
@@ -362,6 +370,7 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
                 watchStream()
                 main.removeCallbacks(stale)
                 latest.value = decode(bytes)?.let {
+                    recovery.received(SystemClock.elapsedRealtime())
                     failures = 0
                     sessionStats.add(Point(received.epochSecond, it.bpm))
                     trace = sessionStats.trace()

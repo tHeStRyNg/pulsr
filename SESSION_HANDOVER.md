@@ -29,3 +29,9 @@ Device · 0.5 → Check strap storage → Query range explicitly subscribes to c
 ## Unreleased · Offline history audit (#29, #30)
 
 Owner screenshots confirm 0.5 range metadata on 50.44.1.0 and gaps in phone reception. See docs/STORAGE_PROBE.md for the local aggregate analyzer and tests. Three synthetic tests passed. Physical extraction remains BLOCKED. No payloads received or transfer commands added. Track hardware checks in #24–26 and distribution in #31.
+
+## 0.6.0-dev · android/diagnostics-0.6
+
+Local android/EPOCH-Health-0.6.apk signed with the same certificate as local 0.5. Package org.epochhealth.storage, version code 6. Gradle offline testDebugUnitTest (35 passed), lintDebug, assembleDebug, assembleDebugAndroidTest and apksigner verify succeeded. No connected test. Verify remote CI before integration. Use the local APK to preserve existing data. Never uninstall on conflict.
+
+Device → Run analysis → Query range → Preview report → Save report. See docs/TESTING.md. Await owner verification of the file picker, retry behavior and comparison. Only metadata approved. No history transfer, main merge or stable release.

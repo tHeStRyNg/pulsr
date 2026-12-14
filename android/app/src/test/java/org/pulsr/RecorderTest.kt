@@ -99,6 +99,6 @@ class RecorderTest {
     }
 
     @Test fun boundedBackoff() {
-        assertEquals(listOf(2,4,8,16,32,60,60), (0..6).map(::retryDelay))
+        assertEquals(listOf(2,4,8,16,30,30,30), (0..6).map(::retryDelay))
     }
 }
