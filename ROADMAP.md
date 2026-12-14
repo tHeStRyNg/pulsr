@@ -20,3 +20,7 @@ EPOCH Health 0.2 includes a foreground trace, session strain, manual morning est
 ## Current focus · 0.4
 
 [Feature map](docs/FEATURE_MAP.md) covers #9–23. Phone-side persistence uses native SQLite pending further review in #2. Prioritize #9 owner background acceptance, #17 remaining device checks and #10 safe strap history research. Experimental Healthspan, stress, private cycle dates and reminders need independent phone testing. Keep medical screening and unauthorized history operations blocked.
+
+## Unreleased · Offline history audit (#29, #30)
+
+Owner screenshots confirm 0.5 range metadata on 50.44.1.0 and gaps in phone reception. See docs/STORAGE_PROBE.md for the local aggregate analyzer and tests. Three synthetic tests passed. Physical extraction remains BLOCKED. No payloads received or transfer commands added. Track hardware checks in #24–26 and distribution in #31.

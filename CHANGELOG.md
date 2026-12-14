@@ -22,3 +22,7 @@
 - Add synthetic preview, diagnostic guide, protocol evidence register and CI debug builds.
 - First owner-confirmed WHOOP 5.0 connection and live heart-rate display.
 - No validated firmware combinations or stable Android releases.
+
+## Unreleased · Offline history audit (#29, #30)
+
+Owner screenshots confirm 0.5 range metadata on 50.44.1.0 and gaps in phone reception. See docs/STORAGE_PROBE.md for the local aggregate analyzer and tests. Three synthetic tests passed. Physical extraction remains BLOCKED. No payloads received or transfer commands added. Track hardware checks in #24–26 and distribution in #31.

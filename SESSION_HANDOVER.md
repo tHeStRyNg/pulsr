@@ -25,3 +25,7 @@ GitHub main now points at the former Android branch (5ca66e5). PR #8 closed duri
 Local signed test copy android/EPOCH-Health-0.5.apk, ignored by Git, package org.epochhealth.storage. 32 local JVM tests passed, lint and both APK assemblies passed, apksigner verify passed. No physical strap test or 0.5 CI yet. No history records accessed. On resumption review and push the saved changes, verify GitHub Actions artifact and update issue #10. Do not merge further work without approval.
 
 Device · 0.5 → Check strap storage → Query range explicitly subscribes to command replies, sends HELLO then GET_DATA_RANGE only after validated success. Compare estimated count and positions across two manual checks of the same device with a disconnected interval. No automatic retries of the probe. Synthetic frame tests and offline replay comparison only. No transfer, acknowledgement or flashing. Keep captures private. Physical NAND location of the ring is unverified. See docs/STORAGE_PROBE.md.
+
+## Unreleased · Offline history audit (#29, #30)
+
+Owner screenshots confirm 0.5 range metadata on 50.44.1.0 and gaps in phone reception. See docs/STORAGE_PROBE.md for the local aggregate analyzer and tests. Three synthetic tests passed. Physical extraction remains BLOCKED. No payloads received or transfer commands added. Track hardware checks in #24–26 and distribution in #31.

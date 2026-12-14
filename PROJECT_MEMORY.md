@@ -14,3 +14,7 @@
 ## Default branch and 0.5 checkpoint
 
 The owner promoted android/diagnostics to main. All original history survives. GitHub closed PR #8 during the rename. #9 was confirmed by the owner on 0.4 and closed as manually verified. The owner authorized only the explicit opt-in storage range check described in AGENTS.md. No history transfers, trim, firmware modifications or device writes outside that scope. No physical result for 0.5 yet.
+
+## Unreleased · Offline history audit (#29, #30)
+
+Owner screenshots confirm 0.5 range metadata on 50.44.1.0 and gaps in phone reception. See docs/STORAGE_PROBE.md for the local aggregate analyzer and tests. Three synthetic tests passed. Physical extraction remains BLOCKED. No payloads received or transfer commands added. Track hardware checks in #24–26 and distribution in #31.
