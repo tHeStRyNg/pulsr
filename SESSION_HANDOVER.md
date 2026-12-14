@@ -1,6 +1,14 @@
-# Resume here · 2026-12-14 · EPOCH Health 0.6 paused
+# Resume here · EPOCH Health 0.6 export review
 
-Await the owner's private phone exports. No background job or automatic upload. Branch `android/diagnostics-0.6`, build commit `b03e30d`, [draft PR #32](https://github.com/tHeStRyNg/pulsr/pull/32), [PR CI passed](https://github.com/tHeStRyNg/pulsr/actions/runs/49250961040). Hardware validation pending. Earlier entries below are historical.
+Five private text exports reviewed locally. Four distinct range readings form a consistent chain of three estimate changes. The write position advanced and trim stayed fixed. The estimate grew at about one unit per second across mixed connectivity. No payload, sensor timestamp or verified offline duration. No overnight conclusion. Do not publish files or individual measurements.
+
+Next work on #24 and #25: report range snapshot age separately from current phone coverage. Track elapsed time from deliberate stop to reconnect separately from connected time, plus any intervening retries. Use monotonic durations, no identifiers or absolute timestamps. Invalidate on process restart or identity change. Test stale previews and repeated exports before asking for a controlled repeat. No history command approved.
+
+The export path and HR restoration after retries have hardware evidence. #26 negative paths, #27 RR quality and #31 upgrade continuity remain open. See ROADMAP.md for remaining scope. The checklist below is retained for repeat testing.
+
+## Previous test plan
+
+Branch `android/diagnostics-0.6`, build commit `b03e30d`, [draft PR #32](https://github.com/tHeStRyNg/pulsr/pull/32), [PR CI passed](https://github.com/tHeStRyNg/pulsr/actions/runs/49250961040). Partial hardware evidence above. Earlier entries below are historical.
 
 ## Next session
 

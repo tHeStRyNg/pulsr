@@ -26,3 +26,7 @@ The owner prefers phone-only diagnostics without developer mode. Device → Run 
 ## Evidence boundaries · #24–25
 
 0.4 app switching was owner verified. This does not validate overnight continuity. The 0.6 report summarizes phone reception and strap range metadata. It contains neither a strap file inventory nor historical records. Estimate growth cannot establish sensor contents, sample times, sleep stages or gap recovery. The binary history audit tool cannot parse these text exports.
+
+## 0.6 report interpretation
+
+A later preview can reuse the last range result while refreshing the 24-hour phone totals. This occurred in physical exports. Count each distinct probe once. Check that each estimate minus its reported delta matches the preceding estimate. The probe interval starts at the preceding successful query, never at export or disconnect. Retry events can precede one restoration. Monotonic HR-to-HR interruptions include endpoints while SQLite counts missing whole seconds between receipts. RR coverage counts seconds with any RR, not valid consecutive beats.

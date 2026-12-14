@@ -2,7 +2,7 @@
 
 ## 0.6.0-dev · Android test build
 
-- Document the overnight review and disconnected comparison for #24 and #25 in SESSION_HANDOVER.md. Hardware results pending.
+- Document the overnight review and disconnected comparison for #24 and #25 in SESSION_HANDOVER.md. Partial field evidence reviewed. Offline duration remains unresolved.
 - Preview and save a redacted text report in Android's file picker. Include range changes, reconnect outcomes and 24-hour phone coverage.
 - Reduce the packet silence watchdog from 90 to 45 seconds and cap retry waits at 30 seconds. Battery and range testing pending.
 - Reuse the 0.5 package and database. No history transfer, acknowledgements or firmware changes.

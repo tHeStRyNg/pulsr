@@ -37,3 +37,5 @@ Owner screenshots confirm 0.5 range metadata on 50.44.1.0 and gaps in phone rece
 2. Continue independent RR quality and SDNN work (#27), Swift parity (#3), sleep and Healthspan calibration (#28). Preserve missing values and distinguish journal entries from measured sleep.
 3. Track offline sync under #10, #29 and #30. Require verified device timestamps, duplicate handling and reconciliation before filling phone gaps.
 4. Continue Healthspan age and pace trends, health alerts, stress, recovery, strain, coaching, VO₂ max, zones and cycle insights under the experience milestone. Gate SpO₂, temperature, blood pressure, ECG and rhythm features on separate hardware and validation evidence. No assumption of MG capabilities on WHOOP 5.0.
+
+- 0.6 field review · IN_PROGRESS (#24–27, #31). Export and retry restoration observed. Distinguish stale range snapshots and measure deliberate disconnect duration before assessing offline growth.
