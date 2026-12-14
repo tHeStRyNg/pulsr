@@ -1,6 +1,17 @@
 # Android changelog
 
-## 0.4.0-dev · Unreleased
+## 0.6.0-dev · Android test build
+
+- Document the overnight review and disconnected comparison for #24 and #25 in SESSION_HANDOVER.md. Partial field evidence reviewed. Offline duration remains unresolved.
+- Preview and save a redacted text report in Android's file picker. Include range changes, reconnect outcomes and 24-hour phone coverage.
+- Reduce the packet silence watchdog from 90 to 45 seconds and cap retry waits at 30 seconds. Battery and range testing pending.
+- Reuse the 0.5 package and database. No history transfer, acknowledgements or firmware changes.
+
+## 0.5.0-dev · Android test build
+
+- Add the opt-in range query, fragmented reply decoding, phone coverage gaps and an offline replay check. Use a separate app ID from 0.4.
+
+## 0.4.0-dev · Internal build
 
 - Add independent EPOCH Age and pace, contributor history, manual health inputs, opt-in personal reminders, cycle intervals and resting stress check.
 - Keep automatic sleep, medical screening and WHOOP account integration unavailable.
@@ -22,3 +33,7 @@
 - Add synthetic preview, diagnostic guide, protocol evidence register and CI debug builds.
 - First owner-confirmed WHOOP 5.0 connection and live heart-rate display.
 - No validated firmware combinations or stable Android releases.
+
+## Unreleased · Offline history audit (#29, #30)
+
+Owner screenshots confirm 0.5 range metadata on 50.44.1.0 and gaps in phone reception. See docs/STORAGE_PROBE.md for the local aggregate analyzer and tests. Three synthetic tests passed. Physical extraction remains BLOCKED. No payloads received or transfer commands added. Track hardware checks in #24–26 and distribution in #31.

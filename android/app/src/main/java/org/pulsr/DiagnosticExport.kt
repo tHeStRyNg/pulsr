@@ -1,0 +1,82 @@
+package org.pulsr
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import java.time.Instant
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+@Composable
+internal fun DiagnosticExport(radio: Radio, history: History) {
+    val resolver = LocalContext.current.contentResolver
+    val scope = rememberCoroutineScope()
+    var report by rememberSaveable { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    var notice by rememberSaveable { mutableStateOf("") }
+    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+        val snapshot = report
+        if (uri == null || snapshot == null) {
+            notice = "Save cancelled"
+        } else scope.launch {
+            busy = true
+            val ok = withContext(Dispatchers.IO) {
+                runCatching {
+                    checkNotNull(resolver.openOutputStream(uri, "wt")).bufferedWriter().use { it.write(snapshot) }
+                }.isSuccess
+            }
+            busy = false
+            notice = if (ok) "Report saved" else "Could not save. Choose another folder."
+            if (ok) report = null
+        }
+    }
+    Card(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Caption("Diagnostic report")
+            Text("Includes connection statistics and 24-hour phone coverage. Run analysis above to include strap metadata. No personal readings or device IDs.")
+            OutlinedButton(enabled = !busy && radio.probeView?.running != true, onClick = {
+                notice = ""
+                busy = true
+                scope.launch {
+                    val end = Instant.now()
+                    val snapshot = diagnosticReportBuilder(radio)
+                    val coverage = history.summary(end.minusSeconds(86400), end)
+                    report = snapshot(coverage)
+                    busy = false
+                }
+            }) { Text("Preview report") }
+            if (notice.isNotEmpty()) Text(notice)
+        }
+    }
+    report?.let { snapshot ->
+        AlertDialog(onDismissRequest = { if (!busy) report = null },
+            title = { Text("Review before saving") },
+            text = { Text(snapshot, Modifier.verticalScroll(rememberScrollState())) },
+            confirmButton = {
+                TextButton(enabled = !busy, onClick = {
+                    runCatching { save.launch("EPOCH-Health-0.6.txt") }
+                        .onFailure { notice = "File picker unavailable"; report = null }
+                }) { Text("Save report") }
+            },
+            dismissButton = { TextButton(enabled = !busy, onClick = { report = null }) { Text("Cancel") } })
+    }
+}
+
+private fun diagnosticReportBuilder(radio: Radio): (Coverage?) -> String {
+    val firmware = radio.info["Firmware"]
+    val retries = radio.retries
+    val count = radio.recovery.count
+    val longest = radio.recovery.longestMs
+    val result = radio.probeView
+    val change = radio.change
+    return { diagnosticReport(firmware, retries, count, longest, result, change, it) }
+}

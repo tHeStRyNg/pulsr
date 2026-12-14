@@ -10,3 +10,23 @@
 ## Current recorder preview
 
 0.4.0-dev supersedes the 0.2 limitations above. Distribution EPOCH Health, application ID org.epochhealth.recorder, Android 12+. App switching must not close GATT. Recorder service, SQLite seven-day phone coverage, local journal, optional cycle dates and new dashboards. Physical owner confirmation applies to original connection only. #1 closed manually verified. Keep #9 and #17 open. Add evidence to each issue and close only demonstrated owner-verified scope. Never expose private captures or values. No authorization for history command writes or destructive acknowledgements. EPOCH Age uses a transparent partial model documented in docs/DATA_MODEL.md. Account API reviewed in docs/WHOOP5_PROTOCOL.md, no integration enabled.
+
+## Default branch and 0.5 checkpoint
+
+The owner promoted android/diagnostics to main. All original history survives. GitHub closed PR #8 during the rename. #9 was confirmed by the owner on 0.4 and closed as manually verified. The owner authorized only the explicit opt-in storage range check described in AGENTS.md. No history transfers, trim, firmware modifications or device writes outside that scope. No physical result for 0.5 yet.
+
+## Unreleased · Offline history audit (#29, #30)
+
+Owner screenshots confirm 0.5 range metadata on 50.44.1.0 and gaps in phone reception. See docs/STORAGE_PROBE.md for the local aggregate analyzer and tests. Three synthetic tests passed. Physical extraction remains BLOCKED. No payloads received or transfer commands added. Track hardware checks in #24–26 and distribution in #31.
+
+## 0.6.0-dev · Diagnostic export
+
+The owner prefers phone-only diagnostics without developer mode. Device → Run analysis requires manual confirmation each time. Preview report freezes a redacted snapshot. Android's system picker saves plain text to a user-selected provider. Choose Downloads for local storage. No share or upload is automatic. The app uses the 0.5 package. Keep the local signing key private and out of Git. CI signatures differ. Retry waits cap at 30 seconds, packet silence triggers retry at 45 seconds. Neither is a guarantee of uninterrupted reception.
+
+## Evidence boundaries · #24–25
+
+0.4 app switching was owner verified. This does not validate overnight continuity. The 0.6 report summarizes phone reception and strap range metadata. It contains neither a strap file inventory nor historical records. Estimate growth cannot establish sensor contents, sample times, sleep stages or gap recovery. The binary history audit tool cannot parse these text exports.
+
+## 0.6 report interpretation
+
+A later preview can reuse the last range result while refreshing the 24-hour phone totals. This occurred in physical exports. Count each distinct probe once. Check that each estimate minus its reported delta matches the preceding estimate. The probe interval starts at the preceding successful query, never at export or disconnect. Retry events can precede one restoration. Monotonic HR-to-HR interruptions include endpoints while SQLite counts missing whole seconds between receipts. RR coverage counts seconds with any RR, not valid consecutive beats.

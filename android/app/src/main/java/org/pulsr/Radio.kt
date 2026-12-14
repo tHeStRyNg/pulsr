@@ -51,7 +51,56 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
         private set
     var advertisedSensors by mutableStateOf(emptySet<String>())
         private set
-    private val silence = Runnable { retry("No HR packets for 90 seconds") }
+    internal val recovery = RecoveryStats()
+    private val silence = Runnable { retry("No HR packets for 45 seconds") }
+    internal var probePort by mutableStateOf<ProbeTransport?>(null)
+        private set
+    internal var probeView by mutableStateOf<ProbeView?>(null)
+        private set
+    private var previous: StorageReading? = null
+    private var previousDevice: BluetoothDevice? = null
+    internal var change by mutableStateOf<StorageChange?>(null)
+        private set
+
+    fun forgetRange() {
+        previous = null
+        previousDevice = null
+        change = null
+    }
+
+    private var probe: StorageProbe? = null
+    private val probeTimeout = Runnable {
+        probe?.timeout()
+        if (probeView?.running == true) main.postDelayed(thisProbeTimeout(),5000)
+    }
+
+    private fun thisProbeTimeout(): Runnable {
+        val original = probe
+        return Runnable { if (probe === original) original?.timeout() }
+    }
+
+    internal fun checkStorage(approved: ProbeTransport) {
+        if (approved !== probePort || probe != null || gatt == null) return
+        val current = StorageProbe(approved) { state ->
+            state.summary?.let { summary ->
+                val device = target?.device
+                val reading = StorageReading(summary,SystemClock.elapsedRealtime())
+                change = if (device != null && device == previousDevice) storageChange(previous,reading) else null
+                previousDevice = device
+                previous = reading
+            }
+            probeView = state
+            if (!state.running) main.removeCallbacks(probeTimeout)
+        }
+        probe = current
+        main.postDelayed(probeTimeout,30000)
+        current.start()
+    }
+
+    private fun allowProbe(g: BluetoothGatt) {
+        probePort = ProbeTransport.from(g,g.getService(whoop))
+    }
+
     private val timeout = Runnable { retry("Bluetooth request timed out") }
     private val stale = Runnable {
         latest.value = null
@@ -76,6 +125,11 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
     private fun releaseLink() {
         stopScan()
         main.removeCallbacksAndMessages(null)
+        probe?.disconnect()
+        probe = null
+        probePort = null
+        probeView = null
+        change = null
         val old = gatt
         gatt = null
         runCatching { old?.disconnect() }
@@ -140,6 +194,8 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
     fun connect(candidate: Candidate, onStop: () -> Unit) {
         close("Connecting…")
         stopped = onStop
+        if (candidate.device != previousDevice) forgetRange()
+        recovery.reset()
         target = candidate
         selected = candidate.name
         session = UUID.randomUUID().toString()
@@ -160,6 +216,7 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
     // Keep the same session and never scan for a substitute device.
     private fun retry(reason: String) {
         if (target == null) return close(reason)
+        recovery.interrupted(SystemClock.elapsedRealtime())
         releaseLink()
         val seconds = retryDelay(failures++)
         retries++
@@ -169,7 +226,7 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
 
     private fun watchStream() {
         main.removeCallbacks(silence)
-        main.postDelayed(silence, 90000)
+        main.postDelayed(silence, 45000)
     }
 
     private fun reported(key: String) = info[key]?.takeUnless { it.startsWith("Unavailable") }
@@ -195,6 +252,7 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
         val descriptor = c?.getDescriptor(sig("2902"))
         if (c == null || descriptor == null ||
             c.properties and BluetoothGattCharacteristic.PROPERTY_NOTIFY == 0) {
+            allowProbe(link)
             status = "Standard HR notifications unavailable"
             return
         }
@@ -278,11 +336,20 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
 
         override fun onDescriptorWrite(g: BluetoothGatt, d: BluetoothGattDescriptor, code: Int) =
             dispatch(g) {
+                if (d === probePort?.descriptor) {
+                    probe?.subscribed(code)
+                    return@dispatch
+                }
+                if (d.characteristic !== hr) return@dispatch
                 main.removeCallbacks(timeout)
                 if (code != 0) return@dispatch retry("HR subscription failed · $code")
+                allowProbe(g)
                 status = "Subscribed · waiting for HR"
                 watchStream()
             }
+
+        override fun onCharacteristicWrite(g: BluetoothGatt, c: BluetoothGattCharacteristic, code: Int) =
+            dispatch(g) { if (c === probePort?.request) probe?.written(code) }
 
         override fun onCharacteristicChanged(g: BluetoothGatt, c: BluetoothGattCharacteristic) {
             handleHeart(g, c, c.value?.clone() ?: return)
@@ -295,10 +362,15 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
         private fun handleHeart(g: BluetoothGatt, c: BluetoothGattCharacteristic, bytes: ByteArray) {
             val received = Instant.now()
             dispatch(g) {
+                if (c === probePort?.response) {
+                    probe?.receive(bytes)
+                    return@dispatch
+                }
                 if (c !== hr) return@dispatch
                 watchStream()
                 main.removeCallbacks(stale)
                 latest.value = decode(bytes)?.let {
+                    recovery.received(SystemClock.elapsedRealtime())
                     failures = 0
                     sessionStats.add(Point(received.epochSecond, it.bpm))
                     trace = sessionStats.trace()

@@ -1,10 +1,32 @@
+# Resume here · EPOCH Health 0.6 export review
+
+Five private text exports reviewed locally. Four distinct range readings form a consistent chain of three estimate changes. The write position advanced and trim stayed fixed. The estimate grew at about one unit per second across mixed connectivity. No payload, sensor timestamp or verified offline duration. No overnight conclusion. Do not publish files or individual measurements.
+
+Next work on #24 and #25: report range snapshot age separately from current phone coverage. Track elapsed time from deliberate stop to reconnect separately from connected time, plus any intervening retries. Use monotonic durations, no identifiers or absolute timestamps. Invalidate on process restart or identity change. Test stale previews and repeated exports before asking for a controlled repeat. No history command approved.
+
+The export path and HR restoration after retries have hardware evidence. #26 negative paths, #27 RR quality and #31 upgrade continuity remain open. See ROADMAP.md for remaining scope. The checklist below is retained for repeat testing.
+
+## Previous test plan
+
+Branch `android/diagnostics-0.6`, build commit `b03e30d`, [draft PR #32](https://github.com/tHeStRyNg/pulsr/pull/32), [PR CI passed](https://github.com/tHeStRyNg/pulsr/actions/runs/49250961040). Partial hardware evidence above. Earlier entries below are historical.
+
+## Next session
+
+1. Read AGENTS.md, PROJECT_MEMORY.md, ROADMAP.md and the [#25 checklist](https://github.com/tHeStRyNg/pulsr/issues/25#issuecomment-7693555006). Use local 0.6 over local 0.5. Stop competing recorders. No ADB required.
+2. Identify baseline, post-disconnection and morning text reports by test phase. For the controlled test, query and save, stop recording for 15 minutes while wearing the strap, reconnect in the same app process, explicitly query again and save separately. Compare with an equal connected interval when available. Never infer a disconnected interval from overnight totals alone.
+3. Overnight keep recording with Bluetooth on, phone nearby and screen locked. In the morning preview and save before stopping or reconnecting. No new query needed for phone statistics. If a report is missing, analyze available evidence and flag the limitation.
+4. For #24 review retries, restorations, longest interruption, HR/RR coverage and internal gaps ≥60 seconds. Account for deliberate stops and overlapping 24-hour windows. Distance is an unconfirmed explanation. For #25 compare elapsed time, estimate delta, write and trim movement only with matching baselines. Check errors under #26. Keep files outside Git and post only redacted conclusions. Close only owner-verified scope.
+5. Decide whether a private opt-in event timeline (#24) would clarify gaps. History retrieval (#29) requires separate approval and a cursor safety review. Only pursue reconciliation (#30) with verified payloads. No firmware changes, merge or release.
+
+## Earlier sessions
+
 # Android handover · 2026-12-13
 
 Branch android/diagnostics on tHeStRyNg/pulsr. f57cc64 established Gradle and CI, 7e5f056 added diagnostics, 0f3a064 fixed SDK setup and permission test compilation, ccf4906 added API 33 callback handling and launcher and backup resources.
 
-Clean local build on WSL2 with JDK 17 passed 81 tasks, three JVM tests, lint (seven version warnings), APK and test APK assembly, and debug signature verification. The manifest contains scan and connect permissions without internet or location. Instrumentation compiled only. Initial CI failed on the retired tools package. [Corrected CI](https://github.com/tHeStRyNg/pulsr/actions/runs/49146309613) passed. Check [branch runs](https://github.com/tHeStRyNg/pulsr/actions/workflows/android-ci.yml?query=branch%3Aandroid%2Fdiagnostics) for the current artifact and reports.
+Clean local build on WSL2 with JDK 17 passed 81 tasks, three JVM tests, lint (seven version warnings), APK and test APK assembly, and debug signature verification. The manifest contains scan and connect permissions without internet or location. Instrumentation compiled only. Initial CI failed on the retired tools package. [Corrected CI](https://github.com/tHeStRyNg/pulsr/actions/runs/49146309613) passed. Check [branch runs](https://github.com/tHeStRyNg/pulsr/actions/workflows/android-ci.yml?query=branch%3Amain) for the current artifact and reports.
 
-From ~/repos/pulsr use docs/TESTING.md. This session used temporary JDK and SDK under /tmp/sdk. Set JAVA_HOME, PATH and ANDROID_HOME if starting a fresh shell. Local output is android/app/build/outputs/apk/debug/app-debug.apk. Use gh run list -R tHeStRyNg/pulsr --branch android/diagnostics for remote status.
+From ~/repos/pulsr use docs/TESTING.md. This session used temporary JDK and SDK under /tmp/sdk. Set JAVA_HOME, PATH and ANDROID_HOME if starting a fresh shell. Local output is android/app/build/outputs/apk/debug/app-debug.apk. Use gh run list -R tHeStRyNg/pulsr --branch main for remote status.
 
 One owner reported successful Android installation, WHOOP 5.0 discovery, connection and live BPM after about five seconds. The owner previously reported an inactive subscription. Keep #1 open for service inventory, optional RR, permission handling and reconnect checks. See docs/HARDWARE_COMPATIBILITY.md. No proprietary writes authorized. Continue #2 with synthetic replay tests and a lossless repository, and #3 with independent Swift fixtures. No deployment, merge or release.
 
@@ -17,3 +39,21 @@ b9ffefc implements estimates and sample aggregation. 7bb66e7 adds EPOCH Health, 
 2917b02 service and local recorder, ac0cd4a isolated R18 parser, 1b37d74 Healthspan and monitors. Code on android/diagnostics in PR #8. Twenty local JVM tests passed after isolating the fixture database from the application startup database. Lint passed with five local KTX suggestions. Both APKs compiled, debug signature verified. Simulated API 35 screenshot in docs/android. No physical validation on 0.4. Latest local copy android/EPOCH-Health.apk.
 
 Owner requested GitHub issue tracking. #1 closed manually verified, remaining checks in #17. See docs/TESTING.md for the foreground service and overnight procedure. Ask for redacted results only. After owner reports, update #9 with exact coverage and follow-up gaps. No cloud auth, proprietary commands, deployment, merge or stable release.
+
+## Paused at owner request · 0.5
+
+GitHub main now points at the former Android branch (5ca66e5). PR #8 closed during promotion. Local changes saved without starting a new CI run. Original 4341fde remains an ancestor. #9 closed manually verified. #4 and #10 need status updates on resumption. Check git status and git log before continuing.
+
+Local signed test copy android/EPOCH-Health-0.5.apk, ignored by Git, package org.epochhealth.storage. 32 local JVM tests passed, lint and both APK assemblies passed, apksigner verify passed. No physical strap test or 0.5 CI yet. No history records accessed. On resumption review and push the saved changes, verify GitHub Actions artifact and update issue #10. Do not merge further work without approval.
+
+Device · 0.5 → Check strap storage → Query range explicitly subscribes to command replies, sends HELLO then GET_DATA_RANGE only after validated success. Compare estimated count and positions across two manual checks of the same device with a disconnected interval. No automatic retries of the probe. Synthetic frame tests and offline replay comparison only. No transfer, acknowledgement or flashing. Keep captures private. Physical NAND location of the ring is unverified. See docs/STORAGE_PROBE.md.
+
+## Unreleased · Offline history audit (#29, #30)
+
+Owner screenshots confirm 0.5 range metadata on 50.44.1.0 and gaps in phone reception. See docs/STORAGE_PROBE.md for the local aggregate analyzer and tests. Three synthetic tests passed. Physical extraction remains BLOCKED. No payloads received or transfer commands added. Track hardware checks in #24–26 and distribution in #31.
+
+## 0.6.0-dev · android/diagnostics-0.6
+
+Local android/EPOCH-Health-0.6.apk signed with the same certificate as local 0.5. Package org.epochhealth.storage, version code 6. Gradle offline testDebugUnitTest (35 passed), lintDebug, assembleDebug, assembleDebugAndroidTest and apksigner verify succeeded. No connected test. Verify remote CI before integration. Use the local APK to preserve existing data. Never uninstall on conflict.
+
+Device → Run analysis → Query range → Preview report → Save report. See docs/TESTING.md. Await owner verification of the file picker, retry behavior and comparison. Only metadata approved. No history transfer, main merge or stable release.

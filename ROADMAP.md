@@ -20,3 +20,22 @@ EPOCH Health 0.2 includes a foreground trace, session strain, manual morning est
 ## Current focus · 0.4
 
 [Feature map](docs/FEATURE_MAP.md) covers #9–23. Phone-side persistence uses native SQLite pending further review in #2. Prioritize #9 owner background acceptance, #17 remaining device checks and #10 safe strap history research. Experimental Healthspan, stress, private cycle dates and reminders need independent phone testing. Keep medical screening and unauthorized history operations blocked.
+
+## Unreleased · Offline history audit (#29, #30)
+
+Owner screenshots confirm 0.5 range metadata on 50.44.1.0 and gaps in phone reception. See docs/STORAGE_PROBE.md for the local aggregate analyzer and tests. Three synthetic tests passed. Physical extraction remains BLOCKED. No payloads received or transfer commands added. Track hardware checks in #24–26 and distribution in #31.
+
+## 0.6.0-dev
+
+- IMPLEMENTED · Diagnostic export and retry timing (#24, #25, #31).
+- HARDWARE_VALIDATION_REQUIRED · Check in-place upgrade, picker save, two range snapshots, screen-off walk-away recovery, battery and connection stability. See docs/TESTING.md.
+- BLOCKED · History transfer (#29). No batch requests or acknowledgements in this build.
+
+## Resume order after the overnight test
+
+1. Review #24–26 and #31 against the exports using SESSION_HANDOVER.md. Keep absent evidence open.
+2. Continue independent RR quality and SDNN work (#27), Swift parity (#3), sleep and Healthspan calibration (#28). Preserve missing values and distinguish journal entries from measured sleep.
+3. Track offline sync under #10, #29 and #30. Require verified device timestamps, duplicate handling and reconciliation before filling phone gaps.
+4. Continue Healthspan age and pace trends, health alerts, stress, recovery, strain, coaching, VO₂ max, zones and cycle insights under the experience milestone. Gate SpO₂, temperature, blood pressure, ECG and rhythm features on separate hardware and validation evidence. No assumption of MG capabilities on WHOOP 5.0.
+
+- 0.6 field review · IN_PROGRESS (#24–27, #31). Export and retry restoration observed. Distinguish stale range snapshots and measure deliberate disconnect duration before assessing offline growth.

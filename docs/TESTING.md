@@ -2,7 +2,7 @@
 
 ## Build
 
-Use Linux, JDK 17, Android SDK 36, build tools 35.0.0 and ANDROID_HOME. From the fork checkout on android/diagnostics run
+Use Linux, JDK 17, Android SDK 36, build tools 35.0.0 and ANDROID_HOME. From the fork checkout on main run
 
 ```sh
 cd android
@@ -16,7 +16,7 @@ CI publishes the debug APK and reports. Builds use local debug keys, so signatur
 
 1. Use a BLE phone with Android 12+. Obtain the artifact from this fork's successful [workflow](https://github.com/tHeStRyNg/pulsr/actions/workflows/android-ci.yml). Extract the ZIP. Disconnect other versions. Open EPOCH-Health.apk and temporarily permit the file manager to install unknown apps if prompted. Revoke that permission afterwards. Different debug keys may prevent in-place upgrades. Keep any existing data before removing a prior install.
 2. Turn off internet access and leave Bluetooth on. Wear the charged strap near the phone. Stop competing BLE connections if possible. Keep existing bonds intact. Do not reset, forget or reconfigure the strap. Cancel unexpected pairing prompts and record that pairing was requested.
-3. Disconnect Pulsr Lab first. Open EPOCH Health. Expect a dash. Try demo, confirm the synthetic label and exit. Check Device · 0.4, then tap Scan nearby. Deny Nearby devices once and check the explanation. Grant it in Settings if needed. With Bluetooth disabled expect a prompt to enable it.
+3. Disconnect Pulsr Lab first. Open EPOCH Health. Expect a dash. Try demo, confirm the synthetic label and exit. Check Device · 0.6, then tap Scan nearby. Deny Nearby devices once and check the explanation. Grant it in Settings if needed. With Bluetooth disabled expect a prompt to enable it.
 4. Enable Bluetooth and tap Scan nearby. Wait up to 20 seconds. Look for a known name or a possible WHOOP hint. Confirm identity independently before tapping. If unsure, stop. Record absence separately from a connection failure.
 5. Select the strap. Expect discovery or a specific error within 20 seconds per request. Scroll through services. Note whether 180D / 2A37, 180A, 180F and fd4b0001 appear. Missing optional values should remain dashes. Device strings are self-reported.
 6. Remain foreground for 60 seconds. Distinguish subscribed with no packets from live BPM. Note presence of RR separately. Compare privately to a second monitor if available. Silence for 10 seconds after live data must clear BPM. Absence of standard HR is a useful result.
@@ -42,3 +42,13 @@ Report only redacted outcomes. Include OS, firmware version if available, whethe
 - Health includes manual BP and SpO₂, private cycle history and a resting check. Check input deletion locally. Start a resting check only with known resting and maximum HR. End before movement or sleep.
 - If desired, set a personal activity limit during recording. Test notifications without changing activity to trigger them. Denied notification permission should disable reminders. Stop ends reminders. No cardiac or emergency monitoring.
 - With recording stopped, clear all phone HR/RR records only if you intend to delete them. This should leave manual entries intact. Use a dedicated test profile for destructive tests.
+
+## 0.6 diagnostic report
+
+1. Stop the old recording, install the matching signed update and check that Journal and saved phone history remain accessible. Never uninstall to resolve a signature conflict.
+2. Connect the strap. In Device choose Run analysis → Query range. Confirm that the result appears once, HR continues, and reconnecting does not issue a new command. Cancel unexpected pairing prompts.
+3. Preview report, cancel, then reopen and Save report to local Downloads. Compare the saved text with the preview. Check that it omits device name, serial, address, timestamps, readings and journal. Check a failed query and picker cancellation. Saving requires no storage permission.
+4. For a range comparison, stop recording, keep wearing the strap for 15 minutes, reconnect without killing the app and explicitly repeat step 2. Save the second report before disconnecting. Net change includes connected time and can reflect trim. No history is imported.
+5. Separately test #24 with the active recorder and screen locked. Walk away and return. Check fresh HR and preview the report. Retries count failed link events. Restorations count only resumed valid HR after a retry. Longest interruption measures between valid samples across retries. Compare battery and coverage with a nearby control. Stop resets this session on the next start.
+
+The watchdog retries after 45 seconds without HR packets. Retry delay is capped at 30 seconds. Android scheduling, connection setup and distance can prolong gaps. Coverage uses all local sessions over the preceding 24 hours, including intentional stops between samples. Never post reports publicly without reviewing them.

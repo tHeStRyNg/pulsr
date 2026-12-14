@@ -7,11 +7,11 @@ android {
     namespace = "org.pulsr"
     compileSdk = 36
     defaultConfig {
-        applicationId = "org.epochhealth.recorder"
+        applicationId = "org.epochhealth.storage"
         minSdk = 31
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.4.0-dev"
+        versionCode = 6
+        versionName = "0.6.0-dev"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     testOptions.unitTests.isIncludeAndroidResources = true
