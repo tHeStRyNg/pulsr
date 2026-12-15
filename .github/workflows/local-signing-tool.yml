@@ -1,0 +1,28 @@
+name: Temporary Android signing tool for local verification
+
+on:
+  push:
+    paths:
+      - .github/workflows/local-signing-tool.yml
+
+permissions:
+  contents: read
+
+jobs:
+  obtain-apksigner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - run: sdkmanager "build-tools;35.0.0"
+      - name: Package official Android SDK apksigner
+        run: |
+          mkdir -p "$RUNNER_TEMP/apksigner"
+          cp "$ANDROID_HOME/build-tools/35.0.0/lib/apksigner.jar" "$RUNNER_TEMP/apksigner/apksigner.jar"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: local-signing-tool
+          path: ${{ runner.temp }}/apksigner/apksigner.jar
+          if-no-files-found: error
