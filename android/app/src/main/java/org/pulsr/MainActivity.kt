@@ -9,6 +9,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.*
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.material3.*
@@ -20,6 +21,20 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 class MainActivity : ComponentActivity() {
+    private var allowScreenshots by mutableStateOf(false)
+
+    private fun setCapture(enabled: Boolean) {
+        if (enabled && !lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return
+        if (enabled) window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        else window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        allowScreenshots = enabled
+    }
+
+    override fun onPause() {
+        setCapture(false)
+        super.onPause()
+    }
+
     private val radio get() = (application as EpochApp).radio
     private val required = arrayOf(BLUETOOTH_SCAN, BLUETOOTH_CONNECT)
     private val request = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -42,7 +57,7 @@ class MainActivity : ComponentActivity() {
                 secondaryContainer = Color(0xFFBEF5E9), onSecondaryContainer = Color(0xFF004F44))
             MaterialTheme(colorScheme = colors) {
                 Surface(Modifier.fillMaxSize()) {
-                    Epoch(radio) {
+                    Epoch(radio, allowScreenshots, ::setCapture) {
                         if (required.all { checkSelfPermission(it) == PERMISSION_GRANTED }) radio.discover()
                         else request.launch(if (android.os.Build.VERSION.SDK_INT >= 33)
                             required + POST_NOTIFICATIONS else required)
@@ -59,7 +74,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-internal fun Diagnostics(radio: Radio, scan: () -> Unit) {
+internal fun Diagnostics(radio: Radio, scan: () -> Unit, capture: Boolean, setCapture: (Boolean) -> Unit) {
     val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as EpochApp
     val observation by radio.latest.collectAsStateWithLifecycle()
     val type = MaterialTheme.typography
@@ -69,13 +84,24 @@ internal fun Diagnostics(radio: Radio, scan: () -> Unit) {
         contentPadding = PaddingValues(vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Text("Device · 0.8.2", style = type.headlineLarge)
+            Text("Device · 0.8.3", style = type.headlineLarge)
             Text(radio.status, style = type.titleMedium)
             observation?.let {
                 Text("${it.reading.bpm} BPM · Received ${it.received}", style = type.bodySmall)
                 Text("RR intervals · " + it.reading.rrMs.joinToString { ms ->
                     "%.1f ms".format(ms)
                 }.ifEmpty { "Unavailable" })
+            }
+        }
+        item {
+            Panel {
+                Caption("Privacy")
+                Row(Modifier.fillMaxWidth().toggleable(value = capture, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = setCapture),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Text("Allow screenshots", Modifier.weight(1f))
+                    Switch(checked = capture, onCheckedChange = null)
+                }
+                Text("Also allows screen recording and casting. Turns off when you leave the app. Screenshots may sync with your photo library.", style = type.bodySmall)
             }
         }
         item {

@@ -13,6 +13,22 @@ import org.robolectric.annotation.Config
 class DashboardTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
 
+    @Test fun screenshotConsentOnlyLastsUntilPause() {
+        fun secure() = ui.runOnIdle {
+            ui.activity.window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE != 0
+        }
+        org.junit.Assert.assertTrue(secure())
+        ui.onNodeWithText("Device").performClick()
+        ui.onNodeWithText("Allow screenshots").performScrollTo().performClick()
+        ui.onNodeWithText("Sleep").performClick()
+        org.junit.Assert.assertFalse(secure())
+        ui.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.STARTED)
+        ui.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
+        org.junit.Assert.assertTrue(secure())
+        ui.onNodeWithText("Device").performClick()
+        ui.onNodeWithText("Allow screenshots").assertIsOff()
+    }
+
     @Test fun navigationAndDemoBoundary() {
         ui.onNodeWithText("EPOCH HEALTH").assertIsDisplayed()
         ui.onNodeWithText("Explore synthetic demo").performScrollTo().performClick()

@@ -52,3 +52,13 @@ Owner supplied the redacted exports. The authorized trial is consumed. No furthe
 Current-link counters and an optional standard Android MTU check before the existing range flow. The saved 20-byte command response does not establish a 20-byte limit. The previous trial flag remains spent. No history repeat or third-party traffic capture.
 
 Use EPOCH HEALTH in all current Android branding and EPOCH-HEALTH for APK and report filenames. Keep org.epochhealth.storage and the local signing key unchanged. Previous filenames and archived build notes refer to older versions.
+
+Pause checkpoint · OpenStrap #673 reports absent history with successful commands on 50.43.1.0. NOOP #2890 reports a certificate counter on MG. Tether #59 reports a successful transfer on one WHOOP 5 with 50.44.1.0. Different devices and account states prevent a definitive diagnosis here. No device trial or firmware changes approved beyond the already consumed attempt.
+
+## 2026-12-15 · 0.8.2 owner evidence
+
+One automatic sleep detection confirmed by owner. No exported boundaries, stages or recovery score. A 124-byte command notification on the observed link rules out a universal 20-byte receive cap there. Earlier history timeout remains unresolved. See #38 and #29.
+
+## 0.8.3 capture option
+
+Device → Privacy → Allow screenshots. FLAG_SECURE resets on pause. Never request the unredacted Device screen. No BLE change.

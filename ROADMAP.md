@@ -63,3 +63,7 @@ IMPLEMENTED · Version label, automatic overnight detection and sleep view, RR q
 ## 0.8.2 · #24 and #29
 
 IMPLEMENTED · Current-link GATT inventory and counters, optional MTU check. HARDWARE_VALIDATION_REQUIRED · Compare two report snapshots before disconnect. BLOCKED · No prior history payload available for analysis. Do not infer the cause of the timeout from a packet size alone.
+
+- HARDWARE_VALIDATED · #11 closed for one owner-confirmed automatic sleep detection. Broader accuracy and morning review remain open in #38.
+
+- 0.8.3 · #38 · IMPLEMENTED temporary screenshot controls. HARDWARE_VALIDATION_REQUIRED on the owner phone.

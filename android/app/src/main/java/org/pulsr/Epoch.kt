@@ -168,7 +168,7 @@ private fun Overview(score: Morning, strain: Load?, log: Map<LocalDate,Night>, t
 }
 
 @Composable
-internal fun Epoch(radio: Radio, scan: () -> Unit) {
+internal fun Epoch(radio: Radio, capture: Boolean, setCapture: (Boolean) -> Unit, scan: () -> Unit) {
     val context = LocalContext.current.applicationContext
     val app = context as EpochApp
     val dbError by app.history.error.collectAsStateWithLifecycle()
@@ -241,7 +241,7 @@ internal fun Epoch(radio: Radio, scan: () -> Unit) {
     }) { padding ->
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
             if (tab == 3) {
-                Diagnostics(radio, scan)
+                Diagnostics(radio, scan, capture, setCapture)
             } else if (spanOpen) {
                 SpanScreen(log, today, demo) { spanOpen = false }
             } else key(tab, demo) {

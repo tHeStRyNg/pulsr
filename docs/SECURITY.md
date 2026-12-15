@@ -21,3 +21,7 @@ The one-time trial can retain up to 64 KiB of sensitive records, including unkno
 ## 0.8.1 manual fields retired
 
 Previously saved journal and profile preferences remain private and are ignored. No migration or deletion occurs. The Sleep tab recalculates from local BLE observations. Never clear app storage to repeat the trial. Earlier manual feature instructions no longer describe this UI.
+
+## 0.8.3 foreground screenshot option
+
+Android [FLAG_SECURE](https://developer.android.com/security/fraud-prevention/activities) is set at launch. The Device privacy switch temporarily removes it, including for screen recording and casting. Consent is memory-only and resets on activity pause. System or work-profile restrictions can still prevent capture. Screenshots are outside app storage and may be backed up by the phone's photo provider. Crop identifiers and keep screenshots private.

@@ -86,3 +86,7 @@ Keep the current installation and update with the same signing key. The history 
 3. Optional Check link size asks Android for 247 before range analysis. The OS may request another value. Wait for the callback. If setup times out recording ends. Reconnect manually and skip the size request if needed.
 4. Run analysis → Query range once. After completion preview and save a second report while still connected. Confirm 0003 traffic and continuing HR. No history subscriptions are required. Zero traffic on 0004/5/7 is expected without subscriptions. The last trial section comes from a prior connection.
 5. Reconnection should clear current-link statistics. Compare aggregate reports privately. Do not post addresses or raw packets. No payload delivery claim follows from a larger MTU.
+
+## 0.8.3 capture check
+
+Use the synthetic demo or a screen without private information. Confirm capture is protected at launch. In Device → Privacy enable Allow screenshots. Switch tabs and test a normal Android screenshot. Turn off the switch and verify protection. Enable it again, leave EPOCH HEALTH and return. Confirm the switch is off and screenshots are blocked again. No BLE commands or fresh device trial required.
