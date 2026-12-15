@@ -58,3 +58,7 @@ Pause checkpoint · OpenStrap #673 reports absent history with successful comman
 ## 2026-12-15 · 0.8.2 owner evidence
 
 One automatic sleep detection confirmed by owner. No exported boundaries, stages or recovery score. A 124-byte command notification on the observed link rules out a universal 20-byte receive cap there. Earlier history timeout remains unresolved. See #38 and #29.
+
+## 0.8.3 capture option
+
+Device → Privacy → Allow screenshots. FLAG_SECURE resets on pause. Never request the unredacted Device screen. No BLE change.

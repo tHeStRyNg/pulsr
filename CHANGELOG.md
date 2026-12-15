@@ -1,5 +1,9 @@
 # Android changelog
 
+## 0.8.3-dev · Screenshot controls
+
+- Allow opt-in screenshots across tabs until the activity pauses. Protection remains enabled on launch.
+
 ## 0.8.2-dev · BLE link diagnostics
 - Use EPOCH HEALTH for the launcher, dashboard, notifications, exported reports and CI artifacts. Preserve the application ID and local data.
 

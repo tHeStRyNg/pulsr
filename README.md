@@ -1,14 +1,16 @@
 # EPOCH HEALTH for Android · Pulsr fork
 
-**Android 12+ testing preview · 0.8.2-dev**. EPOCH HEALTH connects directly over Bluetooth without a login, subscription check or internet permission. This is an independent wellness app. It has no affiliation with WHOOP.
+**Android 12+ testing preview · 0.8.3-dev**. EPOCH HEALTH connects directly over Bluetooth without a login, subscription check or internet permission. This is an independent wellness app. It has no affiliation with WHOOP.
 
-[Download from GitHub Actions](https://github.com/tHeStRyNg/pulsr/actions/workflows/android-ci.yml?query=branch%3Aandroid%2Flink-0.8.2) · [Phone test guide](docs/TESTING.md) · [Hardware evidence](docs/HARDWARE_COMPATIBILITY.md) · [Roadmap](ROADMAP.md)
+[Download from GitHub Actions](https://github.com/tHeStRyNg/pulsr/actions/workflows/android-ci.yml?query=branch%3Aandroid%2Fscreenshots-0.8.3) · [Phone test guide](docs/TESTING.md) · [Hardware evidence](docs/HARDWARE_COMPATIBILITY.md) · [Roadmap](ROADMAP.md)
 
 **Updating from 0.5–0.8?** Use an APK signed by the same developer key. CI debug signatures can differ. If Android rejects the update, keep your existing app installed to preserve your local data.
 
-For a fresh install, sign in to GitHub, open a successful EPOCH HEALTH run, download **EPOCH-HEALTH-debug**, extract the ZIP and install **EPOCH-HEALTH.apk**. Disconnect previous apps first. Keep earlier builds installed to preserve their journals. Look for **Device · 0.8.2** in the new app. In EPOCH HEALTH open **Device → Scan nearby**, grant Nearby devices and notification permissions, select your strap and return to **Home**.
+For a fresh install, sign in to GitHub, open a successful EPOCH HEALTH run, download **EPOCH-HEALTH-debug**, extract the ZIP and install **EPOCH-HEALTH.apk**. Disconnect previous apps first. Keep earlier builds installed to preserve their journals. Look for **Device · 0.8.3** in the new app. In EPOCH HEALTH open **Device → Scan nearby**, grant Nearby devices and notification permissions, select your strap and return to **Home**.
 
-**New in 0.8.2.** Open Device → Bluetooth channels to inspect the current connection. The optional Check link size button requests Android MTU negotiation before a range check. Save a report while connected. No additional history request is required.
+**Screenshots in 0.8.3.** Enable **Device → Privacy → Allow screenshots**, then open the screen to capture. Protection returns when the app pauses. Avoid sharing device identifiers or personal readings publicly.
+
+**Bluetooth diagnostics.** Open Device → Bluetooth channels to inspect the current connection. The optional Check link size button requests Android MTU negotiation before a range check. Save a report while connected. No additional history request is required.
 
 **Automatic estimates.** The Sleep tab estimates a night from saved wrist pulse on firmware 50.44.1.0. Keep recording with the phone nearby before bed, overnight and after waking. Missing data or unclear boundaries can leave the result blank. Manual entries and saved journal values no longer feed the dashboard.
 

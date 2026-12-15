@@ -1,3 +1,7 @@
+# 0.8.3 · Temporary screenshot access
+
+Branch android/screenshots-0.8.3 stacked on #37. Local android/EPOCH-HEALTH-0.8.3.apk version code 12 uses the 0.8.2 key. Device → Privacy → Allow screenshots. Resets on pause. Local build, lint, both debug assemblies, 49 JVM tests and signature verification passed. Physical screenshot check pending. No BLE changes or additional trial approval.
+
 # 2026-12-15 · 0.8.2 overnight review
 
 Review only. Both 0.8.2 build checks passed on 4ab7f76. Owner manually confirmed automatic sleep detection on one night. Closed #11 for detection and moved remaining validation to #38. Updated #24 and #29. No new trial. No raw reports in Git. Previous pause remains in effect for development.
