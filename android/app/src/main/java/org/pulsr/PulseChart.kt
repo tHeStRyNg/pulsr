@@ -173,22 +173,39 @@ internal fun PulseChart(history: History, demo: Boolean, live: Int?, connect: ()
 @Composable
 internal fun ArchiveView(radio: Radio, history: History) {
     var rows by remember { mutableStateOf<List<HistoricalCandidate>?>(null) }
+    var fields by remember { mutableStateOf<List<ArchiveFields>>(emptyList()) }
     var comparison by remember { mutableStateOf<ReplayAudit?>(null) }
     var failed by remember { mutableStateOf(false) }
     val clear by history.cleared.collectAsStateWithLifecycle()
     LaunchedEffect(clear) {
         comparison = null
-        val preview = radio.previewArchive()
+        val decoded = radio.previewFields()
+        fields = decoded.orEmpty()
+        val preview = decoded?.mapNotNull { it.cardiac }
         rows = preview
         failed = preview == null
         if (!preview.isNullOrEmpty()) comparison = history.compare(preview)
     }
     Text("Private sample  ·  Unverified",fontWeight=FontWeight.Bold)
+    if (fields.isNotEmpty()) {
+        val temperatures = fields.mapNotNull { it.temperatureC }.sorted()
+        val stateCount = fields.mapNotNull { it.state }.groupingBy { it }.eachCount()
+        Text("Layout 18 · ${fields.size} unique seconds")
+        if (temperatures.isNotEmpty()) {
+            val median = (temperatures[(temperatures.size-1)/2]+temperatures[temperatures.size/2])/2
+            Text("Candidate wrist temperature · %.2f °C (${temperatures.size} samples)".format(median))
+        }
+        Text("Band states · seconds, not sleep stages")
+        for (state in BandState.entries) {
+            Text("${state.name.lowercase()} · ${stateCount[state] ?: "—"}")
+        }
+        Text("Nonzero optical codes · ${fields.count { it.opticalCode != null }} · SpO₂ unavailable")
+    }
     val samples = rows
     when {
         failed -> Text("Could not open the private sample.")
         samples == null -> LinearProgressIndicator()
-        samples.isEmpty() -> Text("No unique recent layout 18 readings recognized. The saved records may use a different layout or clock.")
+        samples.isEmpty() -> Text("No unique recent layout 18 pulse readings recognized. The saved records may use a different layout or clock.")
         else -> {
             var selected by remember { mutableIntStateOf(0) }
             val sample = samples[selected.coerceIn(samples.indices)]

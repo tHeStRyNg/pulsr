@@ -10,7 +10,16 @@ internal data class HistoricalCandidate(
     val qualityBits: Int, val activityCode: Int?, val motionCounter: Int = 0
 )
 
-internal fun inspectHistory(frame: ByteArray, expectedTime: LongRange): HistoricalCandidate? {
+internal enum class BandState { AWAKE, STILL, ASLEEP, UP }
+
+// Keep archive candidates local to Device. Never convert optical status bytes to percentages.
+internal data class ArchiveFields(val index: Long, val second: Long, val cardiac: HistoricalCandidate?,
+                                  val temperatureC: Double?, val state: BandState?, val opticalCode: Int?)
+
+internal fun inspectHistory(frame: ByteArray, expectedTime: LongRange) =
+    inspectFields(frame,expectedTime)?.cardiac
+
+internal fun inspectFields(frame: ByteArray, expectedTime: LongRange): ArchiveFields? {
     if (frame.size != 124) return null
     val bytes = ByteBuffer.wrap(frame).order(ByteOrder.LITTLE_ENDIAN)
     fun u8(at: Int) = frame[at].toInt() and 255
@@ -19,12 +28,18 @@ internal fun inspectHistory(frame: ByteArray, expectedTime: LongRange): Historic
     if (u8(0) != 0xaa || u8(1) != 1 || u16(2) != frame.size - 8) return null
     if (!formatOneValid(frame)) return null
     if (u8(8) != 47 || u8(9) != 18 || u32(15) !in expectedTime) return null
+    val index = u32(11)
+    val second = u32(15)
     val count = u8(23)
-    if (count > 4 || u8(22) !in 20..250) return null
-    val ticks = List(count) { u16(24 + it * 2) }
-    if (ticks.any { it == 0 }) return null
-    return HistoricalCandidate(u32(11), u32(15), u8(22), ticks, u8(36),
-        u8(63).takeIf { it in 0..2 }, u16(57))
+    val cardiac = if (count <= 4 && u8(22) in 20..250) {
+        val ticks = List(count) { u16(24 + it * 2) }
+        if (ticks.any { it == 0 }) null else HistoricalCandidate(index,second,u8(22),ticks,u8(36),
+            u8(63).takeIf { it in 0..2 },u16(57))
+    } else null
+    val temp = bytes.getShort(73).toInt().takeIf { it in 500..4500 }?.div(100.0)
+    val flags = u8(81)
+    val state = if (flags < 64) BandState.entries[flags shr 4] else null
+    return ArchiveFields(index,second,cardiac,temp,state,u8(82).takeIf { it != 0 })
 }
 
 // Only count changes across adjacent seconds in a single archive. Skip resets,

@@ -138,10 +138,12 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
     internal var trialUsed by mutableStateOf(trialPrefs.getBoolean("used",false))
         private set
 
-    internal suspend fun previewArchive() = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+    internal suspend fun previewArchive() = previewFields()?.mapNotNull { it.cardiac }
+
+    internal suspend fun previewFields() = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         runCatching {
             require(archive.length() in 1..65536)
-            trialPreview(archive.readBytes(),Instant.now().epochSecond)
+            archiveFields(archive.readBytes(),Instant.now().epochSecond)
         }.getOrNull()
     }
 

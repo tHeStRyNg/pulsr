@@ -9,6 +9,32 @@ class HistoricalTest {
     private val valid = bytes("aa01740001003fb12f1200feffffff00d2496b000000460284033e030000000000000000800000000000000000000000000000000000000000000000000000ff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000578a52e9")
     private val window = 1799999999L..1800000001L
 
+    @Test fun independentArchiveSignalsRequireValidFrames() {
+        fun sample(raw: Int, flags: Int): ByteArray {
+            val frame = valid.clone()
+            val data = java.nio.ByteBuffer.wrap(frame).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+            data.putShort(73,raw.toShort())
+            frame[22] = 0
+            frame[81] = flags.toByte()
+            frame[82] = 160.toByte()
+            val crc = java.util.zip.CRC32().apply { update(frame,8,112) }
+            data.putInt(120,crc.value.toInt())
+            return frame
+        }
+        val good = sample(3265,0x2f)
+        val row = archiveFields(good+good,1800000001).single()
+        assertNull(row.cardiac)
+        assertEquals(32.65,row.temperatureC!!,.001)
+        assertEquals(BandState.ASLEEP,row.state)
+        assertEquals(160,row.opticalCode)
+        val invalid = sample(-5000,0xff)
+        assertNull(inspectFields(invalid,window)!!.temperatureC)
+        assertNull(inspectFields(invalid,window)!!.state)
+        assertTrue(archiveFields(good+invalid,1800000001).isEmpty())
+        good[73] = 0
+        assertNull(inspectFields(good,window))
+    }
+
     @Test fun motionUsesBothBytesAndSkipsInvalidTransitions() {
         val sample = valid.clone()
         sample[57] = 0xfe.toByte()
