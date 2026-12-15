@@ -114,3 +114,10 @@ Follow [BLE channel checks](BLE_CHANNELS.md). Verify the HR counts grow, no unsu
 ## 0.8.9 passive CCCD visibility
 
 Verify on the owner's OnePlus Nord CE5 (reported Android 16/16.05) without changing device configuration. Record two minutes of live standard HR and inspect Device → BLE channel monitor. The report should show a confirmed 2A37 enable and show 0004/0005/0007 as not requested on that link. It must not infer notification state from 2902 presence. An optional already-authorized range check should show 0003 enabled and, after successful cleanup, disabled. Do not repeat the already-consumed one-shot historical transfer. Confirm version code 18, diagnostic report v4, and retention of existing phone data. If the install signature differs, stop instead of uninstalling. Only redacted reports are appropriate for engineering review.
+
+
+## 0.8.9 separate-install diagnostic APK
+
+CI publishes two artifacts: the normal `EPOCH-HEALTH-debug` APK with application ID `org.epochhealth.storage` (requires the original signing key for in-place upgrade), and `EPOCH-HEALTH-side-by-side` with application ID `org.epochhealth.storage.sandbox` and launcher label `EPOCH HEALTH TEST`. The sandbox intentionally has isolated empty storage and cannot access the original app's saved HR/RR readings, preferences, or one-time history-trial flag. The history transfer UI and code path are disabled in sandbox. 
+
+On a phone where the original installation rejects the GitHub debug APK, **do not uninstall the original**. Instead install `EPOCH-HEALTH-side-by-side` and open `EPOCH HEALTH TEST`. Stop the original app's BLE recording first: only one client should connect to the wearable during the test. Give the test app Nearby Devices permission, collect two minutes of live HR and save the redacted v4 report. Test data stays in the sandbox. Never attempt another history trial. The sandbox signing key is ephemeral in GitHub Actions; future Actions builds might not update the sandbox in place, and uninstalling only the sandbox will delete its own data.

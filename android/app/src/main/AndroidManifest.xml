@@ -5,7 +5,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="true"/>
-    <application android:name=".EpochApp" android:icon="@drawable/pulsr" android:dataExtractionRules="@xml/extraction" android:label="EPOCH HEALTH" android:allowBackup="false" android:theme="@android:style/Theme.Material.NoActionBar">
+    <application android:name=".EpochApp" android:icon="@drawable/pulsr" android:dataExtractionRules="@xml/extraction" android:label="${epochAppLabel}" android:allowBackup="false" android:theme="@android:style/Theme.Material.NoActionBar">
         <service android:name=".Recorder" android:exported="false" android:foregroundServiceType="connectedDevice"/>
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>

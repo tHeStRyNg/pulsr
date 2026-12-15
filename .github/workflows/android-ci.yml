@@ -34,6 +34,18 @@ jobs:
           name: EPOCH-HEALTH-debug
           path: android/EPOCH-HEALTH.apk
           if-no-files-found: error
+      - name: Build separate-install Android test APK
+        run: ./gradlew -PepochSideBySide=true assembleDebug
+      - name: Verify separate-install APK identity and signature
+        run: |
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging app/build/outputs/apk/debug/app-debug.apk | grep "package: name='org.epochhealth.storage.sandbox'"
+          cp app/build/outputs/apk/debug/app-debug.apk EPOCH-HEALTH-TEST.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EPOCH-HEALTH-side-by-side
+          path: android/EPOCH-HEALTH-TEST.apk
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
         with:

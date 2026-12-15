@@ -1,5 +1,11 @@
 # Android changelog
 
+## 0.8.9-dev · Separate-install diagnostic APK
+
+- GitHub Actions now additionally builds an isolated `org.epochhealth.storage.sandbox` debug APK labeled EPOCH HEALTH TEST, for signing-key conflicts on the owner's Android handset.
+- The original application ID and its existing data remain unchanged. Sandbox uses separate fresh app storage, prevents a second history transfer and preserves the existing BLE recorder implementation.
+
+
 ## 0.8.9-dev · Build 18
 
 - Track only EPOCH-queued CCCD enable/disable intents and Android GATT callbacks; distinguish not-requested channels from silent subscribed channels. No additional BLE subscriptions or commands (#52).

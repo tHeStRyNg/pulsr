@@ -160,6 +160,9 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
     }
 
     internal fun beginTrial(port: ProbeTransport) {
+        // A new sandbox package has no knowledge of the original app's used trial flag.
+        // Never permit another device history request from this separate-install build.
+        if (BuildConfig.APPLICATION_ID.endsWith(".sandbox")) return
         if (port !== probePort || trialUsed || trialActive || savingTrial || info["Firmware"] != "50.44.1.0" ||
             probeView?.summary == null || probeView?.message?.contains("cleanup unconfirmed") != false) return
         val link = gatt ?: return
