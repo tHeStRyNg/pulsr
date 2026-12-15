@@ -10,8 +10,8 @@ android {
     namespace = "org.pulsr"
     compileSdk = 36
     defaultConfig {
-        applicationId = if (separateTestApp) "org.epochhealth.storage.sandbox" else "org.epochhealth.storage"
-        manifestPlaceholders["epochAppLabel"] = if (separateTestApp) "EPOCH HEALTH TEST" else "EPOCH HEALTH"
+        applicationId = if (separateTestApp) "org.epochhealth.ce5diagnostic.v089a" else "org.epochhealth.storage"
+        manifestPlaceholders["epochAppLabel"] = if (separateTestApp) "EPOCH HEALTH CE5 TEST" else "EPOCH HEALTH"
         minSdk = 31
         targetSdk = 36
         versionCode = 18

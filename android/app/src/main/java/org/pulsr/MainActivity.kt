@@ -85,7 +85,7 @@ internal fun Diagnostics(radio: Radio, scan: () -> Unit, capture: Boolean, setCa
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Text("Device · ${BuildConfig.VERSION_NAME}", style = type.headlineLarge)
-            if (BuildConfig.APPLICATION_ID.endsWith(".sandbox"))
+            if (BuildConfig.APPLICATION_ID != "org.epochhealth.storage")
                 Text("Isolated test installation · previous EPOCH HEALTH data stays in the original app.",style=type.bodySmall)
             Text(radio.status, style = type.titleMedium)
             observation?.let {
@@ -153,7 +153,7 @@ internal fun Diagnostics(radio: Radio, scan: () -> Unit, capture: Boolean, setCa
                 if (radio.trialActive) {
                     LinearProgressIndicator(Modifier.fillMaxWidth())
                     Button(onClick = { app.finish() }) { Text("Stop trial and disconnect") }
-                } else if (BuildConfig.APPLICATION_ID.endsWith(".sandbox")) {
+                } else if (BuildConfig.APPLICATION_ID != "org.epochhealth.storage") {
                     Text("Historical transfer is disabled in this independent test installation.")
                 } else if (!radio.trialUsed && result?.summary != null && port != null) {
                     var confirm by remember(port) { mutableStateOf(false) }
