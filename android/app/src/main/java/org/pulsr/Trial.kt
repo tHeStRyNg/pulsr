@@ -4,17 +4,22 @@ import java.io.ByteArrayOutputStream
 import java.time.Instant
 import java.util.UUID
 
-// One fixed request, sequence 3 after HELLO and RANGE. No history-result encoder.
-internal fun historyRequest(): ByteArray {
+// Only authorized read initiators; no historical-result/trim/ack encoder.
+internal fun historyCommand(opcode: Int, sequence: Int): ByteArray {
+    require(opcode == 22 || opcode == 96)
+    require(sequence in 1..255)
     val bytes = Query.RANGE.packet()
-    bytes[9] = 3
-    bytes[10] = 22
+    bytes[9] = sequence.toByte()
+    bytes[10] = opcode.toByte()
     val crc = java.util.zip.CRC32().apply { update(bytes,8,4) }.value
     repeat(4) { bytes[12 + it] = (crc shr (8 * it)).toByte() }
     return bytes
 }
+internal fun historyRequest(sequence: Int = 3) = historyCommand(22,sequence)
+internal fun syncModeRequest() = historyCommand(96,3)
 
-internal class Trial(private val started: Long, private val now: Long = Instant.now().epochSecond) {
+internal class Trial(private val started: Long, private val now: Long = Instant.now().epochSecond,
+                     private val limitMs: Long = 15000, private val requestSequence: Int = 3) {
     private val buffers = mutableMapOf<UUID,ByteArray>()
     private val records = ByteArrayOutputStream()
     private val versions = sortedSetOf<Int>()
@@ -29,14 +34,14 @@ internal class Trial(private val started: Long, private val now: Long = Instant.
 
     fun finish(message: String) { if (reason == null) reason = message }
     fun expired(time: Long): Boolean {
-        if (time - started >= 15000) finish("Time limit")
+        if (time - started >= limitMs) finish("Time limit")
         return reason != null
     }
 
     fun request(time: Long): ByteArray? {
         if (expired(time) || sent) return null
         sent = true
-        return historyRequest()
+        return historyRequest(requestSequence)
     }
 
     fun receive(channel: UUID, chunk: ByteArray, time: Long) {
@@ -53,7 +58,7 @@ internal class Trial(private val started: Long, private val now: Long = Instant.
             val frame = data.copyOfRange(i,i+n)
             if (!formatOneValid(frame)) return finish("Invalid checksum")
             when (frame[8].toInt() and 255) {
-                36 -> if (n >= 20 && frame[10].toInt() == 22 && frame[11].toInt() == 3) {
+                36 -> if (n >= 20 && frame[10].toInt() == 22 && (frame[11].toInt() and 255) == requestSequence) {
                     when (frame[12].toInt()) {
                         1 -> accepted = true
                         2 -> Unit

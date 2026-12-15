@@ -133,6 +133,20 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
     private val trialPrefs = context.getSharedPreferences("history-trial-08",0)
     private val archive = java.io.File(context.noBackupFilesDir,"history-08.bin")
     private var trial: Trial? = null
+    private val syncPrefs = context.getSharedPreferences("history-sync-trial-09",0)
+    private val syncArchive = java.io.File(context.noBackupFilesDir,"history-sync-09.bin")
+    private var syncTrial: SyncTrial? = null
+    private var syncChannels = emptyList<BluetoothGattCharacteristic>()
+    private var syncEnabling = 0
+    internal var syncUsed by mutableStateOf(syncPrefs.getBoolean("used",false))
+        private set
+    internal var syncActive by mutableStateOf(false)
+        private set
+    internal var syncReport by mutableStateOf(syncPrefs.getString("report",null))
+        private set
+    internal var syncHasArchive by mutableStateOf(syncArchive.exists())
+        private set
+
     private var channels = emptyList<BluetoothGattCharacteristic>()
     private var enabling = 0
     internal var trialReport by mutableStateOf(trialPrefs.getString("report",null))
@@ -222,6 +236,108 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
         if (!ok) close("History write rejected")
     }
 
+    internal fun beginSyncTrial(port: ProbeTransport) {
+        if (port !== probePort || syncUsed || syncTrial != null || trial != null ||
+            sizePending || info["Firmware"] != "50.44.1.0" ||
+            probeView?.summary == null || probeView?.message?.contains("cleanup unconfirmed") != false) return
+        val link = gatt ?: return
+        val service = link.getService(whoop) ?: return
+        val found = listOf(3,4,5,7).mapNotNull { number ->
+            service.getCharacteristic(UUID.fromString("fd4b000$number-cce1-4033-93ce-002d5875f58a"))
+                ?.takeIf { it.properties and BluetoothGattCharacteristic.PROPERTY_NOTIFY != 0 &&
+                    it.getDescriptor(sig("2902")) != null }
+        }
+        if (found.size != 4) {
+            syncReport = "Required history channels unavailable. No command sent."
+            return
+        }
+        // Reserve the fresh, separately approved test before ANY new proprietary write.
+        val reserved = runCatching { syncPrefs.edit().putBoolean("used",true)
+            .putString("report","SYNC-09 interrupted · do not repeat.").commit() }.getOrDefault(false)
+        if (!reserved) { syncReport = "Could not reserve sync attempt. No command sent."; return }
+        syncUsed = true
+        syncChannels = found
+        syncEnabling = 0
+        val run = SyncTrial(SystemClock.elapsedRealtime(),responseId)
+        syncTrial = run
+        syncActive = true
+        syncReport = "SYNC-09 · enabling notifications"
+        main.postDelayed({ if (syncTrial === run) close("Sync test time limit") }, 30000)
+        advanceSync(link)
+    }
+
+    private fun advanceSync(link: BluetoothGatt) {
+        val run = syncTrial ?: return
+        if (run.expired(SystemClock.elapsedRealtime())) return close("Sync test time limit")
+        if (syncEnabling < syncChannels.size) {
+            val channel = syncChannels[syncEnabling]
+            val descriptor = channel.getDescriptor(sig("2902")) ?: return close("Missing subscription descriptor")
+            val ok = runCatching {
+                link.setCharacteristicNotification(channel,true) &&
+                    if (Build.VERSION.SDK_INT >= 33)
+                        link.writeDescriptor(descriptor,BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE) == BluetoothStatusCodes.SUCCESS
+                    else {
+                        descriptor.value = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
+                        link.writeDescriptor(descriptor)
+                    }
+            }.getOrDefault(false)
+            stats.notificationRequest(channel.uuid,true,ok)
+            linkSummary = stats.summary()
+            if (!ok) close("Sync subscription setup failed")
+            return
+        }
+        val packet = run.syncRequest(SystemClock.elapsedRealtime()) ?: return close("Sync command unavailable")
+        syncReport = "SYNC-09 · sending 96"
+        if (!queueSyncWrite(link,packet)) close("Sync 96 write rejected")
+    }
+
+    private fun queueSyncWrite(link: BluetoothGatt, packet: ByteArray): Boolean {
+        val tx = probePort?.request ?: return false
+        return runCatching {
+            if (Build.VERSION.SDK_INT >= 33)
+                link.writeCharacteristic(tx,packet,BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT) ==
+                    BluetoothStatusCodes.SUCCESS
+            else {
+                tx.writeType = BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
+                tx.value = packet
+                link.writeCharacteristic(tx)
+            }
+        }.getOrDefault(false)
+    }
+
+    private fun advanceSyncHistory(link: BluetoothGatt, run: SyncTrial) {
+        if (syncTrial !== run) return
+        val packet = run.historyRequest(SystemClock.elapsedRealtime()) ?: return close("Sync sequence could not advance")
+        syncReport = "SYNC-09 · sending 22, waiting for first record or END"
+        if (!queueSyncWrite(link,packet)) close("History 22 write rejected")
+    }
+
+    private fun finishSyncTrial(run: SyncTrial, message: String) {
+        syncTrial = null
+        syncChannels = emptyList()
+        syncActive = false
+        run.finish(message)
+        val summary = run.report()
+        syncReport = summary
+        Thread {
+            val frames = run.archive()
+            // Separate file; the original 0.8 sample and 7-day phone database stay untouched.
+            val saved = runCatching {
+                if (frames.isNotEmpty()) {
+                    val tmp = java.io.File(syncArchive.parentFile,"history-sync-09.tmp")
+                    tmp.outputStream().use { it.write(frames); it.fd.sync() }
+                    if (!tmp.renameTo(syncArchive)) error("Atomic rename failed")
+                }
+            }.isSuccess
+            val result = summary + if (!saved) "\nPrivate sample save failed" else ""
+            syncPrefs.edit().putString("report",result).apply()
+            Handler(Looper.getMainLooper()).post {
+                syncReport = result
+                syncHasArchive = syncArchive.exists()
+            }
+        }.start()
+    }
+
     private fun finishTrial(run: Trial, message: String) {
         trial = null
         channels = emptyList()
@@ -302,6 +418,7 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
     fun close(reason: String = "Disconnected") {
         releaseLink()
         trial?.let { finishTrial(it,reason) }
+        syncTrial?.let { finishSyncTrial(it,reason) }
         target = null
         selected = null
         failures = 0
@@ -374,7 +491,7 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
 
     // Keep the same session and never scan for a substitute device.
     private fun retry(reason: String) {
-        if (trial != null || target == null) return close(reason)
+        if (trial != null || syncTrial != null || target == null) return close(reason)
         recovery.interrupted(SystemClock.elapsedRealtime())
         releaseLink()
         val seconds = retryDelay(failures++)
@@ -518,6 +635,13 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
             dispatch(g) {
                 stats.callback(d.characteristic.uuid,true,code,SystemClock.elapsedRealtime())
                 if (trial == null) linkSummary = stats.summary()
+                if (syncTrial != null) {
+                    if (code != 0 || d.characteristic !== syncChannels.getOrNull(syncEnabling))
+                        return@dispatch close("Sync notification setup error")
+                    syncEnabling++
+                    advanceSync(g)
+                    return@dispatch
+                }
                 if (trial != null) {
                     if (code != 0 || d.characteristic !== channels.getOrNull(enabling))
                         return@dispatch close("Notification setup error")
@@ -542,6 +666,18 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
                 if (c !== probePort?.request) return@dispatch
                 stats.callback(c.uuid,false,code,SystemClock.elapsedRealtime())
                 if (trial == null) linkSummary = stats.summary()
+                val sync = syncTrial
+                if (sync != null) {
+                    if (sync.waitingForSyncWrite) {
+                        if (!sync.syncWritten(code,SystemClock.elapsedRealtime()))
+                            return@dispatch close("Sync write unsuccessful")
+                        main.postDelayed({ if (syncTrial === sync) advanceSyncHistory(g,sync) },550)
+                    } else if (sync.waitingForHistoryWrite) {
+                        if (!sync.historyWritten(code,SystemClock.elapsedRealtime()))
+                            return@dispatch close("History write unsuccessful")
+                    }
+                    return@dispatch
+                }
                 if (trial != null) {
                     if (code != 0) close("History write failed")
                 } else probe?.written(code)
@@ -561,6 +697,12 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
             dispatch(g) {
                 if (c === hr || c.service?.uuid == whoop) stats.notification(c.uuid,bytes,elapsed)
                 if (trial == null) linkSummary = stats.summary()
+                val sync = syncTrial
+                if (sync != null && syncChannels.any { it === c }) {
+                    sync.receive(c.uuid,bytes,SystemClock.elapsedRealtime())
+                    sync.reason?.let { close(it) }
+                    return@dispatch
+                }
                 val run = trial
                 if (run != null && channels.any { it === c }) {
                     run.receive(c.uuid,bytes,SystemClock.elapsedRealtime())

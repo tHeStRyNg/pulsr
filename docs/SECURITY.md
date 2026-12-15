@@ -25,3 +25,7 @@ Previously saved journal and profile preferences remain private and are ignored.
 ## 0.8.3 foreground screenshot option
 
 Android [FLAG_SECURE](https://developer.android.com/security/fraud-prevention/activities) is set at launch. The Device privacy switch temporarily removes it, including for screen recording and casting. Consent is memory-only and resets on activity pause. System or work-profile restrictions can still prevent capture. Screenshots are outside app storage and may be backed up by the phone's photo provider. Crop identifiers and keep screenshots private.
+
+## 0.9.0 SYNC-09 private source frames
+
+The one-time manually authorized 96 → 22 test uses a new persisted reservation independent of the already-consumed 0.8 trial. Received CRC-valid historical frames (if any) are capped at 64 KiB and saved separately in no-backup app storage; no extra encryption is applied. The human-readable diagnostic report exports only counts, response outcomes, status and frame layout identifiers. Do not send the private archive, keys, databases, bluetooth MAC, signing key or passwords through GitHub or public logs. Neither the test nor the debug app guarantees nondestructive on-device history cursors. No acknowledgments or automatic import.

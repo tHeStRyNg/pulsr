@@ -62,3 +62,9 @@ Timing is a separate hypothesis. The [NOOP Android client](https://github.com/ry
 ## Metric mapping
 
 See [WHOOP 5 metric evidence](WHOOP5_METRICS.md) for field offsets, confidence, calculations and validation priorities after 8.0.6.
+
+## 0.9.0 SYNC-09: newly authorized, bounded experiment
+
+The owner authorized one separate device attempt using 96 then 22, with no historical result ACK, trim, clock, mode-exit, reset or retry. Community implementations disagree on whether 96 is needed for WHOOP 5.0 history; it is **not verified on firmware 50.44.1.0**. The command 96 payload is one zero byte, using the same format-1 framed envelope as 22, and the app queues 22 no earlier than 500 ms after successful GATT write callback for 96. A confirmed GATT write is **not** proof of firmware acceptance; log distinct WHOOP command-response outcomes. The 30-second cap includes CCCD configuration and can be reached before transfer. A successful history START / type-47 frame is the milestone, not a full drain. At first END stop and disconnect without ACK. A remote firmware may retain sync mode despite GATT disconnect; no 97 is sent under this permission. Preserve private source frames in a new bounded, no-backup archive; original 0.8 trial archive and flags are untouched. Record failures and unknown layout without repeating.
+
+Supporting evidence: https://github.com/Sophonbot0/whoop-vault (author reports 96 then 22) and https://github.com/wwsqhf/Whoop/blob/main/docs/PROTOCOL.md (independent implementation reports 22 alone). Hardware results are not transferable between firmware versions.
