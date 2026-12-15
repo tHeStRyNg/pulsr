@@ -110,3 +110,7 @@ Install the locally signed build over local 8.0.6. Check Device version, history
 ## 0.8.8 · #52
 
 Follow [BLE channel checks](BLE_CHANNELS.md). Verify the HR counts grow, no unsupported measurements appear, preview matches the snapshot, disconnect preserves a previous summary and clearing removes it. Confirm unknown encryption on platforms without the status API. No additional hardware requests.
+
+## 0.8.9 passive CCCD visibility
+
+Verify on the owner's OnePlus Nord CE5 (reported Android 16/16.05) without changing device configuration. Record two minutes of live standard HR and inspect Device → BLE channel monitor. The report should show a confirmed 2A37 enable and show 0004/0005/0007 as not requested on that link. It must not infer notification state from 2902 presence. An optional already-authorized range check should show 0003 enabled and, after successful cleanup, disabled. Do not repeat the already-consumed one-shot historical transfer. Confirm version code 18, diagnostic report v4, and retention of existing phone data. If the install signature differs, stop instead of uninstalling. Only redacted reports are appropriate for engineering review.

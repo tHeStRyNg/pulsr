@@ -196,6 +196,8 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
                         link.writeDescriptor(descriptor)
                     }
             }.getOrDefault(false)
+            stats.notificationRequest(channel.uuid,true,ok)
+            linkSummary = stats.summary()
             if (!ok) close("Notification setup failed")
             return
         }
@@ -244,7 +246,10 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
     }
 
     private fun allowProbe(g: BluetoothGatt) {
-        probePort = ProbeTransport.from(g,g.getService(whoop))
+        probePort = ProbeTransport.from(g,g.getService(whoop)) { enable, queued ->
+            stats.notificationRequest(responseId,enable,queued)
+            linkSummary = stats.summary()
+        }
     }
 
     private val timeout = Runnable { retry("Bluetooth request timed out") }
@@ -419,6 +424,8 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
                 descriptor.value = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
                 link.writeDescriptor(descriptor)
             }
+            stats.notificationRequest(c.uuid,true,queued)
+            linkSummary = stats.summary()
             if (queued) {
                 arm()
                 return

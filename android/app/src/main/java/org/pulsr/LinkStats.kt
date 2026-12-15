@@ -5,9 +5,44 @@ import java.util.UUID
 // Per-link accounting. Only aggregate metadata is included in the report.
 internal class LinkStats {
     private val monitor = ChannelMonitor()
+    // Only operations initiated by EPOCH on this specific GATT link can be confirmed.
+    private class SubscriptionState {
+        var confirmed: Boolean? = null
+        var pending: Boolean? = null
+        var issue: String? = null
+        fun label(): String = when {
+            pending != null -> "${if (pending == true) "enable" else "disable"} queued · awaiting GATT callback"
+            issue != null -> issue!! + when (confirmed) {
+                true -> " · previous enabled confirmation"
+                false -> " · previous disabled confirmation"
+                null -> ""
+            }
+            confirmed == true -> "enabled confirmed"
+            confirmed == false -> "disabled confirmed"
+            else -> "not requested by EPOCH"
+        }
+    }
+    private val subscriptions = listOf("2A37","0003","0004","0005","0007")
+        .associateWith { SubscriptionState() }
     fun security(value: String) = monitor.security(value)
     fun callback(id: UUID, descriptor: Boolean, status: Int, at: Long) {
-        monitor.callback(keys[id] ?: return,descriptor,status,at)
+        val key = keys[id] ?: return
+        monitor.callback(key,descriptor,status,at)
+        if (descriptor) subscriptions[key]?.let { state ->
+            val expected = state.pending
+            if (expected == null) state.issue = "unmatched CCCD callback · GATT $status"
+            else if (status == 0) {
+                state.confirmed = expected
+                state.issue = null
+            } else state.issue = "${if (expected) "enable" else "disable"} failed · GATT $status"
+            state.pending = null
+        }
+    }
+
+    fun notificationRequest(id: UUID, enable: Boolean, queued: Boolean) {
+        val state = subscriptions[keys[id]] ?: return
+        state.pending = if (queued) enable else null
+        state.issue = if (queued) null else "${if (enable) "enable" else "disable"} not queued by Android"
     }
     fun read(label: String, size: Int, status: Int, at: Long) = monitor.read(label,size,status,at)
     fun notification(id: UUID, bytes: ByteArray, at: Long) {
@@ -59,6 +94,9 @@ internal class LinkStats {
         traffic.forEach { (key,v) ->
             appendLine("$key · ${properties[key] ?: "not observed"} · ${v.count} / ${v.bytes} / ${v.largest} · ${v.first ?: "—"}")
         }
+        appendLine("CCCD state · only EPOCH-initiated operations on this connection")
+        subscriptions.forEach { (key,state) -> appendLine("$key · ${state.label()}") }
+        appendLine("A present CCCD is not an enabled subscription. Zero notifications do not prove absent records.")
         appendLine("Only traffic delivered to EPOCH. Zero does not imply an empty bracelet.")
         if (traffic.none { (key,v) -> key != "2A37" && v.count > 0 })
             appendLine("No vendor notifications received on this link.")
