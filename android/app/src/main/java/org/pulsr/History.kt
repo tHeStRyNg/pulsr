@@ -50,14 +50,23 @@ internal class CaptureDb(context: Context, name: String = "capture.db") : SQLite
         val window = sleepWindow(rows) ?: return AutoNight(null,rows.size,null)
         val valid = window.minutes.mapTo(hashSetOf()) { it.minute }
         val spreads = mutableListOf<Int>()
+        val rms = mutableListOf<Double>()
+        val complete = valid.map { it/5 }.distinct().filter { block ->
+            (0..4).all { block*5+it in valid }
+        }.toSet()
         val beats = mutableListOf<Double>()
         var block = -1L
         var first = 0L
         var previous = 0L
         var gap = false
+        var firstPacketMs = 0.0
+        var totalMs = 0.0
+        var timingMismatch = false
         fun finish() {
-            if (!gap && previous-first >= 285000 && (0..4).all { block*5+it in valid })
-                rrSpread(beats)?.let { spreads.add(it) }
+            if (gap || previous-first < 285000 || block !in complete) return
+            val spread = rrSpread(beats) ?: return
+            spreads.add(spread)
+            if (!timingMismatch) rmssd(beats)?.let { rms.add(it) }
         }
         readableDatabase.rawQuery("""
             SELECT received,rr_ms FROM samples WHERE received >= ? AND received < ? AND session=?
@@ -71,14 +80,24 @@ internal class CaptureDb(context: Context, name: String = "capture.db") : SQLite
                     block = t/300000
                     first = t
                     beats.clear()
+                    totalMs = 0.0
+                    timingMismatch = false
                     gap = false
                 } else if (t-previous > 5000) gap = true
                 previous = t
-                for (token in c.getString(1).split(',')) beats.add(token.toDoubleOrNull() ?: Double.NaN)
+                for (token in c.getString(1).split(',')) {
+                    val beat = token.toDoubleOrNull() ?: Double.NaN
+                    beats.add(beat)
+                    totalMs += beat
+                }
+                if (first == t) firstPacketMs = totalMs
+                // Reject sustained timing drift compatible with missing or duplicate beats.
+                if (kotlin.math.abs(totalMs-firstPacketMs-(t-first)) > 2000) timingMismatch = true
             }
             finish()
         }
-        return AutoNight(window,rows.size,if (spreads.size >= 3) spreads.sorted()[spreads.size/2] else null)
+        return AutoNight(window,rows.size,if (spreads.size >= 3) spreads.sorted()[spreads.size/2] else null,
+            OvernightHrv(complete.size,rms))
     }
 
     fun prune(now: Long) {

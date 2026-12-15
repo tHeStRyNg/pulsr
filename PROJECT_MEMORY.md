@@ -62,3 +62,13 @@ One automatic sleep detection confirmed by owner. No exported boundaries, stages
 ## 0.8.3 capture option
 
 Device → Privacy → Allow screenshots. FLAG_SECURE resets on pause. Never request the unredacted Device screen. No BLE change.
+
+## Sleep boundary verification · 2026-12-15
+
+Owner confirmed both inferred onset and wake time matched recollection on one reviewed night. #11 remains closed. #38 remains open for other nights and false positives. No conclusion about excluded minutes or sleep stages.
+
+## 0.8.4 · Rolling sleep debt
+
+Owner clarified cumulative lost sleep across a week. Use the fixed 465-minute base and seven local wake dates. Extra sleep reduces existing debt only. Prior need adjustments and beat interval quality remain separate. See docs/DATA_MODEL.md and #41.
+
+0.8.4 adds experimental median five-minute sleep RMSSD (#27). Uses existing stored RR, independent of sleep debt and recovery. No BLE changes.

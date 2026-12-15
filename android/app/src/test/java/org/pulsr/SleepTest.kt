@@ -24,6 +24,14 @@ class SleepTest {
         assertEquals(56,detected.rest)
     }
 
+    @Test fun successiveDifferencesAndEvenMedian() {
+        assertNull(rmssd(listOf(810.0)))
+        assertNull(rmssd(listOf(810.0,Double.NaN)))
+        assertEquals(kotlin.math.sqrt(2500.0),rmssd(listOf(800.0,810.0,880.0))!!,.00001)
+        assertNull(OvernightHrv(3,emptyList()).median)
+        assertEquals(25.0,OvernightHrv(5,listOf(40.0,10.0,20.0,30.0)).median!!,.001)
+    }
+
     @Test fun intervalsAndBaselinesAreSeparate() {
         val rr = List(300) { if (it%2==0) 950.0 else 1050.0 }
         assertEquals(50,rrSpread(rr))

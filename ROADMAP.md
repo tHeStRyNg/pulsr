@@ -67,3 +67,7 @@ IMPLEMENTED · Current-link GATT inventory and counters, optional MTU check. HAR
 - HARDWARE_VALIDATED · #11 closed for one owner-confirmed automatic sleep detection. Broader accuracy and morning review remain open in #38.
 
 - 0.8.3 · #38 · IMPLEMENTED temporary screenshot controls. HARDWARE_VALIDATION_REQUIRED on the owner phone.
+
+- 0.8.4 · #41 · IMPLEMENTED rolling debt display. Verify nightly changes and partial coverage on the phone.
+
+- #27 Overnight RMSSD display IMPLEMENTED · HARDWARE_VALIDATION_REQUIRED for coverage and agreement on phone.

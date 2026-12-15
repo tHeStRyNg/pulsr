@@ -35,6 +35,7 @@ private val coral = Color(0xFFFF786E)
 private val amber = Color(0xFFF5C448)
 private val tabs = listOf("Home", "Health", "Sleep", "Device")
 private fun Double?.percent() = this?.let { "${it.roundToInt()}%" } ?: "—"
+private fun Double?.millis() = this?.let { "%.1f ms".format(it) } ?: "—"
 private fun Double?.one() = this?.let { "%.1f".format(it) } ?: "—"
 private fun Int?.time() = this?.let { "${it/60}h ${it%60}m" } ?: "—"
 
@@ -210,6 +211,7 @@ internal fun Epoch(radio: Radio, capture: Boolean, setCapture: (Boolean) -> Unit
     val log = if (demo) sampleLog else nights.mapNotNull { (day,data) ->
         data.night()?.let { day to it }
     }.toMap()
+    val debt = remember(today,log) { sleepDebt(today,log) }
     val score = morning(today, log)
     val entry = log[today]
     val live by radio.latest.collectAsStateWithLifecycle()
@@ -279,6 +281,7 @@ internal fun Epoch(radio: Radio, capture: Boolean, setCapture: (Boolean) -> Unit
                             Panel {
                                 Caption("Overnight   /   Experimental")
                                 Line("Estimated sleep",entry?.asleepMinutes.time())
+                                Line("Sleep debt · ${debt.observed}/7 nights",debt.balance.time())
                                 Line("Sleeping pulse",entry?.resting?.let { "$it bpm" } ?: "—")
                                 Text(if (demo) "Synthetic example" else nightStatus(nights[today]),
                                     style=MaterialTheme.typography.bodySmall)
@@ -296,6 +299,7 @@ internal fun Epoch(radio: Radio, capture: Boolean, setCapture: (Boolean) -> Unit
                                 Line("Heart rate", if (demo) "Example only" else live?.let { "${it.reading.bpm} bpm" } ?: "—")
                                 Line("Latest RR", if (demo) "—" else live?.reading?.rrMs?.lastOrNull()?.let { "${it.roundToInt()} ms" } ?: "—")
                                 Line("Sleeping pulse",entry?.resting?.let { "$it bpm" } ?: "—")
+                                if (!demo) Line("Sleep HRV · RMSSD",nights[today]?.hrv?.median.millis())
                                 Line(if (demo) "SDNN" else "5 min RR spread", (entry?.rrSpread ?: entry?.sdnn)?.let { "$it ms" } ?: "—")
                                 Line("Estimated sleep", entry?.asleepMinutes.time())
                                 Text("No verified strap data for SpO₂, blood pressure or sleep stages.",style=MaterialTheme.typography.bodySmall)
@@ -318,7 +322,7 @@ internal fun Epoch(radio: Radio, capture: Boolean, setCapture: (Boolean) -> Unit
                             }
                             if (!demo) HistoryPanel(app, today)
                         }
-                        2 -> SleepScreen(today,log,if (demo) null else nights[today],demo)
+                        2 -> SleepScreen(today,log,debt,if (demo) null else nights[today],demo)
                     }
                     Text("Device → Stop recording ends collection. Saved data stays on this phone.",
                         style = MaterialTheme.typography.bodySmall)
@@ -358,7 +362,52 @@ private fun nightStatus(data: AutoNight?) = when {
 }
 
 @Composable
-private fun SleepScreen(today: LocalDate, log: Map<LocalDate,Night>, data: AutoNight?, demo: Boolean) {
+private fun DebtPanel(debt: SleepDebt) {
+    Panel {
+        Caption("Sleep debt   /   Rolling week")
+        Text(debt.balance.time(),fontSize=34.sp,fontWeight=FontWeight.Black)
+        Text(if (debt.observed == 0) "Waiting for a recorded night."
+            else "${debt.observed} of 7 nights recorded" + if (debt.observed < 7) " · Partial estimate" else "")
+        if (debt.observed > 0) {
+            val peak = maxOf(60,debt.days.maxOf { it.balance ?: 0 })
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                for (point in debt.days) {
+                    Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally) {
+                        Box(Modifier.fillMaxWidth().height(92.dp).clip(RoundedCornerShape(6.dp))
+                            .background(MaterialTheme.colorScheme.onSurface.copy(alpha=.06f)),
+                            contentAlignment=Alignment.BottomCenter) {
+                            when (val value = point.balance) {
+                                null -> Text("—",modifier=Modifier.align(Alignment.Center))
+                                0 -> Text("0",style=MaterialTheme.typography.labelSmall)
+                                else -> Box(Modifier.fillMaxWidth().fillMaxHeight(value.toFloat()/peak)
+                                    .background(Brush.verticalGradient(listOf(amber,coral))))
+                            }
+                        }
+                        Text(point.day.format(DateTimeFormatter.ofPattern("EE")).take(2),fontSize=12.sp)
+                    }
+                }
+            }
+            Line("Total shortfall",debt.shortfall.time())
+            Line("Paid back",debt.repaid.time())
+            var expanded by remember { mutableStateOf(false) }
+            TextButton(onClick={ expanded = !expanded }) { Text(if (expanded) "Hide nightly changes" else "Show nightly changes") }
+            if (expanded) debt.days.forEach { point ->
+                val change = point.change
+                Line(point.day.format(DateTimeFormatter.ofPattern("EEE, MMM d")),when {
+                    change == null -> "—"
+                    change > 0 -> "+${change.time()}"
+                    change < 0 -> "−${(-change).time()}"
+                    else -> "No change"
+                })
+            }
+        }
+        Text("Each night below ${BASE_SLEEP_MINUTES.time()} adds to the balance. Extra sleep pays down earlier debt. Missing nights are skipped. The oldest night drops out each day.",
+            style=MaterialTheme.typography.bodySmall)
+    }
+}
+
+@Composable
+private fun SleepScreen(today: LocalDate, log: Map<LocalDate,Night>, debt: SleepDebt, data: AutoNight?, demo: Boolean) {
     val current = log[today]
     val window = data?.window
     val clock = DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.systemDefault())
@@ -389,6 +438,17 @@ private fun SleepScreen(today: LocalDate, log: Map<LocalDate,Night>, data: AutoN
             Text("Inferred from recorded pulse. Quiet rest can look like sleep. Gaps stay blank. No stage detection or offline backfill.",style=MaterialTheme.typography.bodySmall)
         }
     }
+    if (!demo) Panel {
+        Caption("Sleep HRV   /   RMSSD")
+        Text(data?.hrv?.median.millis(),fontSize=30.sp,fontWeight=FontWeight.Black)
+        val hrv = data?.hrv
+        if (hrv != null) {
+            Line("5 min windows passed","${hrv.blocks.size} / ${hrv.eligible}")
+            Text(hrv.description)
+        }
+        Text("Experimental beat-to-beat estimate. Recovery uses a separate RR spread baseline.",style=MaterialTheme.typography.bodySmall)
+    }
+    DebtPanel(debt)
     Panel {
         Caption("Sleep duration   /   7 nights")
         for (offset in 0L..6L) {
