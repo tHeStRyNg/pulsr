@@ -91,10 +91,14 @@ Keep the current installation and update with the same signing key. The history 
 
 Use the synthetic demo or a screen without private information. Confirm capture is protected at launch. In Device → Privacy enable Allow screenshots. Switch tabs and test a normal Android screenshot. Turn off the switch and verify protection. Enable it again, leave EPOCH HEALTH and return. Confirm the switch is off and screenshots are blocked again. No BLE commands or fresh device trial required.
 
-## 0.8.4 sleep debt
+## 8.0.6 sleep debt
 
-Check Home and Sleep agree for the same local wake date. Open Show nightly changes. Missing days show a dash. Synthetic demo data stays separate. With five consecutive 6h 45m nights the running balance increases by one hour each night. An 8h 45m sixth night reduces it to four hours. Verify the oldest date rolls off, no advance credit accumulates and blank weeks do not show zero. No additional hardware trial needed.
+Check Home and Sleep agree for the same local wake date. Open Show nightly changes. Missing days show a dash. Synthetic demo data stays separate. With five consecutive 6h 45m nights the running balance increases by one hour each night. An 8h 45m sixth night reduces it to four hours. Verify columns run Monday through Sunday, future days stay blank, the balance resets Monday, no advance credit accumulates and blank weeks do not show zero. No additional hardware trial needed.
 
 Check Sleep and Health after recording overnight. Compare RMSSD in ms across both screens. Verify Sleep shows passing versus eligible blocks, a limited sample warning for one or two and a dash for zero. Check with demo off.
 
 8.0.5 · Open Health → WHOOP steps outside demo. Without a recent usable archive expect seven dashes and Unavailable. No phone permission prompt. Future validation requires independent time-aligned bracelet records during rest, counted walks and stationary arm movements. Do not repeat a spent history trial.
+
+8.0.6 · #45 · Drag across all three Home chart ranges. Check that time and BPM move together. At midnight check the local date changes. Missing bins should show time without BPM. Verify that Resume follows new data.
+
+8.0.6 · #46 · On Sleep, select a recorded minute and zoom to 1h and 5m. Check the selected local minute stays fixed. Drag through a gap and verify no BPM appears. Move the slider to both ends. Awake, REM, Light and Deep must remain empty even during inferred sleep.

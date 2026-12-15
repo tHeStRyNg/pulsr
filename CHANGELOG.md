@@ -1,5 +1,11 @@
 # Android changelog
 
+## 8.0.6-dev · Sleep and heart rate charts
+
+- Add an interactive Sleep timeline with an inferred sleep band and empty stage lanes.
+- Show local time and date beside selected BPM, with separate live reading and Resume button.
+- Show sleep debt Monday through Sunday. Exclude future nights from coverage and start a new balance each Monday.
+
 ## 8.0.5-dev · Wrist motion research
 
 - Add a seven-day chart of experimental historical counter changes to Health. No new device commands. Show full version beside date.

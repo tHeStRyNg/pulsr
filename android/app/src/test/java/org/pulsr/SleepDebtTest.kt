@@ -16,7 +16,15 @@ class SleepDebtTest {
         assertEquals(300,result.shortfall)
         assertEquals(180,result.repaid)
         assertEquals(120,result.balance)
-        assertEquals(60,sleepDebt(monday.plusDays(7),nights).balance)
+        assertNull(sleepDebt(monday.plusDays(7),nights).balance)
+    }
+
+    @Test fun mondayExcludesSundayAndFutureNights() {
+        val nights = (-1L..6L).associate { monday.plusDays(it) to night(405) }
+        val week = sleepDebt(monday,nights)
+        assertEquals(1,week.observed)
+        assertEquals(60,week.balance)
+        assertTrue(week.days.drop(1).all { it.balance == null && it.change == null })
     }
 
     @Test fun noAdvanceCreditOrNegativeDebt() {
@@ -27,10 +35,12 @@ class SleepDebtTest {
         assertEquals(60,result.repaid)
     }
 
-    @Test fun missingDataAndRollingCalendar() {
+    @Test fun missingDataAndCalendarWeek() {
         assertNull(sleepDebt(monday, emptyMap()).balance)
         val nights = mapOf(monday to night(388),monday.minusDays(7) to night(300))
         val result = sleepDebt(monday.plusDays(1),nights)
+        assertEquals(2,result.elapsed)
+        assertEquals((0L..6L).map { monday.plusDays(it) },result.days.map { it.day })
         assertEquals(1,result.observed)
         assertEquals(77,result.balance)
         assertNull(result.days.last().balance)

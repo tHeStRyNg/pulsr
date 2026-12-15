@@ -30,6 +30,9 @@ internal data class PulseWindow(val start: Long, val step: Int, val bins: List<B
     val average = if (count == 0) null else (active.sumOf { it.mean.toDouble()*it.seconds } / count).roundToInt()
     val min = active.minOfOrNull { it.low }?.roundToInt()
     val max = active.maxOfOrNull { it.high }?.roundToInt()
+    fun selectionTime(i: Int, zone: ZoneId = ZoneId.systemDefault()) =
+        Instant.ofEpochSecond(start + i.toLong()*step).atZone(zone)
+            .format(DateTimeFormatter.ofPattern("HH:mm:ss"))
     fun time(i: Int): String = Instant.ofEpochSecond(start + i.toLong()*step)
         .atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern(if (step == 1) "HH:mm:ss" else "HH:mm"))
 }
@@ -80,14 +83,22 @@ internal fun PulseChart(history: History, demo: Boolean, live: Int?, connect: ()
             Text(current?.toString() ?: "—",fontSize=39.sp,fontWeight=FontWeight.Black,color=Color.White)
             Text("  BPM",color=rose,fontSize=13.sp,fontWeight=FontWeight.Bold)
             Spacer(Modifier.weight(1f))
-            val label = when {
-                index >= 0 && w != null -> w.time(index) + "  ·  Resume"
-                demo -> "SYNTHETIC"
-                live != null -> "●  LIVE"
-                w != null && w.count > 0 -> "LAST  " + w.time(w.bins.indexOfLast { it != null })
-                else -> "PHONE HISTORY"
+            if (index >= 0 && w != null) {
+                Column(horizontalAlignment=Alignment.End) {
+                    Text(w.selectionTime(index),fontSize=25.sp,fontWeight=FontWeight.Bold,color=frost)
+                    val date = Instant.ofEpochSecond(w.start + index.toLong()*step)
+                        .atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("EEE, MMM d"))
+                    Text(date,color=slate,fontSize=12.sp)
+                }
+            } else {
+                val label = when {
+                    demo -> "SYNTHETIC"
+                    live != null -> "●  LIVE"
+                    w != null && w.count > 0 -> "LAST  " + w.time(w.bins.indexOfLast { it != null })
+                    else -> "PHONE HISTORY"
+                }
+                Text(label,color=frost,fontSize=12.sp)
             }
-            Text(label,Modifier.clickable(enabled=index>=0) { index = -1 },color=frost,fontSize=12.sp)
         }
         if (w == null) LinearProgressIndicator(Modifier.fillMaxWidth())
         else if (w.count == 0) {
@@ -138,10 +149,23 @@ internal fun PulseChart(history: History, demo: Boolean, live: Int?, connect: ()
                     Text("$label  $value",color=frost,fontWeight=FontWeight.Bold,fontSize=13.sp)
                 }
             }
-            Text(if (index < 0) "Drag to inspect  ·  ${step}s bins  ·  ${w.count}s recorded"
-                else if (picked == null) "No reading here"
-                else "${picked.seconds}s recorded  ·  ${picked.rr}s with RR  ·  ${picked.low.roundToInt()}–${picked.high.roundToInt()} bpm",
-                fontSize=12.sp,color=slate)
+            if (index < 0) {
+                Text("Drag to inspect  ·  ${step}s bins  ·  ${w.count}s recorded",fontSize=12.sp,color=slate)
+            } else {
+                Row(verticalAlignment=Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        val label = when {
+                            picked == null -> "No reading here"
+                            step == 1 -> "Selected second"
+                            else -> "${step}s average from shown time"
+                        }
+                        Text(label,color=frost,fontSize=13.sp)
+                        if (picked != null) Text("${picked.seconds}s recorded  ·  ${picked.rr}s with RR  ·  ${picked.low.roundToInt()}–${picked.high.roundToInt()} bpm",fontSize=12.sp,color=slate)
+                        if (!demo && live != null) Text("Live · $live BPM",color=rose,fontSize=13.sp)
+                    }
+                    TextButton(onClick={ index = -1 }) { Text("Resume",color=frost) }
+                }
+            }
         }
     }
 }

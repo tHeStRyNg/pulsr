@@ -48,11 +48,11 @@ Calculate sample deviation of received RR intervals in non-overlapping five-minu
 
 Sleeping pulse is the median of qualifying minute means. Day strain uses this pulse as a resting proxy with fixed Pulsr default reference maximum 187 and coefficients 0.64 and 1.92. These parameters do not measure or infer personal demographics. Daily live HR sessions still assume one wearer. The stress proxy uses the same reference. Synthetic data is isolated. The preview never merges trial archive records into live samples.
 
-## 0.8.4 rolling sleep debt
+## 8.0.6 weekly sleep debt
 
 The [NHLBI description of accumulated sleep loss](https://www.nhlbi.nih.gov/health/sleep-deprivation/how-much-sleep) motivates the metric. [WHOOP Sleep](https://support.whoop.com/s/article/WHOOP-Sleep?language=en_US) describes a dynamic sleep need including strain, naps and debt. EPOCH implements a separate, transparent seven-night balance requested by the owner. It does not reproduce a proprietary formula.
 
-Recompute from zero over today and six previous local wake dates in chronological order. For each observed night add 465 minutes minus inferred sleep minutes, flooring the running balance at zero. Longer nights can reduce earlier shortfalls without accumulating advance credit. Missing dates are skipped and shown as gaps. With no estimates the balance is unknown. Show coverage when partially observed. When a wake date expires its effect drops out of the window. That is different from a repayment.
+Start fresh every Monday and accumulate through Sunday by local wake date. Future dates stay blank and do not count toward coverage. For each observed night add 465 minutes minus inferred sleep minutes, flooring the running balance at zero. Longer nights can reduce earlier shortfalls without accumulating advance credit. Missing dates are skipped and shown as gaps. With no estimates the balance is unknown. Show coverage when partially observed.
 
 Use the Pulsr base goal of 7h 45m, never the adjusted sleep need, to avoid counting prior debt twice. The existing prior-three-night need adjustment and scores remain unchanged. The arithmetic credit is a display convention, not a claim that additional sleep reverses fatigue minute for minute. RR availability does not determine duration. No new BLE commands or additional stored personal data.
 
