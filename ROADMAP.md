@@ -84,3 +84,5 @@ IMPLEMENTED · Current-link GATT inventory and counters, optional MTU check. HAR
 
 - #50 · IMPLEMENTED overnight breathing display and pulse summaries. HARDWARE_VALIDATION_REQUIRED.
 - #48 · IMPLEMENTED private archive signal preview. BLOCKED on real records for validation.
+
+- #52 · IMPLEMENTED passive channel monitor. HARDWARE_VALIDATION_REQUIRED for callback timing, report and platform encryption status.

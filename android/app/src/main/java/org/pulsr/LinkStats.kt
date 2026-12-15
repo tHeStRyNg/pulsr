@@ -2,8 +2,19 @@ package org.pulsr
 
 import java.util.UUID
 
-// Store sizes and relative timings only. No raw buffers, addresses or unknown UUIDs.
+// Per-link accounting. Only aggregate metadata is included in the report.
 internal class LinkStats {
+    private val monitor = ChannelMonitor()
+    fun security(value: String) = monitor.security(value)
+    fun callback(id: UUID, descriptor: Boolean, status: Int, at: Long) {
+        monitor.callback(keys[id] ?: return,descriptor,status,at)
+    }
+    fun read(label: String, size: Int, status: Int, at: Long) = monitor.read(label,size,status,at)
+    fun notification(id: UUID, bytes: ByteArray, at: Long) {
+        val key = keys[id] ?: return
+        received(id,bytes.size,at)
+        monitor.notification(key,bytes,at)
+    }
     private class Traffic {
         var count = 0L
         var bytes = 0L
@@ -20,7 +31,7 @@ internal class LinkStats {
     private var mtu: Int? = null
     private var result = "not requested"
 
-    fun connected(at: Long) { start = at }
+    fun connected(at: Long) { start = at; monitor.connected(at) }
     fun discovered(id: UUID, flags: Int, descriptor: Boolean) {
         val key = keys[id] ?: return
         properties[key] = listOf(2 to "read",4 to "write-no-response",8 to "write",
@@ -48,6 +59,9 @@ internal class LinkStats {
         traffic.forEach { (key,v) ->
             appendLine("$key · ${properties[key] ?: "not observed"} · ${v.count} / ${v.bytes} / ${v.largest} · ${v.first ?: "—"}")
         }
-        append("Counts only for notifications delivered to EPOCH on this link.")
+        appendLine("Only traffic delivered to EPOCH. Zero does not imply an empty bracelet.")
+        if (traffic.none { (key,v) -> key != "2A37" && v.count > 0 })
+            appendLine("No vendor notifications received on this link.")
+        append(monitor.report())
     }
 }

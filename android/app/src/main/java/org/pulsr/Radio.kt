@@ -66,6 +66,14 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
     private var stats = LinkStats()
     internal var linkSummary by mutableStateOf("")
         private set
+    internal var lastLink by mutableStateOf("")
+        private set
+    internal fun clearLastLink() { lastLink = "" }
+    internal fun refreshSecurity() {
+        val link = gatt ?: return
+        stats.security(linkSecurity(link.device))
+        linkSummary = stats.summary()
+    }
     internal var sizePending by mutableStateOf(false)
         private set
     internal var sizeAttempted by mutableStateOf(false)
@@ -265,6 +273,7 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
         main.removeCallbacksAndMessages(null)
         probe?.disconnect()
         probe = null
+        if (linkSummary.isNotBlank()) lastLink = stats.summary().replaceFirst("Current link","Previous link")
         stats = LinkStats()
         linkSummary = ""
         sizePending = false
@@ -337,6 +346,7 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
 
     fun connect(candidate: Candidate, onStop: () -> Unit) {
         close("Connecting…")
+        clearLastLink()
         stopped = onStop
         if (candidate.device != previousDevice) forgetRange()
         recovery.reset()
@@ -441,6 +451,7 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
 
         override fun onServicesDiscovered(g: BluetoothGatt, code: Int) = dispatch(g) {
             if (code != 0) return@dispatch retry("Discovery failed · GATT $code")
+            stats.security(linkSecurity(g.device))
             g.services.filter { it.uuid == whoop || it.uuid == sig("180d") }.forEach { service ->
                 service.characteristics.forEach { c ->
                     stats.discovered(c.uuid,c.properties,c.getDescriptor(sig("2902")) != null)
@@ -482,6 +493,8 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
                                code: Int, bytes: ByteArray?) {
             dispatch(g) {
                 val label = labels[c.uuid] ?: return@dispatch
+                stats.read(label,bytes?.size ?: 0,code,SystemClock.elapsedRealtime())
+                linkSummary = stats.summary()
                 info[label] = when {
                     code != 0 -> "Unavailable · $code"
                     bytes == null || bytes.isEmpty() -> "Unavailable"
@@ -496,6 +509,8 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
 
         override fun onDescriptorWrite(g: BluetoothGatt, d: BluetoothGattDescriptor, code: Int) =
             dispatch(g) {
+                stats.callback(d.characteristic.uuid,true,code,SystemClock.elapsedRealtime())
+                if (trial == null) linkSummary = stats.summary()
                 if (trial != null) {
                     if (code != 0 || d.characteristic !== channels.getOrNull(enabling))
                         return@dispatch close("Notification setup error")
@@ -518,6 +533,8 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
         override fun onCharacteristicWrite(g: BluetoothGatt, c: BluetoothGattCharacteristic, code: Int) =
             dispatch(g) {
                 if (c !== probePort?.request) return@dispatch
+                stats.callback(c.uuid,false,code,SystemClock.elapsedRealtime())
+                if (trial == null) linkSummary = stats.summary()
                 if (trial != null) {
                     if (code != 0) close("History write failed")
                 } else probe?.written(code)
@@ -535,7 +552,7 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
             val received = Instant.now()
             val elapsed = SystemClock.elapsedRealtime()
             dispatch(g) {
-                stats.received(c.uuid,bytes.size,elapsed)
+                if (c === hr || c.service?.uuid == whoop) stats.notification(c.uuid,bytes,elapsed)
                 if (trial == null) linkSummary = stats.summary()
                 val run = trial
                 if (run != null && channels.any { it === c }) {
