@@ -11,6 +11,12 @@ jobs:
         working-directory: android
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify offline WHOOP history parser
+        working-directory: .
+        run: python3 -B -m unittest discover -s tools -p 'test_*.py'
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
