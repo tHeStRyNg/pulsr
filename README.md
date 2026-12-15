@@ -1,12 +1,14 @@
 # EPOCH HEALTH for Android · Pulsr fork
 
-**Android 12+ testing preview · 0.8.7-dev**. EPOCH HEALTH connects directly over Bluetooth without a login, subscription check or internet permission. This is an independent wellness app. It has no affiliation with WHOOP.
+**Android 12+ testing preview · 0.8.8-dev**. EPOCH HEALTH connects directly over Bluetooth without a login, subscription check or internet permission. This is an independent wellness app. It has no affiliation with WHOOP.
 
-[Download from GitHub Actions](https://github.com/tHeStRyNg/pulsr/actions/workflows/android-ci.yml?query=branch%3Aandroid%2Fovernight-0.8.7) · [Phone test guide](docs/TESTING.md) · [Hardware evidence](docs/HARDWARE_COMPATIBILITY.md) · [Roadmap](ROADMAP.md)
+[Download from GitHub Actions](https://github.com/tHeStRyNg/pulsr/actions/workflows/android-ci.yml?query=branch%3Aandroid%2Fchannel-monitor-0.8.8) · [Phone test guide](docs/TESTING.md) · [Hardware evidence](docs/HARDWARE_COMPATIBILITY.md) · [Roadmap](ROADMAP.md)
 
 **Updating from 0.5–0.8?** Use an APK signed by the same developer key. CI debug signatures can differ. If Android rejects the update, keep your existing app installed to preserve your local data.
 
-For a fresh install, sign in to GitHub, open a successful EPOCH HEALTH run, download **EPOCH-HEALTH-debug**, extract the ZIP and install **EPOCH-HEALTH.apk**. Disconnect previous apps first. Keep earlier builds installed to preserve their journals. Look for **Device · 0.8.7** in the new app. In EPOCH HEALTH open **Device → Scan nearby**, grant Nearby devices and notification permissions, select your strap and return to **Home**.
+For a fresh install, sign in to GitHub, open a successful EPOCH HEALTH run, download **EPOCH-HEALTH-debug**, extract the ZIP and install **EPOCH-HEALTH.apk**. Disconnect previous apps first. Keep earlier builds installed to preserve their journals. Look for **Device · 0.8.8** in the new app. In EPOCH HEALTH open **Device → Scan nearby**, grant Nearby devices and notification permissions, select your strap and return to **Home**.
+
+**New in 0.8.8** · Device → BLE channel monitor shows delivered traffic, packet types, timing and Android link status. See [channel guide and optional nRF Connect comparison](docs/BLE_CHANNELS.md). No extra BLE commands or subscriptions.
 
 **New in 0.8.7** (Android build 16, follows 8.0.6). Sleep now shows mean and range of sleeping minute pulse and an experimental overnight breathing estimate with seven-night history. Missing or noisy beat intervals leave the estimate blank. See [method and limitations](docs/DATA_MODEL.md#087-overnight-estimates). No new history transfer or verified oxygen readings.
 

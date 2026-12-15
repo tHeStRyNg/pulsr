@@ -84,7 +84,7 @@ internal fun Diagnostics(radio: Radio, scan: () -> Unit, capture: Boolean, setCa
         contentPadding = PaddingValues(vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Text("Device · 0.8.7", style = type.headlineLarge)
+            Text("Device · 0.8.8", style = type.headlineLarge)
             Text(radio.status, style = type.titleMedium)
             observation?.let {
                 Text("${it.reading.bpm} BPM · Received ${it.received}", style = type.bodySmall)
@@ -126,14 +126,22 @@ internal fun Diagnostics(radio: Radio, scan: () -> Unit, capture: Boolean, setCa
             if (selected != null && !radio.trialActive) {
                 if (radio.sizePending) Text("Waiting for Android link size…") else StorageCard(radio)
                 if (radio.linkSummary.isNotBlank()) Panel {
-                    Caption("Bluetooth channels")
+                    Caption("BLE channel monitor")
+                    Text("Passive · This view sends no commands. Listed roles are expected uses, not evidence of a stream.",style=type.bodySmall)
                     Text(radio.linkSummary,style=type.bodySmall)
+                    OutlinedButton(onClick=radio::refreshSecurity) { Text("Refresh Android link status") }
+                    Text("A saved bond does not confirm encryption. Unknown means Android did not report it.",style=type.bodySmall)
                     val currentPort = radio.probePort
                     if (currentPort != null && !radio.sizeAttempted && radio.probeView == null) {
                         Text("Optional. Ask Android for a 247-byte MTU on this connection before Run analysis. No history request. A timeout ends recording.",style=type.bodySmall)
                         OutlinedButton(onClick = { radio.checkSize(currentPort) }) { Text("Check link size") }
                     }
                 }
+            }
+            if (radio.lastLink.isNotBlank() && !radio.trialActive) Panel {
+                Caption("Previous BLE connection")
+                Text(radio.lastLink,style=type.bodySmall)
+                TextButton(onClick=radio::clearLastLink) { Text("Clear previous summary") }
             }
             val port = radio.probePort
             val result = radio.probeView
@@ -164,8 +172,9 @@ internal fun Diagnostics(radio: Radio, scan: () -> Unit, capture: Boolean, setCa
                         TextButton(onClick = { remove = false }) { Text("Cancel") }
                     }
                 }
-                if (selected == null && radio.trialReport != null) DiagnosticExport(radio,app.history)
             }
+            if (selected == null && (radio.trialReport != null || radio.lastLink.isNotBlank()))
+                DiagnosticExport(radio,app.history)
         }
         items(rows, key = { it.device.address }) { row ->
             OutlinedCard(onClick = { app.start(row) }, modifier = Modifier.fillMaxWidth()) {

@@ -1,5 +1,9 @@
 # Android changelog
 
+## 0.8.8-dev · Build 17
+
+- Add passive channel classification, relative timings, Android link security status and previous-link summaries to Device and diagnostic report v3 (#52).
+
 ## 0.8.7-dev · Build 16 following 8.0.6
 
 - Add Sleep pulse summaries and experimental RR breathing with coverage and history (#50).

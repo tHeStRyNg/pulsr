@@ -106,3 +106,7 @@ Check Sleep and Health after recording overnight. Compare RMSSD in ms across bot
 ## 0.8.7 phone check
 
 Install the locally signed build over local 8.0.6. Check Device version, history retention and demo off. On Sleep inspect a detected night. The average of sleeping minute means should be between the displayed extremes. Check Overnight breathing for minutes passed and compare the result with Health. Below the minimum expect a dash, including with pulse alone. Compare any qualifying nights with Show nightly rates. Verify that demo does not show the physical breathing estimate. Try an overnight recording with the phone in range if local data is sparse. This verifies display and coverage only. A separate time-aligned reference is required to test breathing accuracy. No new history trial. Without an existing private sample, expect no temperature or state data.
+
+## 0.8.8 · #52
+
+Follow [BLE channel checks](BLE_CHANNELS.md). Verify the HR counts grow, no unsupported measurements appear, preview matches the snapshot, disconnect preserves a previous summary and clearing removes it. Confirm unknown encryption on platforms without the status API. No additional hardware requests.

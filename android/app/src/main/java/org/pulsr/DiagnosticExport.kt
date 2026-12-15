@@ -42,7 +42,7 @@ internal fun DiagnosticExport(radio: Radio, history: History) {
     Card(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Caption("Diagnostic report")
-            Text("Includes connection statistics, 24-hour phone coverage and any trial counts. Run analysis above to include strap metadata. No personal readings or device IDs.")
+            Text("Includes current and previous channel summaries, 24-hour phone coverage and any trial counts. Run analysis above to include strap metadata. No personal readings or device IDs.")
             OutlinedButton(enabled = !busy && radio.probeView?.running != true, onClick = {
                 notice = ""
                 busy = true
@@ -70,7 +70,7 @@ internal fun DiagnosticExport(radio: Radio, history: History) {
             text = { Text(snapshot, Modifier.verticalScroll(rememberScrollState())) },
             confirmButton = {
                 TextButton(enabled = !busy, onClick = {
-                    runCatching { save.launch("EPOCH-HEALTH-0.8.7.txt") }
+                    runCatching { save.launch("EPOCH-HEALTH-0.8.8.txt") }
                         .onFailure { notice = "File picker unavailable"; report = null }
                 }) { Text("Save report") }
             },
@@ -87,7 +87,7 @@ private fun diagnosticReportBuilder(radio: Radio): (Coverage?) -> String {
     val change = radio.change
     val age = radio.timing.age(android.os.SystemClock.elapsedRealtime())
     val gap = radio.timing.priorGapMs
-    val link = radio.linkSummary.takeIf { it.isNotBlank() }?.let { "\n$it" }.orEmpty()
+    val link = listOf(radio.linkSummary,radio.lastLink).filter { it.isNotBlank() }.joinToString("") { "\n$it" }
     val trial = radio.trialReport?.let { "\nLast trial on this installation\n$it" }.orEmpty()
     return { diagnosticReport(firmware, retries, count, longest, result, change, it, age, gap) + link + trial }
 }

@@ -1,3 +1,9 @@
+# 0.8.8-dev · Passive BLE channel monitor
+
+Local 0.8.8 build 17 passed 64 JVM tests, both assemblies, signature check and lint with three warnings. Same signing certificate as local 0.8.7. Phone acceptance pending.
+
+Branch android/channel-monitor-0.8.8 based on #51. See #52 and docs/BLE_CHANNELS.md for phone checks. Do not repeat the one-time trial. No new BLE requests or subscriptions.
+
 # 0.8.7-dev · Build 16
 
 Local build passed with 61 JVM tests, zero lint errors and three warnings. Both debug APKs assembled. Signing key matches local 8.0.6. No handset run.

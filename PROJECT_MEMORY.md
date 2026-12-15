@@ -82,3 +82,5 @@ Owner clarified cumulative lost sleep across a week. Use the fixed 465-minute ba
 #48 · R18 beat intervals likely use milliseconds. Standard HR uses 1/1024 second. State bits are not stages. See docs/WHOOP5_METRICS.md before extending Historical.kt.
 
 0.8.7 returns to the requested numbering with build 16. #50 uses separate one-minute RR screening. No borrowing RMSSD or score baselines. #48 decodes independent archive candidates only. No new history access.
+
+0.8.8 · #52. Monitor is passive. See docs/BLE_CHANNELS.md. Bond, active link encryption and application authorization are distinct. Keep the prior trial spent.
