@@ -1,12 +1,14 @@
 # EPOCH HEALTH for Android · Pulsr fork
 
-**Android 12+ testing preview · 0.8.4-dev**. EPOCH HEALTH connects directly over Bluetooth without a login, subscription check or internet permission. This is an independent wellness app. It has no affiliation with WHOOP.
+**Android 12+ testing preview · 8.0.5-dev**. EPOCH HEALTH connects directly over Bluetooth without a login, subscription check or internet permission. This is an independent wellness app. It has no affiliation with WHOOP.
 
-[Download from GitHub Actions](https://github.com/tHeStRyNg/pulsr/actions/workflows/android-ci.yml?query=branch%3Aandroid%2Fsleep-debt-0.8.4) · [Phone test guide](docs/TESTING.md) · [Hardware evidence](docs/HARDWARE_COMPATIBILITY.md) · [Roadmap](ROADMAP.md)
+[Download from GitHub Actions](https://github.com/tHeStRyNg/pulsr/actions/workflows/android-ci.yml?query=branch%3Aandroid%2Fwrist-motion-8.0.5) · [Phone test guide](docs/TESTING.md) · [Hardware evidence](docs/HARDWARE_COMPATIBILITY.md) · [Roadmap](ROADMAP.md)
 
 **Updating from 0.5–0.8?** Use an APK signed by the same developer key. CI debug signatures can differ. If Android rejects the update, keep your existing app installed to preserve your local data.
 
-For a fresh install, sign in to GitHub, open a successful EPOCH HEALTH run, download **EPOCH-HEALTH-debug**, extract the ZIP and install **EPOCH-HEALTH.apk**. Disconnect previous apps first. Keep earlier builds installed to preserve their journals. Look for **Device · 0.8.4** in the new app. In EPOCH HEALTH open **Device → Scan nearby**, grant Nearby devices and notification permissions, select your strap and return to **Home**.
+For a fresh install, sign in to GitHub, open a successful EPOCH HEALTH run, download **EPOCH-HEALTH-debug**, extract the ZIP and install **EPOCH-HEALTH.apk**. Disconnect previous apps first. Keep earlier builds installed to preserve their journals. Look for **Device · 8.0.5** in the new app. In EPOCH HEALTH open **Device → Scan nearby**, grant Nearby devices and notification permissions, select your strap and return to **Home**.
+
+**WHOOP steps research.** Health graphs changes in a candidate wrist counter from eligible private history records only. No live pedometer or verified daily counts yet. No phone steps. See [#43](https://github.com/tHeStRyNg/pulsr/issues/43).
 
 **Overnight HRV.** Sleep and Health show experimental RMSSD from recorded beat intervals. Sleep shows how many five-minute windows passed. A dash means insufficient data. No sleep stage is assumed.
 

@@ -1,3 +1,7 @@
+# 8.0.5-dev · Wrist motion research
+
+Branch android/wrist-motion-8.0.5 stacked on #42. Both #42 CI checks passed. See #43 for outstanding acquisition and validation. This version only processes existing archives. Keep the prior trial spent. Check Health for missing-data behavior and follow docs/TESTING.md.
+
 # 0.8.4 · Weekly sleep debt and experimental RMSSD
 
 Branch android/sleep-debt-0.8.4 stacked on #39. Issues #41 and #27 await phone validation. Local android/EPOCH-HEALTH-0.8.4.apk code 13 matches previous local signer. 53 tests passed, lint had three warnings, both debug APKs built. Run android/gradlew from android as ./gradlew testDebugUnitTest lintDebug assembleDebug assembleDebugAndroidTest. Check CI on the branch and follow docs/TESTING.md. No instrumented run or new hardware trial.

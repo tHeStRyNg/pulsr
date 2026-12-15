@@ -29,6 +29,11 @@ class DashboardTest {
         ui.onNodeWithText("Allow screenshots").assertIsOff()
     }
 
+    @Test fun missingWristCountsAreExplicit() {
+        ui.onNodeWithText("Health").performClick()
+        ui.onNodeWithText("No verified step count",substring=true).performScrollTo().assertIsDisplayed()
+    }
+
     @Test fun navigationAndDemoBoundary() {
         ui.onNodeWithText("EPOCH HEALTH").assertIsDisplayed()
         ui.onNodeWithText("Explore synthetic demo").performScrollTo().performClick()

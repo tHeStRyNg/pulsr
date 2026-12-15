@@ -304,6 +304,13 @@ internal fun Epoch(radio: Radio, capture: Boolean, setCapture: (Boolean) -> Unit
                                 Line("Estimated sleep", entry?.asleepMinutes.time())
                                 Text("No verified strap data for SpO₂, blood pressure or sleep stages.",style=MaterialTheme.typography.bodySmall)
                             }
+                            if (!demo) {
+                                val zone = java.time.ZoneId.systemDefault()
+                                val motion by produceState(emptyMap<LocalDate,Int>(),radio.hasArchive,today,zone) {
+                                    value = if (radio.hasArchive) motionChanges(radio.previewArchive().orEmpty(),zone) else emptyMap()
+                                }
+                                WristSteps(today,motion)
+                            }
                             Panel {
                                 Caption("Daily strain   /   0–21")
                                 Line("Strain", strain?.strain.one())
@@ -362,6 +369,45 @@ private fun nightStatus(data: AutoNight?) = when {
 }
 
 @Composable
+private fun WeekBars(days: List<Pair<LocalDate,Int?>>, colors: List<Color>) {
+    val peak = maxOf(1,days.maxOf { it.second ?: 0 })
+    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+        for ((date,count) in days) {
+            Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally) {
+                Box(Modifier.fillMaxWidth().height(92.dp).clip(RoundedCornerShape(6.dp))
+                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha=.06f)),
+                    contentAlignment=Alignment.BottomCenter) {
+                    when (val value = count) {
+                        null -> Text("—",modifier=Modifier.align(Alignment.Center))
+                        0 -> Text("0",style=MaterialTheme.typography.labelSmall)
+                        else -> Box(Modifier.fillMaxWidth().fillMaxHeight(value.toFloat()/peak)
+                            .background(Brush.verticalGradient(colors)))
+                    }
+                }
+                Text(date.format(DateTimeFormatter.ofPattern("EE")).take(2),fontSize=12.sp)
+            }
+        }
+    }
+}
+
+// Only archived motion changes, never manual entries or phone steps.
+@Composable
+internal fun WristSteps(today: LocalDate, totals: Map<LocalDate,Int>) {
+    val days = (6L downTo 0L).map { today.minusDays(it) }.map { it to totals[it]?.takeIf { n -> n >= 0 } }
+    Panel {
+        Caption("WHOOP steps   /   7 days")
+        Line("Today · observed increments",days.last().second?.toString() ?: "Unavailable")
+        Text("Experimental wrist counter · partial archive only. Increments have no confirmed conversion to steps.")
+        WeekBars(days,listOf(Color(0xFF67E7CC),Color(0xFF287FBF)))
+        if (days.all { it.second == null }) {
+            Text("No verified step count or motion data from the bracelet. A dash means unknown.")
+        } else {
+            days.forEach { (date,n) -> Line(date.format(DateTimeFormatter.ofPattern("EEE, MMM d")),n?.toString() ?: "—") }
+        }
+    }
+}
+
+@Composable
 private fun DebtPanel(debt: SleepDebt) {
     Panel {
         Caption("Sleep debt   /   Rolling week")
@@ -369,24 +415,7 @@ private fun DebtPanel(debt: SleepDebt) {
         Text(if (debt.observed == 0) "Waiting for a recorded night."
             else "${debt.observed} of 7 nights recorded" + if (debt.observed < 7) " · Partial estimate" else "")
         if (debt.observed > 0) {
-            val peak = maxOf(60,debt.days.maxOf { it.balance ?: 0 })
-            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                for (point in debt.days) {
-                    Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally) {
-                        Box(Modifier.fillMaxWidth().height(92.dp).clip(RoundedCornerShape(6.dp))
-                            .background(MaterialTheme.colorScheme.onSurface.copy(alpha=.06f)),
-                            contentAlignment=Alignment.BottomCenter) {
-                            when (val value = point.balance) {
-                                null -> Text("—",modifier=Modifier.align(Alignment.Center))
-                                0 -> Text("0",style=MaterialTheme.typography.labelSmall)
-                                else -> Box(Modifier.fillMaxWidth().fillMaxHeight(value.toFloat()/peak)
-                                    .background(Brush.verticalGradient(listOf(amber,coral))))
-                            }
-                        }
-                        Text(point.day.format(DateTimeFormatter.ofPattern("EE")).take(2),fontSize=12.sp)
-                    }
-                }
-            }
+            WeekBars(debt.days.map { it.day to it.balance },listOf(amber,coral))
             Line("Total shortfall",debt.shortfall.time())
             Line("Paid back",debt.repaid.time())
             var expanded by remember { mutableStateOf(false) }

@@ -55,9 +55,8 @@ internal fun overnightBounds(day: LocalDate, zone: ZoneId) =
     day.minusDays(1).atTime(18,0).atZone(zone).toInstant() to day.atTime(12,0).atZone(zone).toInstant()
 
 internal fun versionDate(day: LocalDate, version: String): String {
-    val parts = version.split('.')
     val date = day.format(java.time.format.DateTimeFormatter.ofPattern("EEE, MMM, d",java.util.Locale.ENGLISH))
-    return date.uppercase(java.util.Locale.ENGLISH) + " - v" + parts[0] + "." + parts[1].padStart(2,'0')
+    return date.uppercase(java.util.Locale.ENGLISH) + " - v" + version.substringBefore('-')
 }
 
 // Experimental RR-derived RMSSD in ms. Do not join beats across windows or mix with SDNN.
