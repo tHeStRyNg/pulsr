@@ -79,3 +79,5 @@ IMPLEMENTED · Current-link GATT inventory and counters, optional MTU check. HAR
 - #45 · IMPLEMENTED selected BPM with local timestamp. Phone verification pending.
 
 - #46 · IMPLEMENTED interactive sleep timeline. Stage classification remains BLOCKED.
+
+- #48 · IMPLEMENTED research map. PLANNED offline differential tests. Hardware history still BLOCKED.

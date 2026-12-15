@@ -78,3 +78,5 @@ Owner clarified cumulative lost sleep across a week. Use the fixed 465-minute ba
 8.0.6 supersedes #41 rolling debt with Monday–Sunday by local wake date. Reset the displayed balance on Mondays. Keep historical records and sleep scoring unchanged.
 
 8.0.6 #45 and #46 use local phone time. Heart rate selections identify the interval start. The Sleep timeline shows inferred minutes only, separate from empty stage lanes.
+
+#48 · R18 beat intervals likely use milliseconds. Standard HR uses 1/1024 second. State bits are not stages. See docs/WHOOP5_METRICS.md before extending Historical.kt.

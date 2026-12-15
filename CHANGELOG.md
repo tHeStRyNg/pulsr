@@ -1,5 +1,9 @@
 # Android changelog
 
+## Unreleased research
+
+- Document WHOOP 5 field evidence and local scoring differences in [the metric map](docs/WHOOP5_METRICS.md).
+
 ## 8.0.6-dev · Sleep and heart rate charts
 
 - Add an interactive Sleep timeline with an inferred sleep band and empty stage lanes.

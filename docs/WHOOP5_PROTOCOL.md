@@ -58,3 +58,7 @@ Timing is a separate hypothesis. The [NOOP Android client](https://github.com/ry
 ### Layout 18 motion candidate (#43)
 
 [OpenStrap protocol](https://github.com/OpenStrap/protocol/blob/0a7160d4a6101ea5adb34a0fd3529f61a8039d7f/lib/src/gen5_records.dart#L266-L276) reports a cumulative field at inner offset 49. [Edge](https://github.com/OpenStrap/edge/blob/415e32bfb8882e88c822c9e6b8d5caa2d9c87472/test/band_step_counter_test.dart) interprets it as steps. The protocol authors caution that the semantics remain uncertain. EPOCH reads LE16 at frame offset 57 after existing layout and CRC checks. Use only consecutive seconds within one local day in the bounded deduplicated archive. Skip negative differences including wraps and changes above eight per second as a conservative experimental filter. Partial observed increments have no conversion to validated steps. No use for scoring. No new acquisition path.
+
+## Metric mapping
+
+See [WHOOP 5 metric evidence](WHOOP5_METRICS.md) for field offsets, confidence, calculations and validation priorities after 8.0.6.
