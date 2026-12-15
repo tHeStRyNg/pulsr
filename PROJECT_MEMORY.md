@@ -72,3 +72,5 @@ Owner confirmed both inferred onset and wake time matched recollection on one re
 Owner clarified cumulative lost sleep across a week. Use the fixed 465-minute base and seven local wake dates. Extra sleep reduces existing debt only. Prior need adjustments and beat interval quality remain separate. See docs/DATA_MODEL.md and #41.
 
 0.8.4 adds experimental median five-minute sleep RMSSD (#27). Uses existing stored RR, independent of sleep debt and recovery. No BLE changes.
+
+#43 WHOOP-only steps. No phone input. Layout 18 counter semantics unverified. No new trial authorization.

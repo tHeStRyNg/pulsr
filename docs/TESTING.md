@@ -96,3 +96,5 @@ Use the synthetic demo or a screen without private information. Confirm capture 
 Check Home and Sleep agree for the same local wake date. Open Show nightly changes. Missing days show a dash. Synthetic demo data stays separate. With five consecutive 6h 45m nights the running balance increases by one hour each night. An 8h 45m sixth night reduces it to four hours. Verify the oldest date rolls off, no advance credit accumulates and blank weeks do not show zero. No additional hardware trial needed.
 
 Check Sleep and Health after recording overnight. Compare RMSSD in ms across both screens. Verify Sleep shows passing versus eligible blocks, a limited sample warning for one or two and a dash for zero. Check with demo off.
+
+8.0.5 · Open Health → WHOOP steps outside demo. Without a recent usable archive expect seven dashes and Unavailable. No phone permission prompt. Future validation requires independent time-aligned bracelet records during rest, counted walks and stationary arm movements. Do not repeat a spent history trial.

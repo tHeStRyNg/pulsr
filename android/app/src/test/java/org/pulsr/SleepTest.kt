@@ -8,7 +8,7 @@ class SleepTest {
     private val day = LocalDate.of(2026,12,14)
     private val signal = (0L..479L).map { WristMinute(it,if (it in 30..449) 56.0 else 72.0,"a") }
     @Test fun dateAndDst() {
-        assertEquals("MON, DEC, 14 - v0.08",versionDate(day,"0.8.1-dev"))
+        assertEquals("MON, DEC, 14 - v0.8.1",versionDate(day,"0.8.1-dev"))
         val bounds = overnightBounds(LocalDate.of(2026,3,29),ZoneId.of("Europe/Berlin"))
         assertEquals(17L,Duration.between(bounds.first,bounds.second).toHours())
     }

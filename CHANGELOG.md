@@ -1,5 +1,9 @@
 # Android changelog
 
+## 8.0.5-dev · Wrist motion research
+
+- Add a seven-day chart of experimental historical counter changes to Health. No new device commands. Show full version beside date.
+
 ## 0.8.4-dev · Rolling sleep debt
 
 - Show experimental overnight RMSSD and five-minute window coverage separately from the recovery baseline.
