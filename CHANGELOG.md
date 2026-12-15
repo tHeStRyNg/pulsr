@@ -1,5 +1,10 @@
 # Android changelog
 
+## 0.8.7-dev · Build 16 following 8.0.6
+
+- Add Sleep pulse summaries and experimental RR breathing with coverage and history (#50).
+- Separate temperature, state and optical diagnostics from cardiac validity in the private sample (#48).
+
 ## Unreleased research
 
 - Document WHOOP 5 field evidence and local scoring differences in [the metric map](docs/WHOOP5_METRICS.md).

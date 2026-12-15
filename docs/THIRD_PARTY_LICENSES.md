@@ -30,3 +30,5 @@ Research references for #10 only. [ryanbr/noop at 2a1de76](https://github.com/ry
 OpenStrap/protocol 0a7160d and OpenStrap/edge 415e32b (AGPL v3). Research references only for motion counter field and limitations. No source included or dependency added. See WHOOP5_PROTOCOL.md.
 
 [LeonardSEO/wearable5.0](https://github.com/LeonardSEO/wearable5.0) a43505f and [vmenon04/tether](https://github.com/vmenon04/tether) PR 59 are MIT-licensed research references for #48. OpenStrap remains a research reference only. No code, fixtures or dependencies imported.
+
+0.8.7 · #50 independent Kotlin implementation informed by LeonardSEO/wearable5.0 a43505f (MIT). R18 field interpretations informed by the schema and OpenStrap/protocol 0a7160d (AGPL v3). No external code or capture imported.

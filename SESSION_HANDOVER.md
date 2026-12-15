@@ -1,3 +1,9 @@
+# 0.8.7-dev · Build 16
+
+Local build passed with 61 JVM tests, zero lint errors and three warnings. Both debug APKs assembled. Signing key matches local 8.0.6. No handset run.
+
+Branch android/overnight-0.8.7 stacked on #49. Phone procedure in docs/TESTING.md. #50 needs owner coverage checks. #48 temperature and state fields need real private records. No new BLE requests. The prior trial remains spent. Local APK android/EPOCH-HEALTH-0.8.7.apk.
+
 # Research #48 · Gen5 metric evidence
 
 Branch android/metric-evidence based on #47. Read docs/WHOOP5_METRICS.md. Next step is offline field validation. The one-time trial remains spent. No APK changes.

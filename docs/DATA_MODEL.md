@@ -59,3 +59,14 @@ Use the Pulsr base goal of 7h 45m, never the adjusted sleep need, to avoid count
 ### Overnight RMSSD v1
 
 Within each complete five-minute inferred sleep block passing the RR spread checks, compute the square root of the mean squared successive interval differences in milliseconds. Reject blocks if cumulative RR time since the first packet differs from elapsed phone receipt time by over two seconds at any packet. This heuristic can reject delayed packets and cannot guarantee every beat was captured or normal. Take the median across accepted blocks without joining beats between them. Flag fewer than three as limited and leave zero blocks unavailable. Never substitute for SDNN or change the recovery baseline.
+
+## 0.8.7 overnight estimates
+
+Pulse mean, minimum and maximum refer to the minute means included in inferred sleep. They are not instantaneous extremes. The median continues to serve as the resting proxy.
+
+Breathing v1 follows the respiratory sinus arrhythmia approach studied in [wearable5.0](https://github.com/LeonardSEO/wearable5.0/blob/a43505fa7357675ae4e48250188ce875cccf38b6/python/whoop5/experimental.py#L113-L169). Independent Kotlin implementation with different signal processing and screening. No new permission, sensor, dependency or baseline. Existing local records only. Wearer-specific performance remains unknown.
+
+* Process each eligible sleep minute independently, using the same session and firmware as sleep. Require at least 30 beat intervals, 55 s between first and last packet, 57–63 s of RR time, no packet gap above 3 s and at most 750 ms cumulative drift relative to receipt time after the first packet.
+* Reject intervals outside 300–2000 ms, deviations above 20% of the middle interval and successive changes of at least 200 ms. Interpolate at 4 Hz, linearly detrend, apply a Hann window and reject windowed RMS below 2 ms.
+* Measure Goertzel power from 6 to 30 cycles/minute up to half the mean beat frequency. Reject boundary peaks. Require 35% of in-band power at the peak and 70% within one bin of it. The median requires ten accepted minutes and at least 10% of inferred minutes. These are engineering heuristics. Periodic artifacts can mimic breathing. Scores and alerts never consume the estimate.
+* Private R18 preview requires checksums, expected layout, recent timestamps and deduplication. Temperature accepts signed centidegrees from 500 to 4500, with unknown wear status. Show sample median only. State bits are provisional and unknown upper bits suppress the state. Nonzero optical codes include status values. Never label them SpO₂. Invalid cardiac fields cannot erase structurally valid noncardiac observations.

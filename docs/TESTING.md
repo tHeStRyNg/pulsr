@@ -102,3 +102,7 @@ Check Sleep and Health after recording overnight. Compare RMSSD in ms across bot
 8.0.6 · #45 · Drag across all three Home chart ranges. Check that time and BPM move together. At midnight check the local date changes. Missing bins should show time without BPM. Verify that Resume follows new data.
 
 8.0.6 · #46 · On Sleep, select a recorded minute and zoom to 1h and 5m. Check the selected local minute stays fixed. Drag through a gap and verify no BPM appears. Move the slider to both ends. Awake, REM, Light and Deep must remain empty even during inferred sleep.
+
+## 0.8.7 phone check
+
+Install the locally signed build over local 8.0.6. Check Device version, history retention and demo off. On Sleep inspect a detected night. The average of sleeping minute means should be between the displayed extremes. Check Overnight breathing for minutes passed and compare the result with Health. Below the minimum expect a dash, including with pulse alone. Compare any qualifying nights with Show nightly rates. Verify that demo does not show the physical breathing estimate. Try an overnight recording with the phone in range if local data is sparse. This verifies display and coverage only. A separate time-aligned reference is required to test breathing accuracy. No new history trial. Without an existing private sample, expect no temperature or state data.

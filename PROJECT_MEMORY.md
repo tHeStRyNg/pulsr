@@ -80,3 +80,5 @@ Owner clarified cumulative lost sleep across a week. Use the fixed 465-minute ba
 8.0.6 #45 and #46 use local phone time. Heart rate selections identify the interval start. The Sleep timeline shows inferred minutes only, separate from empty stage lanes.
 
 #48 · R18 beat intervals likely use milliseconds. Standard HR uses 1/1024 second. State bits are not stages. See docs/WHOOP5_METRICS.md before extending Historical.kt.
+
+0.8.7 returns to the requested numbering with build 16. #50 uses separate one-minute RR screening. No borrowing RMSSD or score baselines. #48 decodes independent archive candidates only. No new history access.
