@@ -35,6 +35,7 @@ private val coral = Color(0xFFFF786E)
 private val amber = Color(0xFFF5C448)
 private val tabs = listOf("Home", "Health", "Sleep", "Device")
 private fun Double?.percent() = this?.let { "${it.roundToInt()}%" } ?: "—"
+private fun Double?.millis() = this?.let { "%.1f ms".format(it) } ?: "—"
 private fun Double?.one() = this?.let { "%.1f".format(it) } ?: "—"
 private fun Int?.time() = this?.let { "${it/60}h ${it%60}m" } ?: "—"
 
@@ -298,6 +299,7 @@ internal fun Epoch(radio: Radio, capture: Boolean, setCapture: (Boolean) -> Unit
                                 Line("Heart rate", if (demo) "Example only" else live?.let { "${it.reading.bpm} bpm" } ?: "—")
                                 Line("Latest RR", if (demo) "—" else live?.reading?.rrMs?.lastOrNull()?.let { "${it.roundToInt()} ms" } ?: "—")
                                 Line("Sleeping pulse",entry?.resting?.let { "$it bpm" } ?: "—")
+                                if (!demo) Line("Sleep HRV · RMSSD",nights[today]?.hrv?.median.millis())
                                 Line(if (demo) "SDNN" else "5 min RR spread", (entry?.rrSpread ?: entry?.sdnn)?.let { "$it ms" } ?: "—")
                                 Line("Estimated sleep", entry?.asleepMinutes.time())
                                 Text("No verified strap data for SpO₂, blood pressure or sleep stages.",style=MaterialTheme.typography.bodySmall)
@@ -435,6 +437,16 @@ private fun SleepScreen(today: LocalDate, log: Map<LocalDate,Night>, debt: Sleep
             Line("5 min RR spread",data?.variability?.let { "$it ms" } ?: "—")
             Text("Inferred from recorded pulse. Quiet rest can look like sleep. Gaps stay blank. No stage detection or offline backfill.",style=MaterialTheme.typography.bodySmall)
         }
+    }
+    if (!demo) Panel {
+        Caption("Sleep HRV   /   RMSSD")
+        Text(data?.hrv?.median.millis(),fontSize=30.sp,fontWeight=FontWeight.Black)
+        val hrv = data?.hrv
+        if (hrv != null) {
+            Line("5 min windows passed","${hrv.blocks.size} / ${hrv.eligible}")
+            Text(hrv.description)
+        }
+        Text("Experimental beat-to-beat estimate. Recovery uses a separate RR spread baseline.",style=MaterialTheme.typography.bodySmall)
     }
     DebtPanel(debt)
     Panel {

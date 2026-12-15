@@ -8,7 +8,8 @@ internal data class SleepWindow(val minutes: List<WristMinute>, val rest: Int) {
     val start get() = minutes.first().minute
     val end get() = minutes.last().minute + 1
 }
-internal data class AutoNight(val window: SleepWindow?, val covered: Int, val variability: Int?) {
+internal data class AutoNight(val window: SleepWindow?, val covered: Int, val variability: Int?,
+                             val hrv: OvernightHrv = OvernightHrv(0,emptyList())) {
     fun night() = window?.let { Night(it.minutes.size,null,it.rest,rrSpread=variability,inferred=true) }
 }
 
@@ -57,4 +58,25 @@ internal fun versionDate(day: LocalDate, version: String): String {
     val parts = version.split('.')
     val date = day.format(java.time.format.DateTimeFormatter.ofPattern("EEE, MMM, d",java.util.Locale.ENGLISH))
     return date.uppercase(java.util.Locale.ENGLISH) + " - v" + parts[0] + "." + parts[1].padStart(2,'0')
+}
+
+// Experimental RR-derived RMSSD in ms. Do not join beats across windows or mix with SDNN.
+internal fun rmssd(intervals: List<Double>): Double? {
+    if (intervals.size < 2 || intervals.any { it !in 300.0..2000.0 }) return null
+    val squared = (1 until intervals.size).sumOf { i -> (intervals[i]-intervals[i-1]).pow(2) }
+    return sqrt(squared/(intervals.size-1))
+}
+
+internal data class OvernightHrv(val eligible: Int, val blocks: List<Double>) {
+    val median: Double? get() {
+        if (blocks.isEmpty()) return null
+        val ordered = blocks.sorted()
+        return (ordered[(ordered.size-1)/2]+ordered[ordered.size/2])/2
+    }
+    val description: String get() = when {
+        eligible == 0 -> "No complete five-minute sleep windows."
+        blocks.isEmpty() -> "RR coverage or interval quality was insufficient."
+        blocks.size < 3 -> "Limited sample. One or two windows may not represent the night."
+        else -> "Median of qualifying five-minute windows."
+    }
 }
