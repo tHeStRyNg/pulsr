@@ -62,3 +62,7 @@ One automatic sleep detection confirmed by owner. No exported boundaries, stages
 ## 0.8.3 capture option
 
 Device → Privacy → Allow screenshots. FLAG_SECURE resets on pause. Never request the unredacted Device screen. No BLE change.
+
+## Sleep boundary verification · 2026-12-15
+
+Owner confirmed both inferred onset and wake time matched recollection on one reviewed night. #11 remains closed. #38 remains open for other nights and false positives. No conclusion about excluded minutes or sleep stages.
