@@ -125,3 +125,7 @@ Build branch `android/history-sync-trial-0.9.0` with `./gradlew lintDebug testDe
 4. Automatic stop at first END / 64 KiB received / 30 seconds including setup / error. EPOCH disconnects. The strap may retain internal mode; no reset/exit command is sent. No guaranteed nondestructive effect on device cursors.
 5. Export the **redacted** report only. Compare `Sync 96 GATT confirmed`, `WHOOP accepted`, `History 22`, `start seen`, `record frames` and `bytes received`. The raw test archive stays private on-device, outside the reporting format and phone observation database.
 6. No further attempt or ACK unless separately discussed and approved. After a test, the button should stay unavailable across restarts and upgrades.
+
+## 0.9.1 diagnostic-only software validation
+
+Run `./gradlew lintDebug testDebugUnitTest assembleDebug assembleDebugAndroidTest`. Unit tests cover: response before write callback; timeout with no response; pending then success; failure and unsupported codes; split frames; corrupted checksums; wrong characteristic, sequence, opcode; GATT failure. No real wearable connected during CI. Check `versionCode=20`, `applicationId=org.epochhealth.storage` and matching local signing fingerprint before in-place installation. Both original one-shot flags must remain marked consumed after upgrade; **do not attempt new history transfer**.
