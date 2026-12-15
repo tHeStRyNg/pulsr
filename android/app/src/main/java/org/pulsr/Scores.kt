@@ -27,8 +27,8 @@ fun morning(day: LocalDate, log: Map<LocalDate, Night>): Morning {
     val inferred = log[day]?.inferred == true
     val past = (1L..30L).map { log[day.minusDays(it)]?.takeIf { n -> n.inferred == inferred } }
     val today = log[day]
-    val debt = past.take(3).sumOf { max(0, 465 - (it?.asleepMinutes ?: 465)) }
-    val need = 465 + min(90.0, debt * .25)
+    val debt = past.take(3).sumOf { max(0, BASE_SLEEP_MINUTES - (it?.asleepMinutes ?: BASE_SLEEP_MINUTES)) }
+    val need = BASE_SLEEP_MINUTES + min(90.0, debt * .25)
     val sleep = today?.asleepMinutes?.let {
         if (inferred) 100 * min(1.0,it / need) else 100 * (.6 * min(1.0, it / need) + .2 * .7 + .2 * .85)
     }
