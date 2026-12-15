@@ -1,5 +1,12 @@
 # Android changelog
 
+## 0.8.9-dev · Build 18
+
+- Track only EPOCH-queued CCCD enable/disable intents and Android GATT callbacks; distinguish not-requested channels from silent subscribed channels. No additional BLE subscriptions or commands (#52).
+- Version diagnostic report v4 and extend synthetic tests for pending, failed, untracked and confirmed CCCD writes.
+- Preserve Android tests, lint, APK signing verification and offline history-parser tests. Physical validation remains pending.
+
+
 ## 0.8.8-dev · Build 17
 
 - Add passive channel classification, relative timings, Android link security status and previous-link summaries to Device and diagnostic report v3 (#52).

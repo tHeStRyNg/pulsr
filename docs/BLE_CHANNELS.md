@@ -1,3 +1,30 @@
+# EPOCH HEALTH 0.8.9 · CCCD visibility
+
+EPOCH 0.8.9 records its own requested CCCD operations and Android GATT write callbacks. A characteristic discovered with a 2902 descriptor does **not** mean notifications have been subscribed. The report separates *not requested by EPOCH*, *enable/disable queued*, *enabled/disabled confirmed*, and failed or untracked callbacks. Successful Android GATT callbacks confirm the operation, not that the wearable will actually transmit sensor records.
+
+- Standard HR `2A37` is subscribed during normal recording.
+- Proprietary response `0003` is subscribed and unsubscribed during a manually approved range check.
+- Proprietary `0004`, `0005`, and `0007` are not automatically subscribed during ordinary recording.
+- The previous one-shot history trial remains spent; no repeat, ACK, trim, additional history request, device reset, bond change or firmware operation is permitted or added.
+
+## Reading the 0.8.8 baseline
+
+Three owner-supplied redacted reports on WHOOP firmware 50.44.1.0 showed 0003 returning checksum-valid HELLO and range replies, while 0004, 0005 and 0007 received no notifications. These channels were **not** subscribed during ordinary range checks. Therefore, zero notification counts cannot establish missing capabilities, sensor availability, account entitlement or protocol authentication. History START and records were absent from a *single persisted earlier trial*, not three new attempts. Android LE encryption status was reported as unknown; do not infer it from the bond state.
+
+## 0.8.9 phone acceptance
+
+1. Install only if it updates in place; GitHub Actions debug signatures may differ from locally signed APKs. Never uninstall to fix a mismatch because private records may be lost.
+2. Connect WHOOP normally for two minutes, open Device → BLE channel monitor and save a redacted diagnostic report.
+3. Expect `2A37 · enabled confirmed` after successful subscription, `0003/0004/0005/0007 · not requested by EPOCH` before any optional range check, and actual HR notifications on 2A37. Monitoring alone should transmit no WHOOP proprietary command.
+4. Only if independently authorized to run the existing manual storage-range check, observe `0003 · enabled confirmed` during the check and `0003 · disabled confirmed` after successful cleanup. A saved report after cleanup may show only the latter. Do not rerun the history trial.
+5. Share only redacted transition labels, counters and relative timings; keep private records, addresses and raw packets out of GitHub.
+
+The monitor observes only EPOCH callbacks. Physical sensor operation, background recording and history extraction remain separate acceptance gates.
+
+---
+
+## Previous 0.8.8 monitor reference
+
 # EPOCH HEALTH 0.8.8 · Passive BLE channel monitor
 
 Device shows what the current Android GATT client received on the selected wearable. A BLE service groups characteristics. Each characteristic can support reads, writes, notifications or indications. A characteristic can multiplex multiple message types. A scanned advertisement, a discovered capability, a subscription and a delivered measurement are separate observations.

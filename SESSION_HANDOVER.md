@@ -1,3 +1,7 @@
+# 0.8.9-dev · Passive subscription evidence
+
+Branch android/cccd-visibility-0.8.9 stacked on ci/offline-history-validation-0.8.8. Implements explicit CCCD request/confirmation states for 2A37 and 0003/0004/0005/0007 (no new BLE writes, history requests, subscriptions or record import). Adds synthetic tests and report v4. Physical OnePlus Nord CE5 validation and CI result must be recorded separately; do not claim either before verification. Follow docs/BLE_CHANNELS.md and docs/TESTING.md. The 0.8 history one-shot remains used; do not repeat. Preserve main, signing and private phone data. No merges or release without approval.
+
 # 0.8.8-dev · Passive BLE channel monitor
 
 Local 0.8.8 build 17 passed 64 JVM tests, both assemblies, signature check and lint with three warnings. Same signing certificate as local 0.8.7. Phone acceptance pending.
