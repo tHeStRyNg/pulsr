@@ -9,7 +9,8 @@ internal data class SleepWindow(val minutes: List<WristMinute>, val rest: Int) {
     val end get() = minutes.last().minute + 1
 }
 internal data class AutoNight(val window: SleepWindow?, val covered: Int, val variability: Int?,
-                             val hrv: OvernightHrv = OvernightHrv(0,emptyList())) {
+                             val hrv: OvernightHrv = OvernightHrv(0,emptyList()),
+                             val breathing: BreathingSummary? = null) {
     fun night() = window?.let { Night(it.minutes.size,null,it.rest,rrSpread=variability,inferred=true) }
 }
 
