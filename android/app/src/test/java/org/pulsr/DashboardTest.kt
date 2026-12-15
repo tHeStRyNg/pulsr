@@ -59,10 +59,22 @@ class DashboardTest {
         ui.onAllNodes(hasSetTextAction()).assertCountEquals(0)
     }
 
+    @Test fun localTimeAcrossMidnight() {
+        val zone = java.time.ZoneOffset.ofHours(1)
+        for (step in listOf(1,12,288)) {
+            val w = PulseWindow(23L*3600-step,step,listOf(null,null))
+            org.junit.Assert.assertEquals("00:00:00",w.selectionTime(1,zone))
+            org.junit.Assert.assertEquals("23:59:59",w.copy(start=23L*3600-1).selectionTime(0,zone))
+        }
+    }
+
     @Test fun chartRangeAndRecoveryDetail() {
         ui.onNodeWithText("Explore synthetic demo").performScrollTo().performClick()
         ui.onNodeWithText("1h").performScrollTo().performClick()
         ui.waitUntil(10000) { ui.onAllNodesWithText("12s bins",substring=true).fetchSemanticsNodes().isNotEmpty() }
+        ui.onNodeWithContentDescription("Heart rate from",substring=true).performScrollTo().performTouchInput { click(center) }
+        ui.onNodeWithText("12s average from shown time").assertExists()
+        ui.onNodeWithText("Resume").performScrollTo().performClick()
         ui.onNodeWithText("RECOVERY").performScrollTo().performClick()
         ui.onNodeWithText("7-day trend").assertExists()
         ui.onNodeWithText("Overnight SDNN").assertExists()

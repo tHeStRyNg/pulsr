@@ -98,3 +98,5 @@ Check Home and Sleep agree for the same local wake date. Open Show nightly chang
 Check Sleep and Health after recording overnight. Compare RMSSD in ms across both screens. Verify Sleep shows passing versus eligible blocks, a limited sample warning for one or two and a dash for zero. Check with demo off.
 
 8.0.5 · Open Health → WHOOP steps outside demo. Without a recent usable archive expect seven dashes and Unavailable. No phone permission prompt. Future validation requires independent time-aligned bracelet records during rest, counted walks and stationary arm movements. Do not repeat a spent history trial.
+
+8.0.6 · #45 · Drag across all three Home chart ranges. Check that time and BPM move together. At midnight check the local date changes. Missing bins should show time without BPM. Verify that Resume follows new data.

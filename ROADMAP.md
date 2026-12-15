@@ -75,3 +75,5 @@ IMPLEMENTED · Current-link GATT inventory and counters, optional MTU check. HAR
 #43 · Wrist motion chart IMPLEMENTED. Verified step counts BLOCKED on acquisition and controlled validation.
 
 - 8.0.6 · #41 · IMPLEMENTED Monday–Sunday debt. Awaiting phone verification.
+
+- #45 · IMPLEMENTED selected BPM with local timestamp. Phone verification pending.

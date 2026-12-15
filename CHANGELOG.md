@@ -2,6 +2,7 @@
 
 ## 8.0.6-dev · Calendar week
 
+- Show local time and date beside selected BPM, with separate live reading and Resume button.
 - Show sleep debt Monday through Sunday. Exclude future nights from coverage and start a new balance each Monday.
 
 ## 8.0.5-dev · Wrist motion research
