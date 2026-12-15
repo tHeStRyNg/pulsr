@@ -671,7 +671,12 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
                     if (sync.waitingForSyncWrite) {
                         if (!sync.syncWritten(code,SystemClock.elapsedRealtime()))
                             return@dispatch close("Sync write unsuccessful")
-                        main.postDelayed({ if (syncTrial === sync) advanceSyncHistory(g,sync) },550)
+                        // Never send 22 on the GATT write callback alone.
+                        // The matching WHOOP 96 response can arrive before or after this callback.
+                        main.postDelayed({
+                            if (syncTrial === sync && sync.canSendHistory(SystemClock.elapsedRealtime()))
+                                advanceSyncHistory(g,sync)
+                        },550)
                     } else if (sync.waitingForHistoryWrite) {
                         if (!sync.historyWritten(code,SystemClock.elapsedRealtime()))
                             return@dispatch close("History write unsuccessful")
@@ -700,7 +705,11 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
                 val sync = syncTrial
                 if (sync != null && syncChannels.any { it === c }) {
                     sync.receive(c.uuid,bytes,SystemClock.elapsedRealtime())
-                    sync.reason?.let { close(it) }
+                    sync.reason?.let { close(it); return@dispatch }
+                    // After the half-second gate, an asynchronously arriving WHOOP
+                    // success response may authorize exactly one queued 22 request.
+                    if (sync.canSendHistory(SystemClock.elapsedRealtime()))
+                        advanceSyncHistory(g,sync)
                     return@dispatch
                 }
                 val run = trial

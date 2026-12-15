@@ -1,3 +1,11 @@
+## 0.9.1-dev · 96 response accounting, no new history authorization (#29)
+
+- Preserve the original 0.8 and SYNC-09 consumed flags, private archives and existing records.
+- Record numeric WHOOP command result, pending replies and GATT callbacks independently, including response-before-write-callback ordering.
+- Require both Android write success and explicit WHOOP response success before considering command 22; handle late replies after the 500ms gate.
+- No additional commands, trial reservation, history ACK, trim, clock, firmware, mode-exit or automatic retries.
+- Version code 20, report v6. Device history remains blocked pending separately approved physical test and verified full records.
+
 # Android changelog
 
 ## 0.9.0-dev · SYNC-09 one-time history feasibility (#29)

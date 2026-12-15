@@ -10,8 +10,8 @@ android {
         applicationId = "org.epochhealth.storage"
         minSdk = 31
         targetSdk = 36
-        versionCode = 19
-        versionName = "0.9.0-dev"
+        versionCode = 20
+        versionName = "0.9.1-dev"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     testOptions.unitTests.isIncludeAndroidResources = true

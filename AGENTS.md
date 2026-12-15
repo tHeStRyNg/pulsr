@@ -13,3 +13,7 @@ For 0.8 the owner explicitly approved one manually confirmed WHOOP 5 history tri
 ## 0.9.0 / SYNC-09 separate authorization (2026-12-16)
 
 The owner explicitly authorized preparation of one further manually confirmed test on their own WHOOP 5.0 firmware 50.44.1.0: send 96 (enter high-frequency sync) followed once by 22 (historical data request) after subscriptions, with no retries or other vendor commands. New app-private one-use reservation before command 96, separate from already-consumed history-trial-08. Bound 30 s including setup, 64 KiB phone intake, first END or error. **No ACK (23), trim, clock, firmware, reset, command 97, pairing or account bypass.** No unapproved repeat, no assumptions about radio abort or cursor safety. Preserve existing app ID, signer and data. Exclude sensitive records from reports and Git. Hardware attempt awaits user installation and manual confirmation; source/CI success is not device success.
+
+## 0.9.1 diagnostic-only continuation (2026-12-16)
+
+Owner authorized continuing Android build on existing public development branch, with private repo migration deferred. The prior SYNC-09 on-device trial has been **consumed**. Only offline fix for command-response handling, numeric status diagnostics, callback ordering, and regression tests is authorized in this step. **Do not change or clear either one-use reservation or repeat 96/22 without new permission.** Preserve `org.epochhealth.storage`, original debug signing certificate and app data.
