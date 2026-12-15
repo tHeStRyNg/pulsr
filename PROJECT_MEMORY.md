@@ -74,3 +74,5 @@ Owner clarified cumulative lost sleep across a week. Use the fixed 465-minute ba
 0.8.4 adds experimental median five-minute sleep RMSSD (#27). Uses existing stored RR, independent of sleep debt and recovery. No BLE changes.
 
 #43 WHOOP-only steps. No phone input. Layout 18 counter semantics unverified. No new trial authorization.
+
+8.0.6 supersedes #41 rolling debt with Monday–Sunday by local wake date. Reset the displayed balance on Mondays. Keep historical records and sleep scoring unchanged.

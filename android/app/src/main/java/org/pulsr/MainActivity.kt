@@ -84,7 +84,7 @@ internal fun Diagnostics(radio: Radio, scan: () -> Unit, capture: Boolean, setCa
         contentPadding = PaddingValues(vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Text("Device · 8.0.5", style = type.headlineLarge)
+            Text("Device · 8.0.6", style = type.headlineLarge)
             Text(radio.status, style = type.titleMedium)
             observation?.let {
                 Text("${it.reading.bpm} BPM · Received ${it.received}", style = type.bodySmall)

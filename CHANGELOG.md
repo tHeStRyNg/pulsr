@@ -1,5 +1,9 @@
 # Android changelog
 
+## 8.0.6-dev · Calendar week
+
+- Show sleep debt Monday through Sunday. Exclude future nights from coverage and start a new balance each Monday.
+
 ## 8.0.5-dev · Wrist motion research
 
 - Add a seven-day chart of experimental historical counter changes to Health. No new device commands. Show full version beside date.

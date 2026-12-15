@@ -1,18 +1,18 @@
 # EPOCH HEALTH for Android · Pulsr fork
 
-**Android 12+ testing preview · 8.0.5-dev**. EPOCH HEALTH connects directly over Bluetooth without a login, subscription check or internet permission. This is an independent wellness app. It has no affiliation with WHOOP.
+**Android 12+ testing preview · 8.0.6-dev**. EPOCH HEALTH connects directly over Bluetooth without a login, subscription check or internet permission. This is an independent wellness app. It has no affiliation with WHOOP.
 
-[Download from GitHub Actions](https://github.com/tHeStRyNg/pulsr/actions/workflows/android-ci.yml?query=branch%3Aandroid%2Fwrist-motion-8.0.5) · [Phone test guide](docs/TESTING.md) · [Hardware evidence](docs/HARDWARE_COMPATIBILITY.md) · [Roadmap](ROADMAP.md)
+[Download from GitHub Actions](https://github.com/tHeStRyNg/pulsr/actions/workflows/android-ci.yml?query=branch%3Aandroid%2Fmonday-debt-8.0.6) · [Phone test guide](docs/TESTING.md) · [Hardware evidence](docs/HARDWARE_COMPATIBILITY.md) · [Roadmap](ROADMAP.md)
 
 **Updating from 0.5–0.8?** Use an APK signed by the same developer key. CI debug signatures can differ. If Android rejects the update, keep your existing app installed to preserve your local data.
 
-For a fresh install, sign in to GitHub, open a successful EPOCH HEALTH run, download **EPOCH-HEALTH-debug**, extract the ZIP and install **EPOCH-HEALTH.apk**. Disconnect previous apps first. Keep earlier builds installed to preserve their journals. Look for **Device · 8.0.5** in the new app. In EPOCH HEALTH open **Device → Scan nearby**, grant Nearby devices and notification permissions, select your strap and return to **Home**.
+For a fresh install, sign in to GitHub, open a successful EPOCH HEALTH run, download **EPOCH-HEALTH-debug**, extract the ZIP and install **EPOCH-HEALTH.apk**. Disconnect previous apps first. Keep earlier builds installed to preserve their journals. Look for **Device · 8.0.6** in the new app. In EPOCH HEALTH open **Device → Scan nearby**, grant Nearby devices and notification permissions, select your strap and return to **Home**.
 
 **WHOOP steps research.** Health graphs changes in a candidate wrist counter from eligible private history records only. No live pedometer or verified daily counts yet. No phone steps. See [#43](https://github.com/tHeStRyNg/pulsr/issues/43).
 
 **Overnight HRV.** Sleep and Health show experimental RMSSD from recorded beat intervals. Sleep shows how many five-minute windows passed. A dash means insufficient data. No sleep stage is assumed.
 
-**Sleep debt.** Home shows the last seven wake dates’ estimated balance. In Sleep, expand Show nightly changes to see what added to or reduced it. Missing nights stay blank. See [the calculation](docs/DATA_MODEL.md#084-rolling-sleep-debt).
+**Sleep debt.** Home shows the current Monday–Sunday balance by wake date. In Sleep, expand Show nightly changes to see what added to or reduced it. Missing nights stay blank. See [the calculation](docs/DATA_MODEL.md#806-weekly-sleep-debt).
 
 **Screenshots.** Enable **Device → Privacy → Allow screenshots**, then open the screen to capture. Protection returns when the app pauses. Avoid sharing device identifiers or personal readings publicly.
 

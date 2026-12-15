@@ -73,3 +73,5 @@ IMPLEMENTED · Current-link GATT inventory and counters, optional MTU check. HAR
 - #27 Overnight RMSSD display IMPLEMENTED · HARDWARE_VALIDATION_REQUIRED for coverage and agreement on phone.
 
 #43 · Wrist motion chart IMPLEMENTED. Verified step counts BLOCKED on acquisition and controlled validation.
+
+- 8.0.6 · #41 · IMPLEMENTED Monday–Sunday debt. Awaiting phone verification.

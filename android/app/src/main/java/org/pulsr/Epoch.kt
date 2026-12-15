@@ -281,7 +281,7 @@ internal fun Epoch(radio: Radio, capture: Boolean, setCapture: (Boolean) -> Unit
                             Panel {
                                 Caption("Overnight   /   Experimental")
                                 Line("Estimated sleep",entry?.asleepMinutes.time())
-                                Line("Sleep debt · ${debt.observed}/7 nights",debt.balance.time())
+                                Line("Sleep debt · ${debt.observed}/${debt.elapsed} nights",debt.balance.time())
                                 Line("Sleeping pulse",entry?.resting?.let { "$it bpm" } ?: "—")
                                 Text(if (demo) "Synthetic example" else nightStatus(nights[today]),
                                     style=MaterialTheme.typography.bodySmall)
@@ -410,17 +410,17 @@ internal fun WristSteps(today: LocalDate, totals: Map<LocalDate,Int>) {
 @Composable
 private fun DebtPanel(debt: SleepDebt) {
     Panel {
-        Caption("Sleep debt   /   Rolling week")
+        Caption("Sleep debt   /   Mon–Sun")
         Text(debt.balance.time(),fontSize=34.sp,fontWeight=FontWeight.Black)
         Text(if (debt.observed == 0) "Waiting for a recorded night."
-            else "${debt.observed} of 7 nights recorded" + if (debt.observed < 7) " · Partial estimate" else "")
+            else "${debt.observed} of ${debt.elapsed} nights recorded this week" + if (debt.observed < debt.elapsed) " · Partial estimate" else "")
+        WeekBars(debt.days.map { it.day to it.balance },listOf(amber,coral))
         if (debt.observed > 0) {
-            WeekBars(debt.days.map { it.day to it.balance },listOf(amber,coral))
             Line("Total shortfall",debt.shortfall.time())
             Line("Paid back",debt.repaid.time())
             var expanded by remember { mutableStateOf(false) }
             TextButton(onClick={ expanded = !expanded }) { Text(if (expanded) "Hide nightly changes" else "Show nightly changes") }
-            if (expanded) debt.days.forEach { point ->
+            if (expanded) debt.days.take(debt.elapsed).forEach { point ->
                 val change = point.change
                 Line(point.day.format(DateTimeFormatter.ofPattern("EEE, MMM d")),when {
                     change == null -> "—"
@@ -430,7 +430,7 @@ private fun DebtPanel(debt: SleepDebt) {
                 })
             }
         }
-        Text("Each night below ${BASE_SLEEP_MINUTES.time()} adds to the balance. Extra sleep pays down earlier debt. Missing nights are skipped. The oldest night drops out each day.",
+        Text("Each night below ${BASE_SLEEP_MINUTES.time()} adds to the balance. Extra sleep pays down earlier debt. Missing nights are skipped. The weekly balance resets on Monday by wake date.",
             style=MaterialTheme.typography.bodySmall)
     }
 }

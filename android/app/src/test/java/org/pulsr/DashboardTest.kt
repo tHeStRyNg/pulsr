@@ -39,7 +39,7 @@ class DashboardTest {
         ui.onNodeWithText("Explore synthetic demo").performScrollTo().performClick()
         ui.onNodeWithText("DEMO  •  SYNTHETIC DATA").assertExists()
         ui.onNodeWithText("Sleep").performClick()
-        ui.onNodeWithText("SLEEP DEBT   /   ROLLING WEEK").performScrollTo().assertIsDisplayed()
+        ui.onNodeWithText("SLEEP DEBT   /   MON–SUN").performScrollTo().assertIsDisplayed()
         ui.onNodeWithText("Show nightly changes").performScrollTo().performClick()
         ui.onNodeWithText("Hide nightly changes").assertExists()
         ui.onNodeWithText("Save entry").assertDoesNotExist()
