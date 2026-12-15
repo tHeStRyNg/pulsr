@@ -69,6 +69,7 @@ class DashboardTest {
         ui.onNodeWithContentDescription("Inspect sleep timeline").performScrollTo().performTouchInput { swipeRight() }
         for (stage in listOf("Awake","REM","Light","Deep")) ui.onNodeWithText(stage).assertExists()
         ui.onNodeWithText("Sleep stages unavailable",substring=true).assertExists()
+        ui.onNodeWithText("OVERNIGHT BREATHING   /   EXPERIMENTAL").performScrollTo().assertIsDisplayed()
     }
 
     @Test fun localTimeAcrossMidnight() {

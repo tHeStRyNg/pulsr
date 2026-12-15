@@ -49,6 +49,12 @@ internal class CaptureDb(context: Context, name: String = "capture.db") : SQLite
         }
         val window = sleepWindow(rows) ?: return AutoNight(null,rows.size,null)
         val valid = window.minutes.mapTo(hashSetOf()) { it.minute }
+        val rates = mutableListOf<Double>()
+        var minute = -1L
+        var respiration = BreathingMinute()
+        fun endMinute() {
+            if (minute in valid) respiration.rate()?.let { rates.add(it) }
+        }
         val spreads = mutableListOf<Int>()
         val rms = mutableListOf<Double>()
         val complete = valid.map { it/5 }.distinct().filter { block ->
@@ -85,8 +91,14 @@ internal class CaptureDb(context: Context, name: String = "capture.db") : SQLite
                     gap = false
                 } else if (t-previous > 5000) gap = true
                 previous = t
-                for (token in c.getString(1).split(',')) {
-                    val beat = token.toDoubleOrNull() ?: Double.NaN
+                if (minute != t/60000) {
+                    endMinute()
+                    minute = t/60000
+                    respiration = BreathingMinute()
+                }
+                val intervals = c.getString(1).split(',').map { it.toDoubleOrNull() ?: Double.NaN }
+                if (minute in valid) respiration.packet(t,intervals)
+                for (beat in intervals) {
                     beats.add(beat)
                     totalMs += beat
                 }
@@ -96,8 +108,9 @@ internal class CaptureDb(context: Context, name: String = "capture.db") : SQLite
             }
             finish()
         }
+        endMinute()
         return AutoNight(window,rows.size,if (spreads.size >= 3) spreads.sorted()[spreads.size/2] else null,
-            OvernightHrv(complete.size,rms))
+            OvernightHrv(complete.size,rms),BreathingSummary(valid.size,rates))
     }
 
     fun prune(now: Long) {

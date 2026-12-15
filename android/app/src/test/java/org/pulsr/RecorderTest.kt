@@ -93,8 +93,13 @@ class RecorderTest {
             db.writableDatabase.execSQL("UPDATE samples SET rr_ms=NULL WHERE received/1000%300 BETWEEN 80 AND 83")
             assertNull(db.autoNight(0L,10800000L).hrv.median)
             assertEquals(60,auto.window?.rest)
+            db.writableDatabase.execSQL("UPDATE samples SET rr_ms=CASE received/1000%4 WHEN 1 THEN '1040' WHEN 3 THEN '960' ELSE '1000' END")
+            val breathing = db.autoNight(0L,10800000L).breathing!!
+            assertEquals(140,breathing.rates.size)
+            assertEquals(15.0,breathing.median!!,.01)
             db.writableDatabase.execSQL("UPDATE samples SET rr_ms=NULL")
             assertNull(db.autoNight(0L,10800000L).variability)
+            assertNull(db.autoNight(0L,10800000L).breathing?.median)
             db.writableDatabase.execSQL("UPDATE samples SET firmware=NULL")
             assertNull(db.autoNight(0L,10800000L).night())
         }

@@ -81,3 +81,6 @@ IMPLEMENTED · Current-link GATT inventory and counters, optional MTU check. HAR
 - #46 · IMPLEMENTED interactive sleep timeline. Stage classification remains BLOCKED.
 
 - #48 · IMPLEMENTED research map. PLANNED offline differential tests. Hardware history still BLOCKED.
+
+- #50 · IMPLEMENTED overnight breathing display and pulse summaries. HARDWARE_VALIDATION_REQUIRED.
+- #48 · IMPLEMENTED private archive signal preview. BLOCKED on real records for validation.

@@ -299,6 +299,7 @@ internal fun Epoch(radio: Radio, capture: Boolean, setCapture: (Boolean) -> Unit
                                 Line("Heart rate", if (demo) "Example only" else live?.let { "${it.reading.bpm} bpm" } ?: "—")
                                 Line("Latest RR", if (demo) "—" else live?.reading?.rrMs?.lastOrNull()?.let { "${it.roundToInt()} ms" } ?: "—")
                                 Line("Sleeping pulse",entry?.resting?.let { "$it bpm" } ?: "—")
+                                if (!demo) Line("Breathing · experimental",nights[today]?.breathing?.median?.let { "${it.one()} /min" } ?: "—")
                                 if (!demo) Line("Sleep HRV · RMSSD",nights[today]?.hrv?.median.millis())
                                 Line(if (demo) "SDNN" else "5 min RR spread", (entry?.rrSpread ?: entry?.sdnn)?.let { "$it ms" } ?: "—")
                                 Line("Estimated sleep", entry?.asleepMinutes.time())
@@ -329,7 +330,7 @@ internal fun Epoch(radio: Radio, capture: Boolean, setCapture: (Boolean) -> Unit
                             }
                             if (!demo) HistoryPanel(app, today)
                         }
-                        2 -> SleepScreen(today,log,debt,if (demo) null else nights[today],demo)
+                        2 -> SleepScreen(today,log,debt,if (demo) emptyMap() else nights,demo)
                     }
                     Text("Device → Stop recording ends collection. Saved data stays on this phone.",
                         style = MaterialTheme.typography.bodySmall)
@@ -436,7 +437,8 @@ private fun DebtPanel(debt: SleepDebt) {
 }
 
 @Composable
-private fun SleepScreen(today: LocalDate, log: Map<LocalDate,Night>, debt: SleepDebt, data: AutoNight?, demo: Boolean) {
+private fun SleepScreen(today: LocalDate, log: Map<LocalDate,Night>, debt: SleepDebt, nights: Map<LocalDate,AutoNight>, demo: Boolean) {
+    val data = nights[today]
     val current = log[today]
     val window = data?.window
     val clock = DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.systemDefault())
@@ -448,6 +450,8 @@ private fun SleepScreen(today: LocalDate, log: Map<LocalDate,Night>, debt: Sleep
         if (window != null) {
             Line("Local time",time(window.start)+" – "+time(window.end))
             val rows = window.minutes
+            Line("Average sleeping pulse","${rows.map { it.pulse }.average().one()} bpm")
+            Line("Minute range","${rows.minOf { it.pulse }.roundToInt()}–${rows.maxOf { it.pulse }.roundToInt()} bpm")
             val low = rows.minOf { it.pulse }-2
             val range = rows.maxOf { it.pulse }+2-low
             Canvas(Modifier.fillMaxWidth().height(108.dp)) {
@@ -477,6 +481,24 @@ private fun SleepScreen(today: LocalDate, log: Map<LocalDate,Night>, debt: Sleep
             Text(hrv.description)
         }
         Text("Experimental beat-to-beat estimate. Recovery uses a separate RR spread baseline.",style=MaterialTheme.typography.bodySmall)
+    }
+    if (!demo) Panel {
+        Caption("Overnight breathing   /   Experimental")
+        val summary = data?.breathing
+        Text(summary?.median?.let { "${it.one()} breaths/min" } ?: "—",fontSize=28.sp,fontWeight=FontWeight.Bold)
+        if (summary != null) {
+            Line("Minutes passed","${summary.rates.size} / ${summary.eligible}")
+            if (summary.median == null) Text("Need ${summary.required} minutes with steady beat timing and a clear rhythm.")
+        } else Text("Waiting for inferred sleep.")
+        val week = (6L downTo 0L).map { today.minusDays(it) }.map { it to nights[it]?.breathing?.median }
+        if (week.any { it.second != null }) {
+            Caption("Breaths per minute   /   7 nights")
+            WeekBars(week.map { (day,rate) -> day to rate?.let { (it*10).roundToInt() } },listOf(purple,blue))
+            var expanded by remember { mutableStateOf(false) }
+            TextButton(onClick={ expanded = !expanded }) { Text(if (expanded) "Hide rates" else "Show nightly rates") }
+            if (expanded) week.forEach { (day,rate) -> Line(day.format(DateTimeFormatter.ofPattern("EEE, MMM d")),rate.one()) }
+        }
+        Text("Estimated from changes in beat intervals. This cannot detect breathing problems.",style=MaterialTheme.typography.bodySmall)
     }
     DebtPanel(debt)
     Panel {

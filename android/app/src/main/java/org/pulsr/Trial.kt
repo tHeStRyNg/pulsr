@@ -95,12 +95,15 @@ internal class Trial(private val started: Long, private val now: Long = Instant.
 }
 
 // Re-open only the bounded private archive. Exclude duplicate or ambiguous timestamps.
-internal fun trialPreview(bytes: ByteArray, now: Long): List<HistoricalCandidate> {
+internal fun trialPreview(bytes: ByteArray, now: Long) =
+    archiveFields(bytes,now).mapNotNull { it.cardiac }
+
+internal fun archiveFields(bytes: ByteArray, now: Long): List<ArchiveFields> {
     if (bytes.size > 65536) return emptyList()
     val reader = FrameReader()
     val rows = bytes.asList().chunked(1024).flatMap { reader.feed(it.toByteArray()) }
-        .mapNotNull { inspectHistory(it, (now-7*86400)..(now+15)) }.distinct()
+        .mapNotNull { inspectFields(it, (now-7*86400)..(now+15)) }.distinct()
     val byIndex = rows.groupingBy { it.index }.eachCount()
-    val byTime = rows.groupingBy { it.epochSecond }.eachCount()
-    return rows.filter { byIndex[it.index] == 1 && byTime[it.epochSecond] == 1 }.sortedBy { it.epochSecond }
+    val byTime = rows.groupingBy { it.second }.eachCount()
+    return rows.filter { byIndex[it.index] == 1 && byTime[it.second] == 1 }.sortedBy { it.second }
 }
