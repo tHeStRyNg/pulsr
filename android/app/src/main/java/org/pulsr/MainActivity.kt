@@ -84,7 +84,9 @@ internal fun Diagnostics(radio: Radio, scan: () -> Unit, capture: Boolean, setCa
         contentPadding = PaddingValues(vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Text("Device · 0.8.8", style = type.headlineLarge)
+            Text("Device · ${BuildConfig.VERSION_NAME}", style = type.headlineLarge)
+            if (BuildConfig.APPLICATION_ID.endsWith(".sandbox"))
+                Text("Isolated test installation · previous EPOCH HEALTH data stays in the original app.",style=type.bodySmall)
             Text(radio.status, style = type.titleMedium)
             observation?.let {
                 Text("${it.reading.bpm} BPM · Received ${it.received}", style = type.bodySmall)
@@ -151,6 +153,8 @@ internal fun Diagnostics(radio: Radio, scan: () -> Unit, capture: Boolean, setCa
                 if (radio.trialActive) {
                     LinearProgressIndicator(Modifier.fillMaxWidth())
                     Button(onClick = { app.finish() }) { Text("Stop trial and disconnect") }
+                } else if (BuildConfig.APPLICATION_ID.endsWith(".sandbox")) {
+                    Text("Historical transfer is disabled in this independent test installation.")
                 } else if (!radio.trialUsed && result?.summary != null && port != null) {
                     var confirm by remember(port) { mutableStateOf(false) }
                     if (radio.info["Firmware"] != "50.44.1.0" || result.message.contains("cleanup unconfirmed"))

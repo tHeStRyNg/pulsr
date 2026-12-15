@@ -3,11 +3,15 @@ plugins {
     id("org.jetbrains.kotlin.android") version "2.2.21"
     id("org.jetbrains.kotlin.plugin.compose") version "2.2.21"
 }
+val separateTestApp = providers.gradleProperty("epochSideBySide")
+    .map { it.equals("true", ignoreCase = true) }.getOrElse(false)
+
 android {
     namespace = "org.pulsr"
     compileSdk = 36
     defaultConfig {
-        applicationId = "org.epochhealth.storage"
+        applicationId = if (separateTestApp) "org.epochhealth.storage.sandbox" else "org.epochhealth.storage"
+        manifestPlaceholders["epochAppLabel"] = if (separateTestApp) "EPOCH HEALTH TEST" else "EPOCH HEALTH"
         minSdk = 31
         targetSdk = 36
         versionCode = 18

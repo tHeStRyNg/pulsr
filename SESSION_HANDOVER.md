@@ -1,3 +1,7 @@
+# 0.8.9 sandbox build (signature-conflict workaround)
+
+Owner reported Android install conflict with existing `org.epochhealth.storage`. The original app is not to be uninstalled or wiped. Branch `android/0.8.9-sandbox-apk` adds a second CI APK package `org.epochhealth.storage.sandbox` labeled EPOCH HEALTH TEST, in addition to the unchanged-package debug APK. Sandbox stores data independently, cannot import original measurements, and explicitly blocks the history trial because the original trial reservation is app-private and already consumed. Test only one BLE client at a time. Follow `docs/TESTING.md`. Do not merge or release without permission; hardware check still pending. GitHub Actions results must be checked separately.
+
 # 0.8.9-dev · Passive subscription evidence
 
 Branch android/cccd-visibility-0.8.9 stacked on ci/offline-history-validation-0.8.8. Implements explicit CCCD request/confirmation states for 2A37 and 0003/0004/0005/0007 (no new BLE writes, history requests, subscriptions or record import). Adds synthetic tests and report v4. Physical OnePlus Nord CE5 validation and CI result must be recorded separately; do not claim either before verification. Follow docs/BLE_CHANNELS.md and docs/TESTING.md. The 0.8 history one-shot remains used; do not repeat. Preserve main, signing and private phone data. No merges or release without approval.
