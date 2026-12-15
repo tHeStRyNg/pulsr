@@ -467,6 +467,7 @@ private fun SleepScreen(today: LocalDate, log: Map<LocalDate,Night>, debt: Sleep
             Text("Inferred from recorded pulse. Quiet rest can look like sleep. Gaps stay blank. No stage detection or offline backfill.",style=MaterialTheme.typography.bodySmall)
         }
     }
+    SleepTimeline(today, window)
     if (!demo) Panel {
         Caption("Sleep HRV   /   RMSSD")
         Text(data?.hrv?.median.millis(),fontSize=30.sp,fontWeight=FontWeight.Black)

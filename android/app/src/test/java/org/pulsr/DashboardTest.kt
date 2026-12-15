@@ -59,6 +59,18 @@ class DashboardTest {
         ui.onAllNodes(hasSetTextAction()).assertCountEquals(0)
     }
 
+    @Test fun sleepZoomAndPlaceholders() {
+        for (width in listOf(5,60,1440)) for (minute in 0..1439) {
+            val left = sleepViewport(minute,width)
+            org.junit.Assert.assertTrue(left >= 0 && left + width <= 1440 && minute in left until left+width)
+        }
+        ui.onNodeWithText("Sleep").performClick()
+        ui.onNodeWithText("5m").performScrollTo().performClick()
+        ui.onNodeWithContentDescription("Inspect sleep timeline").performScrollTo().performTouchInput { swipeRight() }
+        for (stage in listOf("Awake","REM","Light","Deep")) ui.onNodeWithText(stage).assertExists()
+        ui.onNodeWithText("Sleep stages unavailable",substring=true).assertExists()
+    }
+
     @Test fun localTimeAcrossMidnight() {
         val zone = java.time.ZoneOffset.ofHours(1)
         for (step in listOf(1,12,288)) {
@@ -74,7 +86,8 @@ class DashboardTest {
         ui.waitUntil(10000) { ui.onAllNodesWithText("12s bins",substring=true).fetchSemanticsNodes().isNotEmpty() }
         ui.onNodeWithContentDescription("Heart rate from",substring=true).performScrollTo().performTouchInput { click(center) }
         ui.onNodeWithText("12s average from shown time").assertExists()
-        ui.onNodeWithText("Resume").performScrollTo().performClick()
+        ui.onNodeWithText("Resume").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        ui.onNodeWithText("12s bins",substring=true).assertExists()
         ui.onNodeWithText("RECOVERY").performScrollTo().performClick()
         ui.onNodeWithText("7-day trend").assertExists()
         ui.onNodeWithText("Overnight SDNN").assertExists()

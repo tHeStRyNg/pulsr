@@ -1,5 +1,7 @@
 # 8.0.6-dev · Monday–Sunday sleep debt
 
+Check #46 zoom, selected minute and placeholder lanes on Sleep. No stage estimates.
+
 Check #45 on Home in all three chart ranges. 1h and 24h use interval start times.
 
 Branch android/monday-debt-8.0.6 stacked on #44. Check Home and Sleep against docs/TESTING.md for #41. Physical UI verification pending. No BLE changes.

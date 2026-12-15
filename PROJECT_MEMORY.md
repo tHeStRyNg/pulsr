@@ -76,3 +76,5 @@ Owner clarified cumulative lost sleep across a week. Use the fixed 465-minute ba
 #43 WHOOP-only steps. No phone input. Layout 18 counter semantics unverified. No new trial authorization.
 
 8.0.6 supersedes #41 rolling debt with Monday–Sunday by local wake date. Reset the displayed balance on Mondays. Keep historical records and sleep scoring unchanged.
+
+8.0.6 #45 and #46 use local phone time. Heart rate selections identify the interval start. The Sleep timeline shows inferred minutes only, separate from empty stage lanes.

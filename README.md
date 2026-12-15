@@ -8,6 +8,8 @@
 
 For a fresh install, sign in to GitHub, open a successful EPOCH HEALTH run, download **EPOCH-HEALTH-debug**, extract the ZIP and install **EPOCH-HEALTH.apk**. Disconnect previous apps first. Keep earlier builds installed to preserve their journals. Look for **Device · 8.0.6** in the new app. In EPOCH HEALTH open **Device → Scan nearby**, grant Nearby devices and notification permissions, select your strap and return to **Home**.
 
+**Sleep timeline.** Drag across 24h, 1h or 5m to inspect a local minute. The slider moves through the full day ending at local noon. Purple shows inferred sleep. Awake, REM, Light and Deep are empty placeholders.
+
 **Heart rate.** Drag the Home chart to inspect BPM and local date and time. The 5m view shows individual seconds. The 1h and 24h views show 12-second and 288-second averages with interval start times. Tap Resume to follow new data.
 
 **WHOOP steps research.** Health graphs changes in a candidate wrist counter from eligible private history records only. No live pedometer or verified daily counts yet. No phone steps. See [#43](https://github.com/tHeStRyNg/pulsr/issues/43).

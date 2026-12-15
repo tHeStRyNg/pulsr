@@ -77,3 +77,5 @@ IMPLEMENTED · Current-link GATT inventory and counters, optional MTU check. HAR
 - 8.0.6 · #41 · IMPLEMENTED Monday–Sunday debt. Awaiting phone verification.
 
 - #45 · IMPLEMENTED selected BPM with local timestamp. Phone verification pending.
+
+- #46 · IMPLEMENTED interactive sleep timeline. Stage classification remains BLOCKED.

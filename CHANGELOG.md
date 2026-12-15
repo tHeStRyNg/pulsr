@@ -1,7 +1,8 @@
 # Android changelog
 
-## 8.0.6-dev · Calendar week
+## 8.0.6-dev · Sleep and heart rate charts
 
+- Add an interactive Sleep timeline with an inferred sleep band and empty stage lanes.
 - Show local time and date beside selected BPM, with separate live reading and Resume button.
 - Show sleep debt Monday through Sunday. Exclude future nights from coverage and start a new balance each Monday.
 

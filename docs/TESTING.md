@@ -100,3 +100,5 @@ Check Sleep and Health after recording overnight. Compare RMSSD in ms across bot
 8.0.5 · Open Health → WHOOP steps outside demo. Without a recent usable archive expect seven dashes and Unavailable. No phone permission prompt. Future validation requires independent time-aligned bracelet records during rest, counted walks and stationary arm movements. Do not repeat a spent history trial.
 
 8.0.6 · #45 · Drag across all three Home chart ranges. Check that time and BPM move together. At midnight check the local date changes. Missing bins should show time without BPM. Verify that Resume follows new data.
+
+8.0.6 · #46 · On Sleep, select a recorded minute and zoom to 1h and 5m. Check the selected local minute stays fixed. Drag through a gap and verify no BPM appears. Move the slider to both ends. Awake, REM, Light and Deep must remain empty even during inferred sleep.
