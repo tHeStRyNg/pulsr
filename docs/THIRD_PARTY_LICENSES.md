@@ -28,3 +28,5 @@ EPOCH Health 0.2 adds test-only Robolectric 4.16 (MIT) and AndroidX Compose ui-t
 Research references for #10 only. [ryanbr/noop at 2a1de76](https://github.com/ryanbr/noop/tree/2a1de76) uses PolyForm Noncommercial 1.0.0. Reviewed published transport and sensor field descriptions only. [Sophonbot0/whoop-vault](https://github.com/Sophonbot0/whoop-vault/tree/bd43855) is an MIT research lead with unverified hardware claims. Neither contributed code or a dependency. No proprietary WHOOP software, data or assets were included.
 
 OpenStrap/protocol 0a7160d and OpenStrap/edge 415e32b (AGPL v3). Research references only for motion counter field and limitations. No source included or dependency added. See WHOOP5_PROTOCOL.md.
+
+[LeonardSEO/wearable5.0](https://github.com/LeonardSEO/wearable5.0) a43505f and [vmenon04/tether](https://github.com/vmenon04/tether) PR 59 are MIT-licensed research references for #48. OpenStrap remains a research reference only. No code, fixtures or dependencies imported.

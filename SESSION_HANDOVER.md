@@ -1,3 +1,7 @@
+# Research #48 · Gen5 metric evidence
+
+Branch android/metric-evidence based on #47. Read docs/WHOOP5_METRICS.md. Next step is offline field validation. The one-time trial remains spent. No APK changes.
+
 # 8.0.6-dev · Monday–Sunday sleep debt
 
 Check #46 zoom, selected minute and placeholder lanes on Sleep. No stage estimates.
