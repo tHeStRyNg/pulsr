@@ -1,14 +1,18 @@
 # EPOCH HEALTH for Android · Pulsr fork
 
-**Android 12+ testing preview · 0.8.3-dev**. EPOCH HEALTH connects directly over Bluetooth without a login, subscription check or internet permission. This is an independent wellness app. It has no affiliation with WHOOP.
+**Android 12+ testing preview · 0.8.4-dev**. EPOCH HEALTH connects directly over Bluetooth without a login, subscription check or internet permission. This is an independent wellness app. It has no affiliation with WHOOP.
 
-[Download from GitHub Actions](https://github.com/tHeStRyNg/pulsr/actions/workflows/android-ci.yml?query=branch%3Aandroid%2Fscreenshots-0.8.3) · [Phone test guide](docs/TESTING.md) · [Hardware evidence](docs/HARDWARE_COMPATIBILITY.md) · [Roadmap](ROADMAP.md)
+[Download from GitHub Actions](https://github.com/tHeStRyNg/pulsr/actions/workflows/android-ci.yml?query=branch%3Aandroid%2Fsleep-debt-0.8.4) · [Phone test guide](docs/TESTING.md) · [Hardware evidence](docs/HARDWARE_COMPATIBILITY.md) · [Roadmap](ROADMAP.md)
 
 **Updating from 0.5–0.8?** Use an APK signed by the same developer key. CI debug signatures can differ. If Android rejects the update, keep your existing app installed to preserve your local data.
 
-For a fresh install, sign in to GitHub, open a successful EPOCH HEALTH run, download **EPOCH-HEALTH-debug**, extract the ZIP and install **EPOCH-HEALTH.apk**. Disconnect previous apps first. Keep earlier builds installed to preserve their journals. Look for **Device · 0.8.3** in the new app. In EPOCH HEALTH open **Device → Scan nearby**, grant Nearby devices and notification permissions, select your strap and return to **Home**.
+For a fresh install, sign in to GitHub, open a successful EPOCH HEALTH run, download **EPOCH-HEALTH-debug**, extract the ZIP and install **EPOCH-HEALTH.apk**. Disconnect previous apps first. Keep earlier builds installed to preserve their journals. Look for **Device · 0.8.4** in the new app. In EPOCH HEALTH open **Device → Scan nearby**, grant Nearby devices and notification permissions, select your strap and return to **Home**.
 
-**Screenshots in 0.8.3.** Enable **Device → Privacy → Allow screenshots**, then open the screen to capture. Protection returns when the app pauses. Avoid sharing device identifiers or personal readings publicly.
+**Overnight HRV.** Sleep and Health show experimental RMSSD from recorded beat intervals. Sleep shows how many five-minute windows passed. A dash means insufficient data. No sleep stage is assumed.
+
+**Sleep debt.** Home shows the last seven wake dates’ estimated balance. In Sleep, expand Show nightly changes to see what added to or reduced it. Missing nights stay blank. See [the calculation](docs/DATA_MODEL.md#084-rolling-sleep-debt).
+
+**Screenshots.** Enable **Device → Privacy → Allow screenshots**, then open the screen to capture. Protection returns when the app pauses. Avoid sharing device identifiers or personal readings publicly.
 
 **Bluetooth diagnostics.** Open Device → Bluetooth channels to inspect the current connection. The optional Check link size button requests Android MTU negotiation before a range check. Save a report while connected. No additional history request is required.
 

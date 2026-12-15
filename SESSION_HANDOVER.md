@@ -1,3 +1,7 @@
+# 0.8.4 · Weekly sleep debt and experimental RMSSD
+
+Branch android/sleep-debt-0.8.4 stacked on #39. Issues #41 and #27 await phone validation. Local android/EPOCH-HEALTH-0.8.4.apk code 13 matches previous local signer. 53 tests passed, lint had three warnings, both debug APKs built. Run android/gradlew from android as ./gradlew testDebugUnitTest lintDebug assembleDebug assembleDebugAndroidTest. Check CI on the branch and follow docs/TESTING.md. No instrumented run or new hardware trial.
+
 # 0.8.3 · Temporary screenshot access
 
 Branch android/screenshots-0.8.3 stacked on #37. Local android/EPOCH-HEALTH-0.8.3.apk version code 12 uses the 0.8.2 key. Device → Privacy → Allow screenshots. Resets on pause. Local build, lint, both debug assemblies, 49 JVM tests and signature verification passed. Owner screenshots received. Both inferred sleep boundaries manually verified for one night. See #38 for remaining checks. No BLE changes or additional trial approval.

@@ -1,5 +1,10 @@
 # Android changelog
 
+## 0.8.4-dev · Rolling sleep debt
+
+- Show experimental overnight RMSSD and five-minute window coverage separately from the recovery baseline.
+- Show a seven-night balance on Home and a nightly breakdown on Sleep. Track partial coverage, accumulated shortfall and repayments separately. Preserve existing sleep scoring.
+
 ## 0.8.3-dev · Screenshot controls
 
 - Allow opt-in screenshots across tabs until the activity pauses. Protection remains enabled on launch.

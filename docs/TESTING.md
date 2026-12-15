@@ -90,3 +90,9 @@ Keep the current installation and update with the same signing key. The history 
 ## 0.8.3 capture check
 
 Use the synthetic demo or a screen without private information. Confirm capture is protected at launch. In Device → Privacy enable Allow screenshots. Switch tabs and test a normal Android screenshot. Turn off the switch and verify protection. Enable it again, leave EPOCH HEALTH and return. Confirm the switch is off and screenshots are blocked again. No BLE commands or fresh device trial required.
+
+## 0.8.4 sleep debt
+
+Check Home and Sleep agree for the same local wake date. Open Show nightly changes. Missing days show a dash. Synthetic demo data stays separate. With five consecutive 6h 45m nights the running balance increases by one hour each night. An 8h 45m sixth night reduces it to four hours. Verify the oldest date rolls off, no advance credit accumulates and blank weeks do not show zero. No additional hardware trial needed.
+
+Check Sleep and Health after recording overnight. Compare RMSSD in ms across both screens. Verify Sleep shows passing versus eligible blocks, a limited sample warning for one or two and a dash for zero. Check with demo off.
