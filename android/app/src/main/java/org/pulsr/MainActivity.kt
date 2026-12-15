@@ -84,7 +84,7 @@ internal fun Diagnostics(radio: Radio, scan: () -> Unit, capture: Boolean, setCa
         contentPadding = PaddingValues(vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Text("Device · 0.8.8", style = type.headlineLarge)
+            Text("Device · ${BuildConfig.VERSION_NAME}", style = type.headlineLarge)
             Text(radio.status, style = type.titleMedium)
             observation?.let {
                 Text("${it.reading.bpm} BPM · Received ${it.received}", style = type.bodySmall)
@@ -123,7 +123,7 @@ internal fun Diagnostics(radio: Radio, scan: () -> Unit, capture: Boolean, setCa
                 else "You can switch apps or lock the phone. Keep Bluetooth on and the strap nearby.")
         }
         item {
-            if (selected != null && !radio.trialActive) {
+            if (selected != null && !radio.trialActive && !radio.syncActive) {
                 if (radio.sizePending) Text("Waiting for Android link size…") else StorageCard(radio)
                 if (radio.linkSummary.isNotBlank()) Panel {
                     Caption("BLE channel monitor")
@@ -138,7 +138,7 @@ internal fun Diagnostics(radio: Radio, scan: () -> Unit, capture: Boolean, setCa
                     }
                 }
             }
-            if (radio.lastLink.isNotBlank() && !radio.trialActive) Panel {
+            if (radio.lastLink.isNotBlank() && !radio.trialActive && !radio.syncActive) Panel {
                 Caption("Previous BLE connection")
                 Text(radio.lastLink,style=type.bodySmall)
                 TextButton(onClick=radio::clearLastLink) { Text("Clear previous summary") }
@@ -173,7 +173,30 @@ internal fun Diagnostics(radio: Radio, scan: () -> Unit, capture: Boolean, setCa
                     }
                 }
             }
-            if (selected == null && (radio.trialReport != null || radio.lastLink.isNotBlank()))
+            if (radio.syncActive || radio.syncReport != null || (port != null && result?.summary != null)) Panel {
+                Caption("WHOOP 5 historical sync · SYNC-09")
+                radio.syncReport?.let { Text(it) }
+                if (radio.syncActive) {
+                    LinearProgressIndicator(Modifier.fillMaxWidth())
+                    Text("Temporary sync mode may persist until disconnection. No history acknowledgement is sent.")
+                    Button(onClick = { app.finish() }) { Text("Stop test and disconnect") }
+                } else if (radio.syncUsed) {
+                    Text("One-time test consumed. No automatic repeat.")
+                    if (radio.syncHasArchive) Text("Private historical frames saved on this phone; not imported into scores.")
+                } else if (port != null && result?.summary != null) {
+                    var confirmSync by remember(port) { mutableStateOf(false) }
+                    if (radio.info["Firmware"] != "50.44.1.0" || result.message.contains("cleanup unconfirmed"))
+                        Text("Requires firmware 50.44.1.0 and a clean range check.")
+                    else OutlinedButton(onClick = { confirmSync = true }) { Text("One-time sync-mode history test") }
+                    if (confirmSync) AlertDialog(onDismissRequest = { confirmSync = false },
+                        title = { Text("Use one authorized history test?") },
+                        text = { Text("On your own WHOOP 5.0 only. This sends ENTER_HIGH_FREQ_SYNC (96), then SEND_HISTORICAL_DATA (22) once after subscription callbacks. No ACK, trim, clock, reset, firmware or automatic retry. EPOCH disconnects at the first history chunk end, 64 KiB phone intake or 30 seconds. Sync mode might affect WHOOP until disconnect and cannot guarantee cursor safety. All data remain private. This separate permission is permanently consumed before command 96.") },
+                        confirmButton = { TextButton(onClick = { confirmSync = false; radio.beginSyncTrial(port) }) {
+                            Text("Run test once") } },
+                        dismissButton = { TextButton(onClick = { confirmSync = false }) { Text("Cancel") } })
+                }
+            }
+            if (selected == null && (radio.trialReport != null || radio.syncReport != null || radio.lastLink.isNotBlank()))
                 DiagnosticExport(radio,app.history)
         }
         items(rows, key = { it.device.address }) { row ->
@@ -191,7 +214,7 @@ internal fun Diagnostics(radio: Radio, scan: () -> Unit, capture: Boolean, setCa
                 listOf("Manufacturer", "Model", "Firmware", "Battery").forEach {
                     Text("$it  ·  ${radio.info[it] ?: "—"}")
                 }
-                if (!radio.trialActive) DiagnosticExport(radio, app.history)
+                if (!radio.trialActive && !radio.syncActive) DiagnosticExport(radio, app.history)
                 Text("Service hints · no sensor values inferred", style = type.titleMedium)
                 Text(radio.advertisedSensors.joinToString().ifEmpty { "No additional hints" })
                 Text("Reconnect attempts · ${radio.retries}")
@@ -216,7 +239,7 @@ private fun StorageCard(radio: Radio) {
             when {
                 port == null -> Text("Waiting for compatible WHOOP command channels. Standard BPM alone cannot show storage.")
                 result == null -> {
-                    Text("Query an estimated record count and ring positions. This does not download heart rate or sleep history. A successful check unlocks the separate one-time trial below on supported firmware.")
+                    Text("Query an estimated record count and ring positions. This does not download heart rate or sleep history. A successful check enables the separately approved SYNC-09 test below, once on supported firmware.")
                     OutlinedButton(onClick = { confirm = true }) { Text("Run analysis") }
                 }
                 else -> {

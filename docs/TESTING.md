@@ -114,3 +114,14 @@ Follow [BLE channel checks](BLE_CHANNELS.md). Verify the HR counts grow, no unsu
 ## 0.8.9 passive CCCD visibility
 
 Verify on the owner's OnePlus Nord CE5 (reported Android 16/16.05) without changing device configuration. Record two minutes of live standard HR and inspect Device → BLE channel monitor. The report should show a confirmed 2A37 enable and show 0004/0005/0007 as not requested on that link. It must not infer notification state from 2902 presence. An optional already-authorized range check should show 0003 enabled and, after successful cleanup, disabled. Do not repeat the already-consumed one-shot historical transfer. Confirm version code 18, diagnostic report v4, and retention of existing phone data. If the install signature differs, stop instead of uninstalling. Only redacted reports are appropriate for engineering review.
+
+## 0.9.0 SYNC-09 owner-initiated history feasibility test
+
+Build branch `android/history-sync-trial-0.9.0` with `./gradlew lintDebug testDebugUnitTest assembleDebug assembleDebugAndroidTest` plus Python offline tests. CI debug artifacts are signed with a different certificate from the installed phone app: **never install the GitHub CI APK over the original**. Use the privately locally re-signed artifact only, with the original `debug.keystore`, then validate matching signing SHA-256 / exact package `org.epochhealth.storage` before installing. No keystore in Git or workflow. Keep version code 19.
+
+1. In-place install without clearing data, confirm original 0.8 history trial report still present and previous HR/RR. Device → Scan → select owned WHOOP 5.0, firmware exactly 50.44.1.0. Disconnect competing BLE clients. Keep phone awake.
+2. Device → Run analysis, confirm valid storage range and successful 0003 notification cleanup on this link. This step queries metadata, not history.
+3. Read the warning and select **One-time sync-mode history test** only when ready. This permanently consumes the new SYNC-09 permission, even if Bluetooth fails. It enables 0003/4/5/7, issues 96 once, then after successful GATT write callback and a 500 ms delay issues 22 once. No auto retry or 23 ACK.
+4. Automatic stop at first END / 64 KiB received / 30 seconds including setup / error. EPOCH disconnects. The strap may retain internal mode; no reset/exit command is sent. No guaranteed nondestructive effect on device cursors.
+5. Export the **redacted** report only. Compare `Sync 96 GATT confirmed`, `WHOOP accepted`, `History 22`, `start seen`, `record frames` and `bytes received`. The raw test archive stays private on-device, outside the reporting format and phone observation database.
+6. No further attempt or ACK unless separately discussed and approved. After a test, the button should stay unavailable across restarts and upgrades.

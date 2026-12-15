@@ -1,3 +1,7 @@
+# EPOCH HEALTH 0.9.0-dev · SYNC-09 handover (2026-12-16)
+
+Separate owner authorization: one manually confirmed 96 → 22 on owned WHOOP firmware 50.44.1.0 after completed range probe, with no retries, ACK or other strap commands. Reservation `history-sync-trial-09` is new and persistent before command 96; **do not change** existing `history-trial-08` used flag, `history-08.bin` archive, phone data or package `org.epochhealth.storage`. Trial time cap 30s including setup; maximum intake 64 KiB; first END/disconnect. New frames quarantine only in `noBackupFilesDir/history-sync-09.bin`. Sync GATT response vs WHOOP response are separately reported. Hardware outcome unknown until physical attempt. GitHub CI key does not match original signer; downloaded debug artifact must be signed locally with original uploaded `debug.keystore`, never commit key or passwords. No merge/release without owner approval.
+
 # 0.8.9-dev · Passive subscription evidence
 
 Branch android/cccd-visibility-0.8.9 stacked on ci/offline-history-validation-0.8.8. Implements explicit CCCD request/confirmation states for 2A37 and 0003/0004/0005/0007 (no new BLE writes, history requests, subscriptions or record import). Adds synthetic tests and report v4. Physical OnePlus Nord CE5 validation and CI result must be recorded separately; do not claim either before verification. Follow docs/BLE_CHANNELS.md and docs/TESTING.md. The 0.8 history one-shot remains used; do not repeat. Preserve main, signing and private phone data. No merges or release without approval.

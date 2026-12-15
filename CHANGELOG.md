@@ -1,5 +1,12 @@
 # Android changelog
 
+## 0.9.0-dev · SYNC-09 one-time history feasibility (#29)
+
+- Owner-authorized manual 96 → 22 test with sequential CCCD callbacks, separately reserved single use, 500 ms sync write-to-history delay, 30s / 64 KiB / first-END stop and no auto retry. Does not alter or reset the original 0.8 consumed trial.
+- Quarantines validated received frames separately, reports only aggregate statuses. No ACK, trim, clock, reset, mode exit or automatic import. Firmware 50.44.1.0 success not established.
+- Version code 19, report v5. Installation requires locally matching key, not GitHub CI debug key.
+
+
 ## 0.8.9-dev · Build 18
 
 - Track only EPOCH-queued CCCD enable/disable intents and Android GATT callbacks; distinguish not-requested channels from silent subscribed channels. No additional BLE subscriptions or commands (#52).

@@ -86,3 +86,7 @@ IMPLEMENTED · Current-link GATT inventory and counters, optional MTU check. HAR
 - #48 · IMPLEMENTED private archive signal preview. BLOCKED on real records for validation.
 
 - #52 · IMPLEMENTED passive channel monitor. HARDWARE_VALIDATION_REQUIRED for callback timing, report and platform encryption status.
+
+## 0.9.0 · SYNC-09 (#29)
+
+IMPLEMENTATION IN PROGRESS. Separate user authorization for one manual 96 → 22 hardware feasibility trial; await CI + owner-installed, matching-signed APK. No ACK, trim, clock, firmware or mode-exit commands. History retrieval, full backfill and production import remain BLOCKED until actual type-47 record frames and cursor safety are verified on 50.44.1.0.
