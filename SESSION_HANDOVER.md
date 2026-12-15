@@ -1,4 +1,10 @@
-# PAUSED by owner · EPOCH HEALTH 0.8.2
+# 2026-12-15 · 0.8.2 overnight review
+
+Review only. Both 0.8.2 build checks passed on 4ab7f76. Owner manually confirmed automatic sleep detection on one night. Closed #11 for detection and moved remaining validation to #38. Updated #24 and #29. No new trial. No raw reports in Git. Previous pause remains in effect for development.
+
+The two exports share the same cached range and last historical trial. The standard HR counter increased without new retry events. Command notifications reached 124 bytes on this connection. MTU unreported. No evidence of offline history transfer. Next review #38 and #27 before reporting accuracy or recovery.
+
+## Prior pause by owner · EPOCH HEALTH 0.8.2
 
 Stop all work until owner resumes. Branch android/link-0.8.2, pushed APK source 4ab7f76, draft PR #37. Signed local android/EPOCH-HEALTH-0.8.2.apk version code 11 matches 0.8.1 signer. Local 48 tests passed, lint 0 errors and 3 warnings. Remote push initially failed resolving dependencies and was retried. Verify final Actions state on resume. No merge, release, deployment or new device trial.
 
