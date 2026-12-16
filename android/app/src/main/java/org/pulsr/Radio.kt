@@ -68,6 +68,95 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
         private set
     internal var lastLink by mutableStateOf("")
         private set
+
+    // Explicit user opt-in, read-only vendor notification tracing. CCCD writes
+    // enable subscriptions; no WHOOP commands are issued by this mode.
+    private var bleDebug: PassiveBleLog? = null
+    private var debugChannels = emptyList<BluetoothGattCharacteristic>()
+    private var debugEnabling = 0
+    private var debugSettingUp = false
+    internal var debugLogging by mutableStateOf(false)
+        private set
+    internal var debugReady by mutableStateOf(
+        java.io.File(context.noBackupFilesDir,"ble-protocol-debug.log").exists())
+        private set
+    internal var debugStatus by mutableStateOf("Passive BLE trace is off")
+        private set
+    internal var debugNotifications by mutableIntStateOf(0)
+        private set
+    private val debugTimeout = Runnable {
+        if (debugLogging) close("Passive BLE trace stopped at 10-minute limit")
+    }
+
+    internal suspend fun saveDebugToDownloads() = PassiveBleLog.saveToDownloads(context)
+
+    internal fun startPassiveDebug() {
+        val link = gatt ?: return
+        if (debugLogging || trial != null || syncTrial != null ||
+            sizePending || probeView?.running == true || probePort == null ||
+            info["Firmware"] != "50.44.1.0") {
+            debugStatus = "Connect supported WHOOP and finish any range analysis first."
+            return
+        }
+        val service = link.getService(whoop) ?: return
+        val found = listOf(3,4,5,7).mapNotNull { number ->
+            service.getCharacteristic(
+                UUID.fromString("fd4b000$number-cce1-4033-93ce-002d5875f58a")
+            )?.takeIf { it.properties and BluetoothGattCharacteristic.PROPERTY_NOTIFY != 0 &&
+                it.getDescriptor(sig("2902")) != null }
+        }
+        if (found.size != 4) {
+            debugStatus = "Missing a notification channel. No subscriptions requested."
+            return
+        }
+        val recording = runCatching { PassiveBleLog(context) }.getOrElse {
+            debugStatus = "Cannot create private BLE trace file."
+            return
+        }
+        bleDebug = recording
+        debugChannels = found
+        debugEnabling = 0
+        debugSettingUp = true
+        debugLogging = true
+        debugReady = false
+        debugNotifications = 0
+        debugStatus = "Subscribing to passive vendor notifications…"
+        recording.log("DEVICE_PRESENT firmware=50.44.1.0 channels=0003,0004,0005,0007 " +
+            "no_vendor_command_writes=TRUE")
+        main.postDelayed(debugTimeout,600000)
+        advancePassiveDebug(link)
+    }
+
+    private fun advancePassiveDebug(link: BluetoothGatt) {
+        if (!debugSettingUp || !debugLogging) return
+        if (debugEnabling >= debugChannels.size) {
+            debugSettingUp = false
+            debugStatus = "Recording passive WHOOP notifications (10-minute maximum)"
+            bleDebug?.log("CCCD_SETUP_COMPLETE notifications_listening=0003,0004,0005,0007")
+            return
+        }
+        val channel = debugChannels[debugEnabling]
+        val descriptor = channel.getDescriptor(sig("2902"))
+            ?: return close("Passive trace: missing CCCD")
+        val ok = runCatching {
+            link.setCharacteristicNotification(channel,true) &&
+                if (Build.VERSION.SDK_INT >= 33)
+                    link.writeDescriptor(descriptor,
+                        BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE) ==
+                        BluetoothStatusCodes.SUCCESS
+                else {
+                    descriptor.value = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
+                    link.writeDescriptor(descriptor)
+                }
+        }.getOrDefault(false)
+        stats.notificationRequest(channel.uuid,true,ok)
+        bleDebug?.log("CCCD_ENABLE_REQUEST channel=${channel.uuid.toString().substring(4,8)} queued=$ok")
+        if (!ok) close("Passive trace: notification subscription rejected")
+    }
+
+    internal fun stopPassiveDebug() {
+        if (debugLogging) close("Passive trace stopped by user")
+    }
     internal fun clearLastLink() { lastLink = "" }
     internal fun refreshSecurity() {
         val link = gatt ?: return
@@ -84,7 +173,7 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
 
     internal fun checkSize(port: ProbeTransport) {
         val link = gatt ?: return
-        if (port !== probePort || probe != null || trial != null || sizeAttempted) return
+        if (debugLogging || port !== probePort || probe != null || trial != null || sizeAttempted) return
         sizeAttempted = true
         sizePending = runCatching { link.requestMtu(247) }.getOrDefault(false)
         stats.requested(sizePending)
@@ -112,7 +201,7 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
     }
 
     internal fun checkStorage(approved: ProbeTransport) {
-        if (sizePending || approved !== probePort || probe != null || gatt == null) return
+        if (sizePending || debugLogging || approved !== probePort || probe != null || gatt == null) return
         val current = StorageProbe(approved) { state ->
             state.summary?.let { summary ->
                 val device = target?.device
@@ -174,7 +263,7 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
     }
 
     internal fun beginTrial(port: ProbeTransport) {
-        if (port !== probePort || trialUsed || trialActive || savingTrial || info["Firmware"] != "50.44.1.0" ||
+        if (debugLogging || port !== probePort || trialUsed || trialActive || savingTrial || info["Firmware"] != "50.44.1.0" ||
             probeView?.summary == null || probeView?.message?.contains("cleanup unconfirmed") != false) return
         val link = gatt ?: return
         val service = link.getService(whoop) ?: return
@@ -237,7 +326,7 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
     }
 
     internal fun beginSyncTrial(port: ProbeTransport) {
-        if (port !== probePort || syncUsed || syncTrial != null || trial != null ||
+        if (debugLogging || port !== probePort || syncUsed || syncTrial != null || trial != null ||
             sizePending || info["Firmware"] != "50.44.1.0" ||
             probeView?.summary == null || probeView?.message?.contains("cleanup unconfirmed") != false) return
         val link = gatt ?: return
@@ -416,6 +505,19 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
     }
 
     fun close(reason: String = "Disconnected") {
+        bleDebug?.let { recorder ->
+            bleDebug = null
+            debugLogging = false
+            debugSettingUp = false
+            debugChannels = emptyList()
+            debugStatus = "Finalizing passive BLE trace…"
+            recorder.finish(reason) {
+                debugReady = recorder.file.exists() && recorder.file.length() > 0L
+                debugStatus = if (debugReady)
+                    "Passive BLE trace ready · $debugNotifications notifications"
+                    else "Could not finalize private BLE trace"
+            }
+        }
         releaseLink()
         trial?.let { finishTrial(it,reason) }
         syncTrial?.let { finishSyncTrial(it,reason) }
@@ -554,6 +656,7 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
     private val callbacks = object : BluetoothGattCallback() {
         override fun onConnectionStateChange(g: BluetoothGatt, code: Int, state: Int) =
             dispatch(g) {
+                bleDebug?.log("CONNECTION_CALLBACK GATT_status=$code BLE_state=$state")
                 if (code != 0 || state == BluetoothProfile.STATE_DISCONNECTED) {
                     retry("Disconnected · GATT $code")
                 } else if (state == BluetoothProfile.STATE_CONNECTED) {
@@ -567,6 +670,7 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
             }
 
         override fun onMtuChanged(g: BluetoothGatt, mtu: Int, status: Int) = dispatch(g) {
+            bleDebug?.log("MTU_CALLBACK mtu=$mtu GATT_status=$status")
             main.removeCallbacks(sizeTimeout)
             sizePending = false
             stats.negotiated(mtu,status)
@@ -634,7 +738,15 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
         override fun onDescriptorWrite(g: BluetoothGatt, d: BluetoothGattDescriptor, code: Int) =
             dispatch(g) {
                 stats.callback(d.characteristic.uuid,true,code,SystemClock.elapsedRealtime())
+                bleDebug?.log("CCCD_CALLBACK channel=${d.characteristic.uuid.toString().substring(4,8)} GATT_status=$code")
                 if (trial == null) linkSummary = stats.summary()
+                if (debugSettingUp) {
+                    if (code != 0 || d.characteristic !== debugChannels.getOrNull(debugEnabling))
+                        return@dispatch close("Passive trace: CCCD callback failed or out of order")
+                    debugEnabling++
+                    advancePassiveDebug(g)
+                    return@dispatch
+                }
                 if (syncTrial != null) {
                     if (code != 0 || d.characteristic !== syncChannels.getOrNull(syncEnabling))
                         return@dispatch close("Sync notification setup error")
@@ -664,6 +776,7 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
         override fun onCharacteristicWrite(g: BluetoothGatt, c: BluetoothGattCharacteristic, code: Int) =
             dispatch(g) {
                 if (c !== probePort?.request) return@dispatch
+                bleDebug?.log("GATT_WRITE_CALLBACK channel=0002 status=$code vendor_mode=NO_COMMANDS_QUEUED")
                 stats.callback(c.uuid,false,code,SystemClock.elapsedRealtime())
                 if (trial == null) linkSummary = stats.summary()
                 val sync = syncTrial
@@ -701,6 +814,12 @@ class Radio(private val context: Context, private val persist: (Observation) -> 
             val elapsed = SystemClock.elapsedRealtime()
             dispatch(g) {
                 if (c === hr || c.service?.uuid == whoop) stats.notification(c.uuid,bytes,elapsed)
+                bleDebug?.let { debug ->
+                    if (c === hr || c.service?.uuid == whoop) {
+                        debug.received(c.uuid,bytes)
+                        debugNotifications++
+                    }
+                }
                 if (trial == null) linkSummary = stats.summary()
                 val sync = syncTrial
                 if (sync != null && syncChannels.any { it === c }) {

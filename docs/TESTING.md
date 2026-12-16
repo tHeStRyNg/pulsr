@@ -129,3 +129,9 @@ Build branch `android/history-sync-trial-0.9.0` with `./gradlew lintDebug testDe
 ## 0.9.1 diagnostic-only software validation
 
 Run `./gradlew lintDebug testDebugUnitTest assembleDebug assembleDebugAndroidTest`. Unit tests cover: response before write callback; timeout with no response; pending then success; failure and unsupported codes; split frames; corrupted checksums; wrong characteristic, sequence, opcode; GATT failure. No real wearable connected during CI. Check `versionCode=20`, `applicationId=org.epochhealth.storage` and matching local signing fingerprint before in-place installation. Both original one-shot flags must remain marked consumed after upgrade; **do not attempt new history transfer**.
+
+## 0.9.2 passive log capture acceptance
+
+On CI: `./gradlew lintDebug testDebugUnitTest assembleDebug assembleDebugAndroidTest` and `python3 tools/whoop5_offline_matrix.py` (local no hardware). Synthetic decoder tests check screenshot fixture command22 offsets, checksum, fragmentation, corrupted CRC, rate-limited buffers and redacted payloads. On phone: install in place with matched certificate (version code 21). Keep all prior phone records and consumed history-trial-08 and history-sync-trial-09 flags. Fully disconnect nRF Connect before using EPOCH. Connect WHOOP, tap **Start passive BLE capture**, confirm, let background standard HR/notifications flow, then tap Stop. Tap **Save debug log to Downloads** and inspect the resulting text before sharing. 10-minute auto cutoff; no history requests or sync command, no ACK and no automatic capture. A healthy passive link may emit no unsolicited historic records—that alone is not proof of no stored history.
+
+Offline hypothesis generator `python3 tools/whoop5_offline_matrix.py > offline-matrix.txt` emits synthetic CRC-valid request variants only; there is intentionally no BLE/USB/network interface to execute them.

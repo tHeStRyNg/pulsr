@@ -1,3 +1,11 @@
+## 0.9.2-dev · Passive decoded BLE trace (#29)
+
+- Manual opt-in passive WHOOP vendor notification trace (0003/0004/0005/0007) plus standard HR metadata, with stream reassembly, CRC16/CRC32 validation, parsed frame type, byte9 sequence candidate, command/event field and numeric response-field bytes. Capture has 10-min cap and 2 MiB / 20k-line output guard.
+- The internal trace mirrors sanitized structured log lines to Android logcat and writes a bounded local plaintext log; separate Save to Downloads exports via Android MediaStore without extra storage permissions. The export contains no raw HR, RR, proprietary response payloads, device identifiers, addresses, names, session tokens or serials. No automatic uploads.
+- This mode issues **no vendor command writes**; only CCCD notification subscriptions and their Android callbacks. No auto-retries, ACK, history request, sync/trim/reset or firmware changes. Does not reset either consumed one-shot flag.
+- Added offline-only request candidate CRC/framing matrix (opcodes 22 and 96; varying payload and sequence; **no transmit capability**), and synthetic decoder regression tests including a checksum-valid user-supplied command-22 screenshot frame.
+- Version 0.9.2-dev code 21, diagnostic report v7, package `org.epochhealth.storage`. Install over previous only with matching private signing certificate.
+
 ## 0.9.1-dev · 96 response accounting, no new history authorization (#29)
 
 - Preserve the original 0.8 and SYNC-09 consumed flags, private archives and existing records.
