@@ -224,6 +224,9 @@ internal fun Diagnostics(radio: Radio, scan: () -> Unit, capture: Boolean, setCa
                 Text(it, style = type.bodySmall, fontFamily = FontFamily.Monospace)
             }
         }
+        if (selected != null || radio.debugLogging || radio.debugReady) {
+            item { PassiveBleTracePanel(radio) }
+        }
         item { Text("Local recording  ·  No uploads  ·  Wellness use", style = type.labelMedium) }
     }
 }

@@ -17,3 +17,7 @@ The owner explicitly authorized preparation of one further manually confirmed te
 ## 0.9.1 diagnostic-only continuation (2026-12-16)
 
 Owner authorized continuing Android build on existing public development branch, with private repo migration deferred. The prior SYNC-09 on-device trial has been **consumed**. Only offline fix for command-response handling, numeric status diagnostics, callback ordering, and regression tests is authorized in this step. **Do not change or clear either one-use reservation or repeat 96/22 without new permission.** Preserve `org.epochhealth.storage`, original debug signing certificate and app data.
+
+## 0.9.2 authorized passive logging (2026-12-16)
+
+Owner requested decoded, detailed BLE debug log exportable to Android Downloads. This new feature is **receive-only for WHOOP vendor commands**; only opt-in GATT CCCD subscription writes are permitted. Redact raw biometric data, device IDs, tokens and proprietary payloads in exported log. Limit time, file size and buffered memory. The `tools/whoop5_offline_matrix.py` payload/CRC for-loop is OFFLINE ONLY and does not authorize hardware fuzzing, retries or any additional WHOOP command. Preserve both consumed trial flags, package ID and original signing certificate. No vendor 22/96/23/clock/trim/reset writes in passive mode.

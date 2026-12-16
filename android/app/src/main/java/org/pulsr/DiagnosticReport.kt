@@ -39,7 +39,7 @@ internal fun diagnosticReport(
     result: ProbeView?, change: StorageChange?, coverage: Coverage?,
     snapshotAgeMs: Long? = null, linkGapMs: Long? = null
 ): String = buildString {
-    appendLine("EPOCH HEALTH 0.9.1 | Diagnostics v6")
+    appendLine("EPOCH HEALTH 0.9.2 | Diagnostics v7")
     val version = firmware?.takeIf { it.matches(Regex("""[0-9]{1,3}(\.[0-9]{1,3}){2,3}""")) }
     appendLine("Firmware = ${version ?: "unavailable"}")
     appendLine("Current recording | retry events = $retries")
